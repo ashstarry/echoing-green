@@ -1,8 +1,10 @@
-import {interactionStep} from './interaction-sequence.mjs?v=cp53-town-conversations-8592db76904f';
-import {handWorldPoint} from './prop-attachment.mjs?v=cp53-town-conversations-8592db76904f';
+import {streetLampWave} from './wish-scenery.mjs?v=cp54-town-wishes-4cdab763f408';
+import {STREET_ROPES} from './street-dressing.mjs?v=cp54-town-wishes-4cdab763f408';
+import {interactionStep} from './interaction-sequence.mjs?v=cp54-town-wishes-4cdab763f408';
+import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-4cdab763f408';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {lanternDisplay,LANTERN_STATIONS} from './lantern-scene.mjs?v=cp53-town-conversations-8592db76904f';
+import {lanternDisplay,LANTERN_STATIONS} from './lantern-scene.mjs?v=cp54-town-wishes-4cdab763f408';
 
 function paperLampGeometry(){
  const pieces=[];
@@ -19,7 +21,7 @@ export function createLanternView({scene,entities,parts,sockets}){
  const strands=[],positions=[];
  // These ropes, supports and unlit lamps belong to the town before the wish.
  const wood=new THREE.MeshStandardMaterial({color:0x87613f,roughness:1});
- for(const[a,b]of [[[-5.8,-2.65,2.85],[-2.6,-3.3,2.75]],[[2.15,2.0,3.20],[5.05,.15,2.9]]]){
+ for(const[a,b]of STREET_ROPES){
   const pts=[];for(let j=0;j<=24;j++){const t=j/24,p=a.map((v,k)=>v+(b[k]-v)*t);p[2]-=Math.sin(t*Math.PI)*.23;pts.push(new THREE.Vector3(p[0],p[2],-p[1]));}
   const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x957344,transparent:true,opacity:.6}));line.userData.runtime_effect_id='effect.lantern_evening_garland_'+strands.length;scene.add(line);strands.push(line);
   for(const p of [a,b]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.022,.03,p[2]-.64,6),wood);pole.position.set(p[0],(p[2]+.64)/2,-p[1]);scene.add(pole);}
@@ -34,7 +36,7 @@ export function createLanternView({scene,entities,parts,sockets}){
  const poolMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,toneMapped:false,vertexShader:'attribute float lampWarmth;varying vec2 vUv;varying float vWarm;void main(){vUv=uv;vWarm=lampWarmth;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 vUv;varying float vWarm;void main(){float r=length(vUv-.5);float a=exp(-r*r*19.)*.19*vWarm;if(a<.002)discard;gl_FragColor=vec4(1.,.63,.28,a);}'});
  const pools=new THREE.InstancedMesh(poolGeo,poolMat,positions.length+LANTERN_STATIONS.length);pools.frustumCulled=false;pools.renderOrder=1;pools.userData.runtime_effect_id='effect.lantern_ground_warmth';scene.add(pools);
  const dummy=new THREE.Object3D(),point=new THREE.Vector3(),lampColor=new THREE.Color();let visibleCount=0,lastLevels=[];
- function level(s,i){const glow=lanternDisplay(s,i),night=s.dayWeights?.night||0;return .025+night*.28+glow*1.05;}
+ function level(s,i){const glow=Math.max(lanternDisplay(s,i),streetLampWave(s,i)),night=s.dayWeights?.night||0;return .025+night*.28+glow*1.05;}
  function finishLamp(i,s){const glow=level(s,i);lastLevels[i]=glow;warmth.setX(i,glow);lampColor.setRGB(1,1,1).multiplyScalar(.57+.43*Math.min(1,glow));lamps.setColorAt(i,lampColor);dummy.position.y=.674;dummy.rotation.set(0,0,0);dummy.scale.set(2.15,1,1.8);dummy.updateMatrix();pools.setMatrixAt(i,dummy.matrix);}
 
  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};

@@ -1,10 +1,10 @@
-import {handWorldPoint} from './prop-attachment.mjs?v=cp53-town-conversations-8592db76904f';
-import {createDinerActionView} from './diner-action-view.mjs?v=cp53-town-conversations-8592db76904f';
-import {makeArmSolver} from './arm-ik.mjs?v=cp53-town-conversations-8592db76904f';
+import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-4cdab763f408';
+import {createDinerActionView} from './diner-action-view.mjs?v=cp54-town-wishes-4cdab763f408';
+import {makeArmSolver} from './arm-ik.mjs?v=cp54-town-wishes-4cdab763f408';
 import * as THREE from 'three';
-import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES} from './resident-actions.mjs?v=cp53-town-conversations-8592db76904f';
-import {PROFILES} from './community.mjs?v=cp53-town-conversations-8592db76904f';
-import {ease,legPose} from './motion.mjs?v=cp53-town-conversations-8592db76904f';
+import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES} from './resident-actions.mjs?v=cp54-town-wishes-4cdab763f408';
+import {PROFILES} from './community.mjs?v=cp54-town-wishes-4cdab763f408';
+import {ease,legPose} from './motion.mjs?v=cp54-town-wishes-4cdab763f408';
 const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,-1);
 const mix=(a,b,t)=>a+(b-a)*t;
 export function createResidentActionView({scene,entities,parts,sockets,localRoutes,support,dinerGestures,diningProps}){
@@ -83,6 +83,15 @@ export function createResidentActionView({scene,entities,parts,sockets,localRout
    if(pose==='inspect')left=[-.28,.73,.29];
    if(pose==='read'){left=[-.18,.55,.22];right=[.04,.65,.27];}
    if(pose==='close'){left=[-.18,.49,.22];right=[.10,.59,.24];}
+   const festive=s.inputSession?.scenery?.style==='festivalCloth'&&r.requested&&['clap','tap'].includes(pose);
+   if(festive){
+    // Hands open outside the torso silhouette, then meet on the beat.
+    const beat=.5+.5*Math.sin(clock*4.8),reach=pose==='clap'?.36:.25;
+    left=[-.055-reach*beat,.98-.22*beat,.30];
+    right=[.055+reach*beat,.99-.19*beat,.30];
+    rot(id,'anim_torso',Z,.095*Math.sin(clock*2.4)*w);
+    rot(id,'anim_head',X,(-.12+.13*beat)*w);
+   }
    if(pose==='letter')right=[.20,.86,.24];
    if(pose==='watch_water'){left=[-.20,.62,.25];right=[.19,.67,.30];}
    if(pose==='feed'||pose==='pond'){left=[-.26,.73,.17];right=[.27,.91,.28+.025*beat];}

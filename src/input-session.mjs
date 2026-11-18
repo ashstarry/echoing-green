@@ -1,11 +1,11 @@
-import {lanternDisplay} from './lantern-scene.mjs?v=cp53-town-conversations-8592db76904f';
-import {actionAvailability} from './action-availability.mjs?v=cp53-town-conversations-8592db76904f';
-import {requestSceneEvent,eventKind} from './scene-events.mjs?v=cp53-town-conversations-8592db76904f';
-import {requestCloud} from './local-cloud.mjs?v=cp53-town-conversations-8592db76904f';
-import {interactionStep} from './interaction-sequence.mjs?v=cp53-town-conversations-8592db76904f';
-import {RESIDENT_ACTIONS} from './resident-actions.mjs?v=cp53-town-conversations-8592db76904f';
-import {PROFILES} from './community.mjs?v=cp53-town-conversations-8592db76904f';
-import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs?v=cp53-town-conversations-8592db76904f';
+import {lanternDisplay} from './lantern-scene.mjs?v=cp54-town-wishes-4cdab763f408';
+import {actionAvailability} from './action-availability.mjs?v=cp54-town-wishes-4cdab763f408';
+import {requestSceneEvent,eventKind} from './scene-events.mjs?v=cp54-town-wishes-4cdab763f408';
+import {requestCloud} from './local-cloud.mjs?v=cp54-town-wishes-4cdab763f408';
+import {interactionStep} from './interaction-sequence.mjs?v=cp54-town-wishes-4cdab763f408';
+import {RESIDENT_ACTIONS} from './resident-actions.mjs?v=cp54-town-wishes-4cdab763f408';
+import {PROFILES} from './community.mjs?v=cp54-town-wishes-4cdab763f408';
+import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs?v=cp54-town-wishes-4cdab763f408';
 const terminal=j=>['done','cancelled','failed'].includes(j.status);
 export const INPUT_IDLE_SECONDS=2.8;
 export const inputBusy=s=>['listening','running','closing'].includes(s.inputSession?.phase);
@@ -33,6 +33,7 @@ function sample(s,q){const values={},ids=new Set(q.items.filter(i=>i.kind==='res
   if(e.kind==='festival'&&s.festivalUntil>s.time){const age=s.time-s.festivalStarted,stop=s.festivalStop===null?Infinity:s.festivalStop-s.festivalStarted;if(FIREWORK_BURSTS.some(at=>at-FIREWORK_FLIGHT<=stop&&age>=at-FIREWORK_FLIGHT&&age<at+5.8))put('firework',Math.floor(age*4));}
   for(const kind of['rain','snow','cover'])put('weather.'+kind,s.eventWeather[kind]);
  }
+ if(q.scenery?.flight)for(const [id,m] of Object.entries(s.movers||{}))if(m.wishOffset)point('flight.'+id,m.wishOffset);
  if(ownScene&&e.kind==='reunion')for(const pair of e.conversations||[])put('reply.'+pair.first,Math.min(s.time-pair.since,7));
  if(q.items.some(i=>i.target==='tree.lantern_tree'&&i.action==='rustle'))for(const p of s.blossomDrift?.petals||[])if(p.born>=q.activeAt)put('fall.'+p.seed,s.time-p.born);
  if(ownScene&&e.kind==='lantern')for(let lamp=0;lamp<14;lamp++)put('lantern.'+lamp,lanternDisplay(s,lamp));
@@ -62,6 +63,7 @@ function sample(s,q){const values={},ids=new Set(q.items.filter(i=>i.kind==='res
  return values;
 }
 function hasWork(s,q){
+ if(q.scenery?.flight&&s.time-q.activeAt<7.85&&Object.values(s.movers||{}).some(m=>m.wishOffset))return true;
  if(q.items.some(i=>i.target==='tree.lantern_tree'&&i.action==='rustle')&&s.time-q.activeAt<7.2&&s.blossomDrift?.petals.some(p=>p.born>=q.activeAt))return true;
  const macro=new Set(q.items.filter(i=>i.kind==='macro').map(i=>i.target));
  if(macro.has('day_phase')&&Object.entries(s.dayWeights).some(([k,v])=>Math.abs(v-Number(k===s.day_phase))>.025))return true;

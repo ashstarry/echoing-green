@@ -1,9 +1,10 @@
-import {advanceMusicFox,musicRoaming} from './music-circle.mjs?v=cp53-town-conversations-8592db76904f';
-import {avoidBoat} from './boat-world.mjs?v=cp53-town-conversations-8592db76904f';
-import {advanceFox} from './fox-behavior.mjs?v=cp53-town-conversations-8592db76904f';
-import {needsClearPromenade} from './event-design.mjs?v=cp53-town-conversations-8592db76904f';
-import {makeRoom} from './event-travel.mjs?v=cp53-town-conversations-8592db76904f';
-import {CADENCE,varied} from './cadence.mjs?v=cp53-town-conversations-8592db76904f';
+import {wishFlight} from './wish-scenery.mjs?v=cp54-town-wishes-4cdab763f408';
+import {advanceMusicFox,musicRoaming} from './music-circle.mjs?v=cp54-town-wishes-4cdab763f408';
+import {avoidBoat} from './boat-world.mjs?v=cp54-town-wishes-4cdab763f408';
+import {advanceFox} from './fox-behavior.mjs?v=cp54-town-wishes-4cdab763f408';
+import {needsClearPromenade} from './event-design.mjs?v=cp54-town-wishes-4cdab763f408';
+import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-4cdab763f408';
+import {CADENCE,varied} from './cadence.mjs?v=cp54-town-wishes-4cdab763f408';
 export const TAU=Math.PI*2;
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -46,6 +47,19 @@ export function advanceMovers(s,activities,dt,nav=null,requestGesture=()=>{}){fo
  const override=s.objectControls?.[id];const desired=wantsRest&& !override||aheadBlocked||(m.blocked&&m.clearTime<.7)?0:override?override.value:feeding?.12:1;m.speed=clamp(m.speed+clamp(desired-m.speed,-.9*dt,.55*dt),0,1);
  const clock=(m.clock+dt*m.speed)%clip.duration,candidate=sampleClip(clip,clock);const blocked=ground&&(nearActor(candidate.p)||Object.entries(s.movers).some(([other,b])=>other!==id&&['creature_walk','ride'].includes(activities.clips[other].motion)&&Math.hypot(candidate.p[0]-b.p[0],candidate.p[1]-b.p[1])<radius+(activities.clips[other].radius||.5)+.04));
  m.strideWeight+=((blocked?0:Math.min(1,m.speed/.55))-m.strideWeight)*Math.min(1,dt*7);m.blocked=blocked||aheadBlocked;m.wait=m.blocked?m.wait+dt:0;m.intent=feeding?'nibble':blocked||aheadBlocked?'yield':wantsRest?(clip.motion==='creature_walk'?'sniff':'rest'):clip.motion;
+ if(!blocked && clip.motion==='fly'){
+  const arc=wishFlight(s,id),prior=m.wishOffset||[0,0,0];
+  if(arc||m.wishOffset){
+   const offset=arc||prior.map(v=>v*Math.exp(-dt*5));
+   const dx=candidate.p[0]-(m.p[0]-prior[0]),dy=candidate.p[1]-(m.p[1]-prior[1]);
+   const vx=dx+offset[0]-prior[0],vy=dy+offset[1]-prior[1];
+   const heading=Math.atan2(vy,vx)-Math.atan2(dy,dx);
+   const desiredYaw=candidate.yaw+heading;
+   candidate.yaw=m.yaw+clamp(Math.atan2(Math.sin(desiredYaw-m.yaw),Math.cos(desiredYaw-m.yaw)),-dt*2.6,dt*2.6);
+   for(let k=0;k<3;k++)candidate.p[k]+=offset[k];
+   if(!arc&&Math.hypot(...offset)<.002)delete m.wishOffset;else m.wishOffset=offset;
+  }
+ }
  if(!blocked){m.distance+=Math.hypot(m.p[0]-candidate.p[0],m.p[1]-candidate.p[1]);m.clock=clock;Object.assign(m,candidate);}else m.speed=Math.max(0,m.speed-.9*dt);
 }}
 export function createDiners(config){return Object.fromEntries(Object.keys(config||{}).map((id,i)=>[id,{phase:'dine',clock:0,wait:varied([25,55],id),policy:'auto',effectivePolicy:'auto',cycles:0}]));}
@@ -67,6 +81,19 @@ function advanceCycle(s,id,m,clip,dt,nav){
  const look=sampleClip(clip,(m.clock+.6*Math.max(.25,m.speed))%clip.duration),ahead=Object.values(s.eventGuests||{}).some(g=>g.active&&moverBlocks(g.p,{...m,...look},clip))||s.actors.some(a=>(!a.eventOnly||a.mobile||s.eventGuests?.[a.id]?.active)&&moverBlocks(a.p,{...m,...look},clip));
  const desired=ahead?0:Math.min(1,Math.sqrt(Math.max(0,left))*.85);m.speed=clamp(m.speed+clamp(desired-m.speed,-dt*1.3,dt*.55),0,1);
  const move=Math.min(left,dt*m.speed),clock=(m.clock+move)%clip.duration,candidate=sampleClip(clip,clock),blocked=Object.values(s.eventGuests||{}).some(g=>g.active&&moverBlocks(g.p,{...m,...candidate},clip))||s.actors.some(a=>(!a.eventOnly||a.mobile||s.eventGuests?.[a.id]?.active)&&moverBlocks(a.p,{...m,...candidate},clip));m.blocked=blocked||ahead;m.wait=m.blocked?(m.wait||0)+dt:0;if(m.wait>.7&&nav)makeRoom(s,nav,{id:'resident.cyclist',p:m.p},look.p);m.intent=m.blocked?'让行人先走':m.stopIndex===0?'去车站旁看看':'去池塘边歇脚';
+ if(!blocked && clip.motion==='fly'){
+  const arc=wishFlight(s,id),prior=m.wishOffset||[0,0,0];
+  if(arc||m.wishOffset){
+   const offset=arc||prior.map(v=>v*Math.exp(-dt*5));
+   const dx=candidate.p[0]-(m.p[0]-prior[0]),dy=candidate.p[1]-(m.p[1]-prior[1]);
+   const vx=dx+offset[0]-prior[0],vy=dy+offset[1]-prior[1];
+   const heading=Math.atan2(vy,vx)-Math.atan2(dy,dx);
+   const desiredYaw=candidate.yaw+heading;
+   candidate.yaw=m.yaw+clamp(Math.atan2(Math.sin(desiredYaw-m.yaw),Math.cos(desiredYaw-m.yaw)),-dt*2.6,dt*2.6);
+   for(let k=0;k<3;k++)candidate.p[k]+=offset[k];
+   if(!arc&&Math.hypot(...offset)<.002)delete m.wishOffset;else m.wishOffset=offset;
+  }
+ }
  if(!blocked){m.distance+=Math.hypot(m.p[0]-candidate.p[0],m.p[1]-candidate.p[1]);m.clock=clock;Object.assign(m,candidate);}else m.speed=Math.max(0,m.speed-dt*1.3);
  if(s.cycling==='rest'&&!eventParking&&m.blocked&&m.wait>2){m.tripState='parked';m.stopWait=0;m.speed=0;return true;}
  if(left<.004||move>=left-.00001){m.clock=target;Object.assign(m,sampleClip(clip,target));m.stopIndex=(m.stopIndex+1)%stops.length;m.stopWait=varied([11,19],id,m.completedStops++);m.tripState='parked';m.speed=0;}

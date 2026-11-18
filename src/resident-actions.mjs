@@ -1,6 +1,6 @@
-import {requestLocalDestination} from './local-walkers.mjs?v=cp53-town-conversations-8592db76904f';
-import {PROFILES} from './community.mjs?v=cp53-town-conversations-8592db76904f';
-import {stableUnit,varied} from './cadence.mjs?v=cp53-town-conversations-8592db76904f';
+import {requestLocalDestination} from './local-walkers.mjs?v=cp54-town-wishes-4cdab763f408';
+import {PROFILES} from './community.mjs?v=cp54-town-wishes-4cdab763f408';
+import {stableUnit,varied} from './cadence.mjs?v=cp54-town-wishes-4cdab763f408';
 // Counts refer to distinct, executable intentions, not interpolation frames or body parts.
 export const RESIDENT_ACTIONS={
  walk_street:{label:'沿街走到另一处',duration:60,navTask:'stroll'},

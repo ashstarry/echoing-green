@@ -1,5 +1,5 @@
-import {renderFirework} from './firework-timbre.mjs?v=cp53-town-conversations-8592db76904f';
-import {createCueTracker} from './sound-cues.mjs?v=cp53-town-conversations-8592db76904f';
+import {renderFirework} from './firework-timbre.mjs?v=cp54-town-wishes-4cdab763f408';
+import {createCueTracker} from './sound-cues.mjs?v=cp54-town-wishes-4cdab763f408';
 
 const fireworkCache=new WeakMap();
 function fireworkBuffer(ctx,cue){

@@ -1,11 +1,18 @@
+import {stageStrength} from './wish-scenery.mjs?v=cp54-town-wishes-4cdab763f408';
 import * as THREE from 'three';
-import {celestialVisibility} from './celestial-phase.mjs?v=cp53-town-conversations-8592db76904f';
+import {celestialVisibility} from './celestial-phase.mjs?v=cp54-town-wishes-4cdab763f408';
 export function createEnvironmentView({scene,art,entities,camera}){
  const themes={dawn:['#514651','#8c7376','#665962'],day:['#625c63','#a39886','#81747a'],dusk:art.preset.background,night:['#302f3d','#51475b','#3d3a4c']};
  const textures=Object.fromEntries(Object.entries(themes).map(([key,colors])=>[key,key==='dusk'?scene.background:art.backgroundFactory(colors)]));
  const uniforms=Object.fromEntries(Object.entries(textures).map(([key,value])=>['t_'+key,{value}]));
  for(const key of Object.keys(themes))uniforms['w_'+key]={value:key==='dusk'?1:0};
- const material=new THREE.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,1.0,1.0);}',fragmentShader:'varying vec2 vUv;uniform sampler2D t_dawn,t_day,t_dusk,t_night;uniform float w_dawn,w_day,w_dusk,w_night;void main(){vec3 c=texture2D(t_dawn,vUv).rgb*w_dawn+texture2D(t_day,vUv).rgb*w_day+texture2D(t_dusk,vUv).rgb*w_dusk+texture2D(t_night,vUv).rgb*w_night;gl_FragColor=vec4(c,1.0);}',toneMapped:false});
+ // Ink and bounce light belong to the sky and the paper surfaces respectively.
+ const inks={spring:0x809e93,kitchen:0xb67753,festivalCloth:0xac7787,welcome:0xa17667,
+   twilight:0x576683,letters:0x82618f,salute:0xa7816c};
+ const paperLight={spring:0xffd5c0,kitchen:0xffb56e,festivalCloth:0xffc195,welcome:0xffbf80,
+   twilight:0xbccff0,letters:0xedc3d6,salute:0xffcd9d};
+ uniforms.wishInk={value:new THREE.Color()};uniforms.wishAmount={value:0};
+ const material=new THREE.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,1.0,1.0);}',fragmentShader:'varying vec2 vUv;uniform sampler2D t_dawn,t_day,t_dusk,t_night;uniform float w_dawn,w_day,w_dusk,w_night,wishAmount;uniform vec3 wishInk;void main(){vec3 c=texture2D(t_dawn,vUv).rgb*w_dawn+texture2D(t_day,vUv).rgb*w_day+texture2D(t_dusk,vUv).rgb*w_dusk+texture2D(t_night,vUv).rgb*w_night;c=mix(c,wishInk*(.36+.64*vUv.y)+c*.31,wishAmount*(.60+.40*(1.-smoothstep(.15,.85,length(vUv-vec2(.54,.58)))) ));gl_FragColor=vec4(c,1.0);}',toneMapped:false});
  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);quad.name='CP24 paper room atmosphere';quad.frustumCulled=false;quad.renderOrder=-1000;scene.add(quad);
  const p=art.preset,profiles={dusk:{hemi:p.hemi,key:p.key,fill:p.fill,bounce:p.bounce,ambient:p.ambient,local:1,keyColor:0xffd4a1,sky:0xb8c6df,stars:1},dawn:{hemi:1.0,key:2.45,fill:.65,bounce:.4,ambient:.09,local:.86,keyColor:0xffd1ab,sky:0xe7c3c4,stars:.65},day:{hemi:1.08,key:2.65,fill:.62,bounce:.35,ambient:.09,local:.65,keyColor:0xffe5bf,sky:0xd7dce2,stars:.3},night:{hemi:.88,key:2.05,fill:.66,bounce:.38,ambient:.09,local:1.06,keyColor:0xffc78f,sky:0xaebcdb,stars:1.2}};
  const skyMaterials=[],skyOpacity=[];for(const[id,o]of entities)if(id.startsWith('star.')||id==='moon.paper_crescent')o.traverse(m=>{if(m.isMesh)for(const x of Array.isArray(m.material)?m.material:[m.material]){if(x.emissiveIntensity>0)skyMaterials.push(x);skyOpacity.push({material:x,moon:id==='moon.paper_crescent'});x.transparent=true;x.depthWrite=false;}});
@@ -19,6 +26,13 @@ export function createEnvironmentView({scene,art,entities,camera}){
  return {textures,sun,frame(s){const weights=s.dayWeights||{dusk:1},sum=(prop)=>Object.entries(profiles).reduce((n,[key,v])=>n+(weights[key]||0)*v[prop],0);for(const key of Object.keys(themes))uniforms['w_'+key].value=weights[key]||0;
   for(const [lamp,prop]of [['hemi','hemi'],['sun','key'],['fill','fill'],['bounce','bounce'],['ambient','ambient']])art.globalLights[lamp].intensity=sum(prop);
   for(const[prop,lamp]of [['keyColor','sun'],['sky','hemi']]){color.setRGB(0,0,0);for(const[key,profile]of Object.entries(profiles))color.add(tmp.setHex(profile[prop]).multiplyScalar(weights[key]||0));art.globalLights[lamp].color.copy(color);}
+  const scenery=s.inputSession?.scenery,amount=scenery?.tint?stageStrength(s):0;
+  uniforms.wishAmount.value=amount*.7;
+  if(amount){
+   uniforms.wishInk.value.setHex(inks[scenery.style]);
+   art.globalLights.sun.color.lerp(tmp.setHex(paperLight[scenery.style]),amount*.57);
+   art.globalLights.bounce.intensity*=1+.18*amount;
+  }
   for(const l of art.lights)l.intensity*=sum('local');for(const m of new Set(skyMaterials))m.emissiveIntensity*=sum('stars');const visible=celestialVisibility(weights);for(const{material,moon:isMoon}of skyOpacity)material.opacity=isMoon?visible.moon:visible.stars;if(moon)moon.visible=visible.moon>.001;sun.visible=visible.sun>.001;sunMaterial.opacity=visible.sun;edge.material.opacity=visible.sun;
  },snapshot:()=>Object.fromEntries(Object.keys(themes).map(k=>[k,uniforms['w_'+k].value]))};
 }

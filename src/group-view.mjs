@@ -1,4 +1,4 @@
-import {conversationGesture} from './plaza-conversation.mjs?v=cp53-town-conversations-8592db76904f';
+import {conversationGesture} from './plaza-conversation.mjs?v=cp54-town-wishes-4cdab763f408';
 import * as THREE from 'three';
 const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,-1);
 export function createGroupView({parts}){

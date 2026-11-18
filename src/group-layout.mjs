@@ -1,5 +1,5 @@
-import {pathTo,navigationGraph} from './navigation.mjs?v=cp53-town-conversations-8592db76904f';
-import {moverBlocks,sampleClip} from './motion.mjs?v=cp53-town-conversations-8592db76904f';
+import {pathTo,navigationGraph} from './navigation.mjs?v=cp54-town-wishes-4cdab763f408';
+import {moverBlocks,sampleClip} from './motion.mjs?v=cp54-town-wishes-4cdab763f408';
 export const GROUP_KINDS=new Set(['festival','market','supper','reunion','music','quiet']);
 const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const queues=[

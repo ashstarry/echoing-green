@@ -1,4 +1,4 @@
-import {CRAFT_EN} from './craft-english.mjs?v=cp53-town-conversations-8592db76904f';
+import {CRAFT_EN} from './craft-english.mjs?v=cp54-town-wishes-4cdab763f408';
 // Source strings remain stable in the simulation and saves. Only presentation is translated.
 export const EN=Object.fromEntries(`
 言外=Echoing Green
@@ -1103,3 +1103,12 @@ Object.assign(EN,{
  '街坊来到广场，转向身边的人，轮流说话和倾听。':'Neighbors meet in the square, turn to each other and take turns talking.'
 });
 Object.assign(EN,{'水边这会儿不方便停留，等一会儿再来。':'There is no quiet place by the water just now.'});
+
+EN['几个街角的居民听到了，抬手向你打招呼。']='Neighbors on different streets raise their hands to greet you.';
+
+Object.assign(EN,{'高高拍手应和':'Clap along','踩着拍子应和':'Step to the beat'});
+
+EN['街坊踩着拍子，拍手分享这一刻。']='Neighbors step to the beat and clap along.';
+EN['先让这一场天气继续，街坊照常活动。']='The weather carries on while the neighbors go about their day.';
+
+Object.assign(EN,{'心愿服务暂时未连接。':'The wish service is temporarily offline. ','心愿服务暂时未连接，小镇按熟悉的安排回应了。':'The wish service is temporarily offline. The town recognized this activity locally.'});

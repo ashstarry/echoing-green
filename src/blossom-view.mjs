@@ -1,6 +1,7 @@
+import {stageStrength} from './wish-scenery.mjs?v=cp54-town-wishes-4cdab763f408';
 import * as THREE from 'three';
-import {PETAL_LIMIT, TREE} from './blossom-wind.mjs?v=cp53-town-conversations-8592db76904f';
-import {stableUnit} from './cadence.mjs?v=cp53-town-conversations-8592db76904f';
+import {PETAL_LIMIT, TREE} from './blossom-wind.mjs?v=cp54-town-wishes-4cdab763f408';
+import {stableUnit} from './cadence.mjs?v=cp54-town-wishes-4cdab763f408';
 
 // Two planes meet along a raised crease. Both faces keep their own paper tint.
 function foldedPaper(points, colors) {
@@ -100,6 +101,16 @@ export function createBlossomView({scene, entities, parts}) {
   petals.count = 0;
   petals.frustumCulled = false;
   scene.add(petals);
+  const groves = [entities.get(TREE),entities.get('tree.terrace_sakura_0'),entities.get('tree.terrace_sakura_2')]
+    .filter(Boolean).map(tree=>{
+      const bounds=new THREE.Box3().setFromObject(tree),center=bounds.getCenter(new THREE.Vector3());
+      center.y=bounds.max.y-.24;
+      return {point:center,id:tree.userData.entity_id};
+    });
+  const gust=new THREE.InstancedMesh(petal,crepe,66);
+  gust.name='Blossoms sweeping through the square and terrace';
+  gust.frustumCulled=false;scene.add(gust);
+  const blossomTints=['#ffebdd','#e0838f','#ffa7a4','#fff4d2'].map(hex=>new THREE.Color(hex));
   const dummy = new THREE.Object3D();
   const point = new THREE.Vector3();
   return {frame(world) {
@@ -132,6 +143,27 @@ export function createBlossomView({scene, entities, parts}) {
       dummy.updateMatrix();
       petals.setMatrixAt(count++,dummy.matrix);
     }
+    let drifting=0;
+    if(world.inputSession?.scenery?.style==='spring'){
+      const age=time-world.inputSession.activeAt;
+      for(let i=0;i<66&&groves.length;i++){
+        const grove=groves[i%groves.length],source=grove.point;
+        if(world.objectControls?.[grove.id]?.action==='still')continue;
+        const delay=i%groves.length*.40+(i*.618%1)*3.1;
+        if(age<=delay)continue;
+        const strength=stageStrength(world,delay),cycle=(age-delay)*.32;
+        const t=cycle%1,phase=i*2.399,side=i%groves.length===0?1:-1;
+        const size=Math.min(1,t*9,(1-t)*9)*strength;
+        if(size<.01)continue;
+        dummy.position.set(source.x+Math.cos(phase)*.62+side*t*5.4,
+          source.y*(1-t)+.7*t+(1.08+.37*Math.sin(t*9+phase))*Math.sin(Math.PI*t),
+          source.z+Math.sin(phase)*.5+t*2.2);
+        dummy.rotation.set(phase+t*5,t*6.4,phase+t*4);
+        dummy.scale.setScalar(size*(2.0+.59*Math.sin(phase)));dummy.updateMatrix();
+        gust.setColorAt(drifting,blossomTints[i%4]);gust.setMatrixAt(drifting++,dummy.matrix);
+      }
+    }
+    gust.count=drifting;gust.visible=drifting>0;if(gust.instanceColor&&drifting)gust.instanceColor.needsUpdate=true;gust.instanceMatrix.needsUpdate=drifting>0;
     petals.count = count;
     petals.visible = count > 0;
     petals.instanceMatrix.needsUpdate = count > 0;

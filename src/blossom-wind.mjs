@@ -1,4 +1,4 @@
-import {stableUnit} from './cadence.mjs?v=cp53-town-conversations-8592db76904f';
+import {stableUnit} from './cadence.mjs?v=cp54-town-wishes-4cdab763f408';
 
 export const TREE = 'tree.lantern_tree';
 export const PETAL_LIMIT = 24;

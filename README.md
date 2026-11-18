@@ -4,6 +4,8 @@ A living, cut-paper miniature town. Current scene: Borrowed Wind Town / 借风�
 
 Public website: https://koyoi.fun/ . The frontend stays on GitHub Pages; Cloudflare provides the domain and DNS. New visitors begin with the default town, with browser-local saves on this domain.
 
+Spoken feelings now affect the streets as well as the residents. Folded pennants open for celebrations, steam rises from food counters, and spring petals drift across the terrace and square. See [tested spoken wishes](verification/spoken-wishes/).
+
 Neighbors in the square turn to an actual conversation partner, speaking and listening in turns. Quiet wishes by the pond can reach one resident, and a local breeze can loosen folded blossoms from the lantern tree.
 
 Companionship, comfort and joy can each use several suitable performances. The town remembers eight recent performances and completed paper-note exchanges, and can return a kindness later. A new two-person walk uses the existing paths, gait and greeting gestures. See [living variations](verification/living-variations/) for examples and verification.

@@ -1,4 +1,4 @@
-import {EN} from './i18n-en.mjs?v=cp53-town-conversations-8592db76904f';
+import {EN} from './i18n-en.mjs?v=cp54-town-wishes-4cdab763f408';
 let locale='en';try{const saved=localStorage.getItem('afterwords.locale.v1');if(saved==='zh'||saved==='en')locale=saved;}catch{}
 const cache=new Map(),keys=Object.keys(EN).sort((a,b)=>b.length-a.length),listeners=new Set();
 export const getLocale=()=>locale;
