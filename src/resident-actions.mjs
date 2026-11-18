@@ -1,6 +1,6 @@
-import {requestLocalDestination} from './local-walkers.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {PROFILES} from './community.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {stableUnit,varied} from './cadence.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {requestLocalDestination} from './local-walkers.mjs?v=cp53-town-conversations-8592db76904f';
+import {PROFILES} from './community.mjs?v=cp53-town-conversations-8592db76904f';
+import {stableUnit,varied} from './cadence.mjs?v=cp53-town-conversations-8592db76904f';
 // Counts refer to distinct, executable intentions, not interpolation frames or body parts.
 export const RESIDENT_ACTIONS={
  walk_street:{label:'沿街走到另一处',duration:60,navTask:'stroll'},
@@ -21,6 +21,7 @@ export const RESIDENT_ACTIONS={
  wipe_counter:{label:'擦拭柜台',duration:8,pose:'wipe',prop:'cloth'},
  cover_food:{label:'拿起整理餐布',duration:7,pose:'cover',prop:'cloth'},
  water_plants:{label:'抬壶浇花',duration:9,pose:'water'},
+ watch_ripples:{label:'俯身看游鱼',duration:7.5,pose:'watch_water'},
  look_pond:{label:'转身指给同伴看游鱼',duration:7,pose:'pond'},
  inspect_leaf:{label:'扶起花叶查看',duration:7,pose:'inspect'},
  read_pages:{label:'捧书翻页',duration:11,pose:'read'},
@@ -62,9 +63,9 @@ export const RESIDENT_CAPABILITIES=Object.fromEntries(Object.entries(PROFILES).m
  if(id==='resident.quiet_reader')actions=families.read.slice();
  if(id==='resident.returning_resident')actions.push('stair_round','go_terrace','go_street','return_landing');
  if(id==='resident.porch_resident')actions.push('porch_walk','go_window','return_porch');
- if(id==='resident.water_visitor')actions.push('feed_pond','look_pond','bridge_walk');
+ if(id==='resident.water_visitor')actions.push('feed_pond','look_pond','watch_ripples','bridge_walk');
  if(id==='resident.gardener')actions=['water_plants','inspect_leaf','greet','converse','watch_sky','brush_coat'];
- if(id==='resident.water_companion')actions=['greet','converse','watch_sky','shade_eyes','umbrella_open','umbrella_close'];
+ if(id==='resident.water_companion')actions=['watch_ripples','greet','converse','watch_sky','shade_eyes','umbrella_open','umbrella_close'];
  if(id==='resident.postman')actions.push('check_letter');
  // Carrying a kite/letter/instrument takes precedence over free two-hand motions.
  if(id==='resident.kite_child')actions=actions.filter(a=>!['warm_hands','applaud','stretch','visit_market','listen_music','seek_neighbor','watch_pond','seek_shelter'].includes(a));

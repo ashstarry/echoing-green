@@ -1,8 +1,8 @@
-import {interactionStep} from './interaction-sequence.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {handWorldPoint} from './prop-attachment.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {interactionStep} from './interaction-sequence.mjs?v=cp53-town-conversations-8592db76904f';
+import {handWorldPoint} from './prop-attachment.mjs?v=cp53-town-conversations-8592db76904f';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {lanternDisplay,LANTERN_STATIONS} from './lantern-scene.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {lanternDisplay,LANTERN_STATIONS} from './lantern-scene.mjs?v=cp53-town-conversations-8592db76904f';
 
 function paperLampGeometry(){
  const pieces=[];

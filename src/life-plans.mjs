@@ -1,10 +1,10 @@
-import {beginExperience} from './wish-memory.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {eventKind} from './scene-events.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {stimulateTown} from './town-response.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES,requestResidentAction} from './resident-actions.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {requestPassengerAction} from './passengers.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {requestObjectAction} from './object-actions.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {validateDecision} from './catalog.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {beginExperience} from './wish-memory.mjs?v=cp53-town-conversations-8592db76904f';
+import {eventKind} from './scene-events.mjs?v=cp53-town-conversations-8592db76904f';
+import {stimulateTown} from './town-response.mjs?v=cp53-town-conversations-8592db76904f';
+import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES,requestResidentAction} from './resident-actions.mjs?v=cp53-town-conversations-8592db76904f';
+import {requestPassengerAction} from './passengers.mjs?v=cp53-town-conversations-8592db76904f';
+import {requestObjectAction} from './object-actions.mjs?v=cp53-town-conversations-8592db76904f';
+import {validateDecision} from './catalog.mjs?v=cp53-town-conversations-8592db76904f';
 
 // Compound goals reuse tested movements, with real completion/occupation checks between steps.
 export const LIFE_PLANS={

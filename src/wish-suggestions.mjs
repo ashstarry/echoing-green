@@ -1,4 +1,4 @@
-import {actionAvailability} from './action-availability.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {actionAvailability} from './action-availability.mjs?v=cp53-town-conversations-8592db76904f';
 // Curated examples use the same finite executor as the activity buttons.
 // Rotation changes only the grey hint; it never performs an activity on its own.
 const macro=(target,action)=>({kind:'macro',target,action});

@@ -1,6 +1,6 @@
-import {moverBlocks} from './motion.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {pathTo,navigationGraph} from './navigation.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {FIREWORK_FOCUS} from './event-design.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {moverBlocks} from './motion.mjs?v=cp53-town-conversations-8592db76904f';
+import {pathTo,navigationGraph} from './navigation.mjs?v=cp53-town-conversations-8592db76904f';
+import {FIREWORK_FOCUS} from './event-design.mjs?v=cp53-town-conversations-8592db76904f';
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const turn=(a,b,n)=>a+Math.max(-n,Math.min(n,Math.atan2(Math.sin(b-a),Math.cos(b-a))));
 const live=j=>!['done','cancelled','failed'].includes(j.status);

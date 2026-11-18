@@ -1,4 +1,4 @@
-import {CRAFT_EN} from './craft-english.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {CRAFT_EN} from './craft-english.mjs?v=cp53-town-conversations-8592db76904f';
 // Source strings remain stable in the simulation and saves. Only presentation is translated.
 export const EN=Object.fromEntries(`
 言外=Echoing Green
@@ -1095,3 +1095,11 @@ Object.assign(EN,{
  '孩子们围到吉他手身边，小狐狸也循着琴声跑来听一段。':'Children gather beside the guitarist, and the little fox comes to listen.',
  '摊主揭开热蒸笼，把一份点心递给走近的街坊，分享一点开心。':'The shopkeeper opens the steamer and shares a warm treat and a little joy.'
 });
+
+Object.assign(EN,{
+ '俯身看游鱼':'Lean over to watch the fish',
+ '桥上的街坊俯身看水，目光跟着游鱼慢慢移动。':'A neighbor leans over the bridge rail and follows the fish with their eyes.',
+ '风只拂过灯树，几片折纸花瓣从枝头落下。':'A breeze brushes the lantern tree, loosening a few folded petals.',
+ '街坊来到广场，转向身边的人，轮流说话和倾听。':'Neighbors meet in the square, turn to each other and take turns talking.'
+});
+Object.assign(EN,{'水边这会儿不方便停留，等一会儿再来。':'There is no quiet place by the water just now.'});

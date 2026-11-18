@@ -1,9 +1,9 @@
-import {smallProps} from './small-props.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {smallProps} from './small-props.mjs?v=cp53-town-conversations-8592db76904f';
 import * as THREE from 'three';
-import {makeArmSolver} from './arm-ik.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {handWorldPoint} from './prop-attachment.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {interactionStep,INTERACTION_PRIMITIVES} from './interaction-sequence.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {HOME} from './neighborhood-world.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {makeArmSolver} from './arm-ik.mjs?v=cp53-town-conversations-8592db76904f';
+import {handWorldPoint} from './prop-attachment.mjs?v=cp53-town-conversations-8592db76904f';
+import {interactionStep,INTERACTION_PRIMITIVES} from './interaction-sequence.mjs?v=cp53-town-conversations-8592db76904f';
+import {HOME} from './neighborhood-world.mjs?v=cp53-town-conversations-8592db76904f';
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 export function createNeighborhoodView({scene,entities,parts,sockets}){
  const shared=smallProps(scene);

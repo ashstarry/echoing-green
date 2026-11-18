@@ -1,3 +1,4 @@
+import {DIRECTION_QUESTION,directWish} from '../runtime/wish-direction.mjs';
 import {EXPRESSION_QUESTION,normalizeExperienceContext,varyMoodPlan} from '../runtime/experience-choices.mjs';
 import {REPLY_QUESTION,withGentleReply} from '../runtime/gentle-reply.mjs';
 import {explicitScene} from '../runtime/explicit-scenes.mjs';
@@ -20341,6 +20342,7 @@ export function normalizeState(input={}){
  if(typeof input.train_at_station==='boolean')s.train_at_station=input.train_at_station;
  if(typeof input.traveler_available==='boolean')s.traveler_available=input.traveler_available;
  if(['open','closed'].includes(input.reader_book))s.reader_book=input.reader_book;if(typeof input.festival_auto==='boolean')s.festival_auto=input.festival_auto;
+ if(input.scene_direction===1){s.scene_direction=1;s.shore_ready=input.shore_ready===true;s.shore_companion=input.shore_companion===true;}
  s.experience_context=normalizeExperienceContext(input.experience_context);
  s.individual_overrides={light:input.individual_overrides?.light===true,breeze:input.individual_overrides?.breeze===true};return s;
 }
@@ -20456,6 +20458,7 @@ export function makeRequest(text,state={}){
   questions['scope:selected_object']={type:'choice',instructions:'用户已点选current.selected_object。这个/这只/这里/这边可指该物件及其工作位置；单独安排它选yes，只说全镇或全体选no。',criteria:{no:'未单独指向选中物件',yes:'单独指向选中物件',unclear:'指代不明确'}};
  }
  questions.mood_expression=structuredClone(EXPRESSION_QUESTION);
+ if(current.scene_direction)questions.scene_direction=structuredClone(DIRECTION_QUESTION);
  if(!current.experience_context)delete questions.craft.criteria.company;
  questions.craft.instructions+=' 两位街坊无须借伞、一起散步聊天、结伴走过水边属于company。只邀请陪伴但没有指定做法，仍可由氛围问题选择。';
  questions['scope:craft'].instructions+=' 明确一起散步、结伴走一小段也选yes。';
@@ -20506,5 +20509,5 @@ export function parsePlan(raw,request){
  const executionKey=item=>{if(item.kind==='macro'&&item.target==='music')return 'resident.musician:'+(item.action==='play'?'play_music':'rest_music');if(item.kind!=='object')return item.target+':'+item.action;const o=selectedCatalog[item.target],a=o?.actions.find(a=>a.id===item.action);if(a?.owner)return a.owner+':'+item.action;if(o?.kind==='watering_can')return 'resident.gardener:'+(item.action==='pour'?'water_plants':'inspect_leaf');if(o?.kind==='instrument')return 'resident.musician:'+(item.action==='play'?'play_music':'rest_music');return item.target+':'+item.action;};
  const seen=new Set();for(let i=items.length-1;i>=0;i--){const k=executionKey(items[i]);if(seen.has(k))items.splice(i,1);else seen.add(k);}
  const literal={status,items,skipped,resolution:explicit?{source:explicit.rule,raw_weather:raw.answers.weather.choice,raw_scope:raw.answers['scope:weather'].choice}:null,summary:!items.length&&skipped.some(x=>x.reason==='树边还没有纸笺，先留一张吧。')?'树边还没有纸笺，先留一张吧。':items.length?[...new Map(items.map(i=>[i.field||i.target,`${i.target_label}：${i.label}`])).values()].slice(0,3).join('；'):status==='no_change'?'小镇会保持现在的安排，继续自己的生活。':status==='clarify'?'先点选你指的居民，再说一次。':status==='unsupported'||status==='partial'?'这句话包含还不能做到的事，我先不替你安排近似动作。':skipped.length&&skipped.every(x=>x.reason==='已经是这个状态')?'已经在按这个安排进行，可以继续观察小镇。':'这句话我还没有理解成可执行的变化，可以换个说法或点选一个对象。'};
- return explicit?literal:varyMoodPlan(withGentleReply(composeAtmosphere(literal,raw.answers,{utterance:input.user_utterance}),raw.answers,input.user_utterance),raw.answers,state);
+ return explicit?literal:directWish(varyMoodPlan(withGentleReply(composeAtmosphere(literal,raw.answers,{utterance:input.user_utterance}),raw.answers,input.user_utterance),raw.answers,state),raw.answers,state);
 }

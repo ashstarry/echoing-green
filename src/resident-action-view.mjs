@@ -1,10 +1,10 @@
-import {handWorldPoint} from './prop-attachment.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {createDinerActionView} from './diner-action-view.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {makeArmSolver} from './arm-ik.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {handWorldPoint} from './prop-attachment.mjs?v=cp53-town-conversations-8592db76904f';
+import {createDinerActionView} from './diner-action-view.mjs?v=cp53-town-conversations-8592db76904f';
+import {makeArmSolver} from './arm-ik.mjs?v=cp53-town-conversations-8592db76904f';
 import * as THREE from 'three';
-import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES} from './resident-actions.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {PROFILES} from './community.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {ease,legPose} from './motion.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES} from './resident-actions.mjs?v=cp53-town-conversations-8592db76904f';
+import {PROFILES} from './community.mjs?v=cp53-town-conversations-8592db76904f';
+import {ease,legPose} from './motion.mjs?v=cp53-town-conversations-8592db76904f';
 const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,-1);
 const mix=(a,b,t)=>a+(b-a)*t;
 export function createResidentActionView({scene,entities,parts,sockets,localRoutes,support,dinerGestures,diningProps}){
@@ -84,6 +84,7 @@ export function createResidentActionView({scene,entities,parts,sockets,localRout
    if(pose==='read'){left=[-.18,.55,.22];right=[.04,.65,.27];}
    if(pose==='close'){left=[-.18,.49,.22];right=[.10,.59,.24];}
    if(pose==='letter')right=[.20,.86,.24];
+   if(pose==='watch_water'){left=[-.20,.62,.25];right=[.19,.67,.30];}
    if(pose==='feed'||pose==='pond'){left=[-.26,.73,.17];right=[.27,.91,.28+.025*beat];}
    if(pose==='brush')right=[.08,.78+.025*beat,.26];
    if(pose==='time')left=[-.09,.77,.26];
@@ -109,6 +110,17 @@ export function createResidentActionView({scene,entities,parts,sockets,localRout
    for(const side of ['left','right']){const[hip,knee,ankle,roll]=walker.legs[side];rot(id,'anim_leg_'+side,Z,roll);parts.get(id+'/anim_leg_'+side)?.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(X,hip));rot(id,'anim_knee_'+side,X,knee);rot(id,'anim_ankle_'+side,X,ankle);parts.get(id+'/anim_ankle_'+side)?.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(Z,-roll));if(walker.clip)arm(id,side,-.08-Math.sin(walker.clock*4+(side==='left'?0:Math.PI))*.025,side==='left'?-.18:.18,-.35);}
   }
 
+  if(pose==='watch_water'){
+   const fish=s.movers?.['fish.pond_fish_0']?.p;
+   const turn=ease(clock/1.45)*ease((duration-clock)/1.45);
+   if(id==='resident.water_visitor')root.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Y,-3.03*turn));
+   if(fish){
+    const aim=toRoot(id,new THREE.Vector3(fish[0],fish[2],-fish[1]));
+    rot(id,'anim_head',Y,THREE.MathUtils.clamp(Math.atan2(aim.x,aim.z),-.55,.55)*w);
+    parts.get(id+'/anim_head')?.rotateX(.42*w);
+   }
+   rot(id,'anim_torso',X,.16*w);
+  }
   if(id==='resident.quiet_reader'&&book&&bookRest){const ownerQ=root.getWorldQuaternion(new THREE.Quaternion()),deltaQ=ownerQ.clone().multiply(bookRest.ownerQ.clone().invert()),offset=bookRest.offset.clone().multiply(root.getWorldScale(new THREE.Vector3())).applyQuaternion(ownerQ),position=handWorld(id,'left').add(offset);book.parent.updateWorldMatrix(true,false);book.position.copy(book.parent.worldToLocal(position));book.quaternion.copy(book.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(deltaQ.multiply(bookRest.q.clone())));}
   const page=parts.get('book.terrace_reader_book/turn_page');if(id==='resident.quiet_reader'&&page){const b=base.get('book.terrace_reader_book/turn_page');const turn=Math.min(3.02,3.02*(1-r.bookOpen)+(pose==='read'?Math.sin(Math.PI*ease((clock%3.5)/3.5))*2.8*w*r.bookOpen:0));page.quaternion.copy(b.q).multiply(new THREE.Quaternion().setFromAxisAngle(Z,-turn));const cover=parts.get('book.terrace_reader_book/close_cover'),cb=base.get('book.terrace_reader_book/close_cover');if(cover&&cb)cover.quaternion.copy(cb.q).multiply(new THREE.Quaternion().setFromAxisAngle(Z,-3.02*(1-r.bookOpen)));}
   if(id==='resident.water_companion'){const fold=parts.get('umbrella.carried_umbrella/fold_canopy'),b=base.get('umbrella.carried_umbrella/fold_canopy');if(fold&&b){fold.scale.copy(b.s);fold.scale.x*=.13+.87*r.umbrella;fold.scale.z*=.13+.87*r.umbrella;fold.scale.y*=1+.5*(1-r.umbrella);}}

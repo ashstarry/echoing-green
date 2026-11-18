@@ -1,9 +1,9 @@
-import {recentParticipationPenalty} from './wish-memory.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {rainingAt} from './local-cloud.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {makeRoom} from './event-travel.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {createInteraction,advanceInteraction,interactionStep,INTERACTION_RECIPES} from './interaction-sequence.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {navigationGraph,pathTo} from './navigation.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {CRAFT_KINDS,CRAFT_PLACES,CRAFT_NAMES} from './craft-design.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {recentParticipationPenalty} from './wish-memory.mjs?v=cp53-town-conversations-8592db76904f';
+import {rainingAt} from './local-cloud.mjs?v=cp53-town-conversations-8592db76904f';
+import {makeRoom} from './event-travel.mjs?v=cp53-town-conversations-8592db76904f';
+import {createInteraction,advanceInteraction,interactionStep,INTERACTION_RECIPES} from './interaction-sequence.mjs?v=cp53-town-conversations-8592db76904f';
+import {navigationGraph,pathTo} from './navigation.mjs?v=cp53-town-conversations-8592db76904f';
+import {CRAFT_KINDS,CRAFT_PLACES,CRAFT_NAMES} from './craft-design.mjs?v=cp53-town-conversations-8592db76904f';
 const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const adults=['resident.customer_one','resident.customer_two','resident.customer_three','resident.market_browser','resident.strolling_parent','resident.courier','resident.postman'];
 export function ensureCraft(s){return s.craftWorld??={next:1,jobs:[],props:[],tokens:[],leaves:[],eventId:null,phase:'idle',history:[],steamer:0,steamerTarget:0,pair:null,delivery:null,pending:null};}

@@ -1,6 +1,6 @@
-import {EVENT_GAZE_PITCH} from './event-design.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {EVENT_GAZE_PITCH} from './event-design.mjs?v=cp53-town-conversations-8592db76904f';
 import * as THREE from 'three';
-import {PROFILES,ACTIVITIES} from './community.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {PROFILES,ACTIVITIES} from './community.mjs?v=cp53-town-conversations-8592db76904f';
 const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),SIDE=new THREE.Vector3(0,0,-1);
 export function createIntentView({entities,parts,registry,spaces,scene,localRoutes={}}){
  const blends=new Map();const can=entities.get('watering_can.garden_can'),canBase=can?.quaternion.clone();

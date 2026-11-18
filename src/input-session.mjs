@@ -1,11 +1,11 @@
-import {lanternDisplay} from './lantern-scene.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {actionAvailability} from './action-availability.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {requestSceneEvent,eventKind} from './scene-events.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {requestCloud} from './local-cloud.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {interactionStep} from './interaction-sequence.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {RESIDENT_ACTIONS} from './resident-actions.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {PROFILES} from './community.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {lanternDisplay} from './lantern-scene.mjs?v=cp53-town-conversations-8592db76904f';
+import {actionAvailability} from './action-availability.mjs?v=cp53-town-conversations-8592db76904f';
+import {requestSceneEvent,eventKind} from './scene-events.mjs?v=cp53-town-conversations-8592db76904f';
+import {requestCloud} from './local-cloud.mjs?v=cp53-town-conversations-8592db76904f';
+import {interactionStep} from './interaction-sequence.mjs?v=cp53-town-conversations-8592db76904f';
+import {RESIDENT_ACTIONS} from './resident-actions.mjs?v=cp53-town-conversations-8592db76904f';
+import {PROFILES} from './community.mjs?v=cp53-town-conversations-8592db76904f';
+import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs?v=cp53-town-conversations-8592db76904f';
 const terminal=j=>['done','cancelled','failed'].includes(j.status);
 export const INPUT_IDLE_SECONDS=2.8;
 export const inputBusy=s=>['listening','running','closing'].includes(s.inputSession?.phase);
@@ -33,6 +33,8 @@ function sample(s,q){const values={},ids=new Set(q.items.filter(i=>i.kind==='res
   if(e.kind==='festival'&&s.festivalUntil>s.time){const age=s.time-s.festivalStarted,stop=s.festivalStop===null?Infinity:s.festivalStop-s.festivalStarted;if(FIREWORK_BURSTS.some(at=>at-FIREWORK_FLIGHT<=stop&&age>=at-FIREWORK_FLIGHT&&age<at+5.8))put('firework',Math.floor(age*4));}
   for(const kind of['rain','snow','cover'])put('weather.'+kind,s.eventWeather[kind]);
  }
+ if(ownScene&&e.kind==='reunion')for(const pair of e.conversations||[])put('reply.'+pair.first,Math.min(s.time-pair.since,7));
+ if(q.items.some(i=>i.target==='tree.lantern_tree'&&i.action==='rustle'))for(const p of s.blossomDrift?.petals||[])if(p.born>=q.activeAt)put('fall.'+p.seed,s.time-p.born);
  if(ownScene&&e.kind==='lantern')for(let lamp=0;lamp<14;lamp++)put('lantern.'+lamp,lanternDisplay(s,lamp));
  if(ownScene)for(const a of s.actors)if((a.eventYieldUntil||0)-5>=q.started-.1&&(a.courtesyDestination!==undefined||a.detouring))ids.add(a.id);
  const pulse=s.townResponse;if(pulse&&pulse.id!=='opening'&&pulse.theme!=='opening')for(const p of pulse.pending||[])if(p.dispatched!==undefined&&p.dispatched>=q.started-.1)ids.add(p.id);
@@ -59,7 +61,9 @@ function sample(s,q){const values={},ids=new Set(q.items.filter(i=>i.kind==='res
  }
  return values;
 }
-function hasWork(s,q){const macro=new Set(q.items.filter(i=>i.kind==='macro').map(i=>i.target));
+function hasWork(s,q){
+ if(q.items.some(i=>i.target==='tree.lantern_tree'&&i.action==='rustle')&&s.time-q.activeAt<7.2&&s.blossomDrift?.petals.some(p=>p.born>=q.activeAt))return true;
+ const macro=new Set(q.items.filter(i=>i.kind==='macro').map(i=>i.target));
  if(macro.has('day_phase')&&Object.entries(s.dayWeights).some(([k,v])=>Math.abs(v-Number(k===s.day_phase))>.025))return true;
  if(macro.has('cloud')&&(s.localCloud.phase!=='home'||s.localCloud.rain>.03))return true;if((macro.has('cloud')||macro.has('weather'))&&s.craftWorld.background?.started>=q.started-.1&&s.craftWorld.eventId===s.craftWorld.background.id&&s.craftWorld.jobs.some(j=>j.status==='running'))return true;
  if(macro.has('journey')&&(!['idle','done'].includes(s.trainJourney.phase)||s.eventGuests?.['resident.station_traveler']?.active))return true;

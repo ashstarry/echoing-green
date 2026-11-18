@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {makeArmSolver} from './arm-ik.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {handWorldPoint} from './prop-attachment.mjs?v=cp52-living-variations-0f9817dcf3a8';
-import {interactionStep,INTERACTION_PRIMITIVES} from './interaction-sequence.mjs?v=cp52-living-variations-0f9817dcf3a8';
+import {makeArmSolver} from './arm-ik.mjs?v=cp53-town-conversations-8592db76904f';
+import {handWorldPoint} from './prop-attachment.mjs?v=cp53-town-conversations-8592db76904f';
+import {interactionStep,INTERACTION_PRIMITIVES} from './interaction-sequence.mjs?v=cp53-town-conversations-8592db76904f';
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 const palette=['#e1ba78','#99b8ad','#d5a1a5','#8faec5','#d6c6a0','#ad9dbd'];
 export function createPaperView({scene,entities,parts,sockets}){
