@@ -21479,8 +21479,8 @@
     {
       "original": "app/runtime-cp54/scripts/build.mjs",
       "repository": "development/app/runtime-cp54/scripts/build.mjs",
-      "sha256": "6e3b5291a9dfa18165b2ac1f88a226ace4670327668a7d44dd78a3e661f5ba24",
-      "repository_sha256": "6e3b5291a9dfa18165b2ac1f88a226ace4670327668a7d44dd78a3e661f5ba24"
+      "sha256": "9635171294e3ef060054bef9f6e30df594a34307dcdeb9388ea51eca9e7b5d77",
+      "repository_sha256": "9635171294e3ef060054bef9f6e30df594a34307dcdeb9388ea51eca9e7b5d77"
     },
     {
       "original": "app/runtime-cp54/package.json",
