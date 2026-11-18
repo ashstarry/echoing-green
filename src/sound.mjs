@@ -1,5 +1,5 @@
-import {createEventSfx} from './event-sfx.mjs?v=cp54-town-wishes-4cdab763f408';
-import {writeText} from './i18n.mjs?v=cp54-town-wishes-4cdab763f408';
+import {createEventSfx} from './event-sfx.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {writeText} from './i18n.mjs?v=cp54-town-wishes-58d8f3d5e521';
 
 // User-approved loop master, played unchanged. Keep the same track across events.
 export function createSound(button){

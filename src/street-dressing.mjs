@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {stageStrength} from './wish-scenery.mjs?v=cp54-town-wishes-4cdab763f408';
-import {CRAFT_PLACES} from './craft-design.mjs?v=cp54-town-wishes-4cdab763f408';
+import {stageStrength} from './wish-scenery.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {CRAFT_PLACES} from './craft-design.mjs?v=cp54-town-wishes-58d8f3d5e521';
 
 // The hinges sit on the same ropes that carry the twelve permanent street lamps.
 export const STREET_ROPES=[

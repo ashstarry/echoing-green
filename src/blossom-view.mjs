@@ -1,7 +1,7 @@
-import {stageStrength} from './wish-scenery.mjs?v=cp54-town-wishes-4cdab763f408';
+import {stageStrength} from './wish-scenery.mjs?v=cp54-town-wishes-58d8f3d5e521';
 import * as THREE from 'three';
-import {PETAL_LIMIT, TREE} from './blossom-wind.mjs?v=cp54-town-wishes-4cdab763f408';
-import {stableUnit} from './cadence.mjs?v=cp54-town-wishes-4cdab763f408';
+import {PETAL_LIMIT, TREE} from './blossom-wind.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {stableUnit} from './cadence.mjs?v=cp54-town-wishes-58d8f3d5e521';
 
 // Two planes meet along a raised crease. Both faces keep their own paper tint.
 function foldedPaper(points, colors) {

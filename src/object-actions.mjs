@@ -1,4 +1,4 @@
-import {requestResidentAction} from './resident-actions.mjs?v=cp54-town-wishes-4cdab763f408';
+import {requestResidentAction} from './resident-actions.mjs?v=cp54-town-wishes-58d8f3d5e521';
 const definitions={
  kite:{fly:['牵稳线放风筝',1],calm:['让风筝平稳下来',.12]},
  windmill:{slow:['慢慢转',.20],brisk:['轻快地转',.70],stop:['慢慢停住',0],follow_wind:['跟随晚风',null]},

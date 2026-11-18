@@ -1,10 +1,10 @@
-import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-4cdab763f408';
-import {createDinerActionView} from './diner-action-view.mjs?v=cp54-town-wishes-4cdab763f408';
-import {makeArmSolver} from './arm-ik.mjs?v=cp54-town-wishes-4cdab763f408';
+import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {createDinerActionView} from './diner-action-view.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {makeArmSolver} from './arm-ik.mjs?v=cp54-town-wishes-58d8f3d5e521';
 import * as THREE from 'three';
-import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES} from './resident-actions.mjs?v=cp54-town-wishes-4cdab763f408';
-import {PROFILES} from './community.mjs?v=cp54-town-wishes-4cdab763f408';
-import {ease,legPose} from './motion.mjs?v=cp54-town-wishes-4cdab763f408';
+import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES} from './resident-actions.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {PROFILES} from './community.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {ease,legPose} from './motion.mjs?v=cp54-town-wishes-58d8f3d5e521';
 const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,-1);
 const mix=(a,b,t)=>a+(b-a)*t;
 export function createResidentActionView({scene,entities,parts,sockets,localRoutes,support,dinerGestures,diningProps}){

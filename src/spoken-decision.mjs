@@ -1,5 +1,5 @@
-import {explicitWeather} from './explicit-intents.mjs?v=cp54-town-wishes-4cdab763f408';
-import {explicitScene} from './explicit-scenes.mjs?v=cp54-town-wishes-4cdab763f408';
+import {explicitWeather} from './explicit-intents.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {explicitScene} from './explicit-scenes.mjs?v=cp54-town-wishes-58d8f3d5e521';
 
 // When the service is unreachable, acknowledge locally and identify that
 // fact in the receipt. An exact built-in scene can still execute as authored.

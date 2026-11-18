@@ -1,5 +1,5 @@
-import {pathTo} from './navigation.mjs?v=cp54-town-wishes-4cdab763f408';
-import {EXPERIENCES,EXPERIENCE_THEMES} from './experience-choices.mjs?v=cp54-town-wishes-4cdab763f408';
+import {pathTo} from './navigation.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {EXPERIENCES,EXPERIENCE_THEMES} from './experience-choices.mjs?v=cp54-town-wishes-58d8f3d5e521';
 const actorExists=(s,id)=>s.actors?.some(a=>a.id===id);
 export function ensureWishMemory(s){
  if(s.wishMemory?.version!==1)s.wishMemory={version:1,recent:[],care:[],pending:null};

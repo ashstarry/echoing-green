@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import {smallProps} from './small-props.mjs?v=cp54-town-wishes-4cdab763f408';
-import {makeArmSolver} from './arm-ik.mjs?v=cp54-town-wishes-4cdab763f408';
-import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-4cdab763f408';
-import {interactionStep,INTERACTION_PRIMITIVES} from './interaction-sequence.mjs?v=cp54-town-wishes-4cdab763f408';
-import {CRAFT_PLACES} from './craft-design.mjs?v=cp54-town-wishes-4cdab763f408';
+import {smallProps} from './small-props.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {makeArmSolver} from './arm-ik.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {interactionStep,INTERACTION_PRIMITIVES} from './interaction-sequence.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {CRAFT_PLACES} from './craft-design.mjs?v=cp54-town-wishes-58d8f3d5e521';
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 const world=p=>new THREE.Vector3(p[0],p[2],-p[1]);
 export function createCraftView({scene,entities,parts,sockets}){

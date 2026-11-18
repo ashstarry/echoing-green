@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {createPavingSupport} from './foot-support.mjs?v=cp54-town-wishes-4cdab763f408';
-import {refineFoxModel} from './fox-model.mjs?v=cp54-town-wishes-4cdab763f408';
-import {foxPose} from './fox-behavior.mjs?v=cp54-town-wishes-4cdab763f408';
+import {createPavingSupport} from './foot-support.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {refineFoxModel} from './fox-model.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {foxPose} from './fox-behavior.mjs?v=cp54-town-wishes-58d8f3d5e521';
 const PITCH=new THREE.Vector3(0,0,-1),UP=new THREE.Vector3(0,1,0);
 // Four joined, flat-shaded paper folds replace the single rigid triangular tail.
 // Each next segment is attached at its predecessor's end, so bends never tear.

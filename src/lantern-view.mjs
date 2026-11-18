@@ -1,10 +1,10 @@
-import {streetLampWave} from './wish-scenery.mjs?v=cp54-town-wishes-4cdab763f408';
-import {STREET_ROPES} from './street-dressing.mjs?v=cp54-town-wishes-4cdab763f408';
-import {interactionStep} from './interaction-sequence.mjs?v=cp54-town-wishes-4cdab763f408';
-import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-4cdab763f408';
+import {streetLampWave} from './wish-scenery.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {STREET_ROPES} from './street-dressing.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {interactionStep} from './interaction-sequence.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-58d8f3d5e521';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {lanternDisplay,LANTERN_STATIONS} from './lantern-scene.mjs?v=cp54-town-wishes-4cdab763f408';
+import {lanternDisplay,LANTERN_STATIONS} from './lantern-scene.mjs?v=cp54-town-wishes-58d8f3d5e521';
 
 function paperLampGeometry(){
  const pieces=[];

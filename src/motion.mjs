@@ -1,10 +1,10 @@
-import {wishFlight} from './wish-scenery.mjs?v=cp54-town-wishes-4cdab763f408';
-import {advanceMusicFox,musicRoaming} from './music-circle.mjs?v=cp54-town-wishes-4cdab763f408';
-import {avoidBoat} from './boat-world.mjs?v=cp54-town-wishes-4cdab763f408';
-import {advanceFox} from './fox-behavior.mjs?v=cp54-town-wishes-4cdab763f408';
-import {needsClearPromenade} from './event-design.mjs?v=cp54-town-wishes-4cdab763f408';
-import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-4cdab763f408';
-import {CADENCE,varied} from './cadence.mjs?v=cp54-town-wishes-4cdab763f408';
+import {wishFlight} from './wish-scenery.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {advanceMusicFox,musicRoaming} from './music-circle.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {avoidBoat} from './boat-world.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {advanceFox} from './fox-behavior.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {needsClearPromenade} from './event-design.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {CADENCE,varied} from './cadence.mjs?v=cp54-town-wishes-58d8f3d5e521';
 export const TAU=Math.PI*2;
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};

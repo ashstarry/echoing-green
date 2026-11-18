@@ -1,10 +1,10 @@
-import {partnerPosition} from './plaza-conversation.mjs?v=cp54-town-wishes-4cdab763f408';
-import {foxMeetingActive} from './fox-rendezvous.mjs?v=cp54-town-wishes-4cdab763f408';
-import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-4cdab763f408';
-import {groupPlaces} from './group-layout.mjs?v=cp54-town-wishes-4cdab763f408';
-import {pathTo,navigationGraph} from './navigation.mjs?v=cp54-town-wishes-4cdab763f408';
-import {moverBlocks} from './motion.mjs?v=cp54-town-wishes-4cdab763f408';
-import {FIREWORK_FOCUS} from './event-design.mjs?v=cp54-town-wishes-4cdab763f408';
+import {partnerPosition} from './plaza-conversation.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {foxMeetingActive} from './fox-rendezvous.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {groupPlaces} from './group-layout.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {pathTo,navigationGraph} from './navigation.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {moverBlocks} from './motion.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {FIREWORK_FOCUS} from './event-design.mjs?v=cp54-town-wishes-58d8f3d5e521';
 const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const angle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));

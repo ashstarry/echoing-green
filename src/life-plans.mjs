@@ -1,10 +1,10 @@
-import {beginExperience} from './wish-memory.mjs?v=cp54-town-wishes-4cdab763f408';
-import {eventKind} from './scene-events.mjs?v=cp54-town-wishes-4cdab763f408';
-import {stimulateTown} from './town-response.mjs?v=cp54-town-wishes-4cdab763f408';
-import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES,requestResidentAction} from './resident-actions.mjs?v=cp54-town-wishes-4cdab763f408';
-import {requestPassengerAction} from './passengers.mjs?v=cp54-town-wishes-4cdab763f408';
-import {requestObjectAction} from './object-actions.mjs?v=cp54-town-wishes-4cdab763f408';
-import {validateDecision} from './catalog.mjs?v=cp54-town-wishes-4cdab763f408';
+import {beginExperience} from './wish-memory.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {eventKind} from './scene-events.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {stimulateTown} from './town-response.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES,requestResidentAction} from './resident-actions.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {requestPassengerAction} from './passengers.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {requestObjectAction} from './object-actions.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {validateDecision} from './catalog.mjs?v=cp54-town-wishes-58d8f3d5e521';
 
 // Compound goals reuse tested movements, with real completion/occupation checks between steps.
 export const LIFE_PLANS={

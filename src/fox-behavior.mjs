@@ -1,9 +1,9 @@
-import {inviteFoxNeighbor,settleFoxMeeting} from './fox-rendezvous.mjs?v=cp54-town-wishes-4cdab763f408';
-import {rainingAt} from './local-cloud.mjs?v=cp54-town-wishes-4cdab763f408';
-import {foxGroundGreeting,foxBicycleGap} from './fox-ground-path.mjs?v=cp54-town-wishes-4cdab763f408';
-import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-4cdab763f408';
-import {varied} from './cadence.mjs?v=cp54-town-wishes-4cdab763f408';
-import {foxCurve,foxBackstep,foxPathPose,foxFloor,foxTurnArc} from './fox-path.mjs?v=cp54-town-wishes-4cdab763f408';
+import {inviteFoxNeighbor,settleFoxMeeting} from './fox-rendezvous.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {rainingAt} from './local-cloud.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {foxGroundGreeting,foxBicycleGap} from './fox-ground-path.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {varied} from './cadence.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {foxCurve,foxBackstep,foxPathPose,foxFloor,foxTurnArc} from './fox-path.mjs?v=cp54-town-wishes-58d8f3d5e521';
 const ID='animal.garden_fox',D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Fox half-width plus a resident's body radius, with a small margin.
 const PERSON_CLEARANCE=.38;

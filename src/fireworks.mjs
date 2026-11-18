@@ -1,5 +1,5 @@
-import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs?v=cp54-town-wishes-4cdab763f408';
-import {FIREWORK_FOCUS} from './event-design.mjs?v=cp54-town-wishes-4cdab763f408';
+import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {FIREWORK_FOCUS} from './event-design.mjs?v=cp54-town-wishes-58d8f3d5e521';
 import * as THREE from 'three';
 // One GPU draw for all rockets, glowing red/gold heads and curved trailing sparks.
 export function createFireworks(scene,camera,renderer){

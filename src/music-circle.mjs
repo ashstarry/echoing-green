@@ -1,5 +1,5 @@
-import {navigationGraph,pathTo} from './navigation.mjs?v=cp54-town-wishes-4cdab763f408';
-import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-4cdab763f408';
+import {navigationGraph,pathTo} from './navigation.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-58d8f3d5e521';
 
 export const MUSIC_CHILDREN=['resident.child_runner','resident.garden_child'];
 export const MUSIC_FOCUS=[-2.4684,-1.4537,1.1];
