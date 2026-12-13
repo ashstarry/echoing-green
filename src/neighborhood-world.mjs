@@ -41,7 +41,9 @@ function start(s,nav,e,requestGesture){
   for(const id of['resident.vendor_bread','resident.vendor_flower','resident.vendor_lamp'])requestGesture(id,'wipe_counter');
   s.cycling='rest';s.animals='rest';w.reopenReleased=false;
  }else if(e.kind==='spring'){
-  job('plant_flower','flowerpot',[4.96,2.359153327],[2.88,0.932341507]);job('plant_flower','flowerpot',[-2.88,-0.539658493],[-4,-0.355658493]);job('plant_flower','flowerpot',[1.92,2.404341507],[1.44,-1.68]);
+  // Put the portable flower rack at the market end of the garden lane,
+  // clear of the two bridge entries and the fox's resting place.
+  job('plant_flower','flowerpot',[.48,2.72],[1.44,1.20]);job('plant_flower','flowerpot',[-2.88,-0.539658493],[-4,-0.355658493]);job('plant_flower','flowerpot',[1.92,2.404341507],[1.44,-1.68]);
   requestGesture('resident.gardener','water_plants');requestGesture('resident.assistant_gardener','inspect_leaf');
   for(const id of ['resident.child_runner','resident.child_parent'])requestGesture(id,'shade_eyes');
   const kite=s.actors.find(a=>a.id==='resident.kite_child');if(kite){kite.manualActivity='kite';kite.activityUntil=s.time+52;kite.taskRevision=-1;kite.wait=.2;}w.bloomTarget=1;
@@ -68,7 +70,39 @@ export function advanceNeighborhood(s,nav,dt,request,emit,requestGesture=()=>{})
     const withinReach=['plant_flower','carry_place'].includes(j.recipe)&&
       a.mode==='yield'&&a.crowd?.goal===goal&&(a.crowd?.waitFor?.length||a.crowd?.blocked>.25)&&
       Math.abs(a.p[2]-nav.nodes[goal][2])<.085;
-    if((withinReach||['carry_give','receive_prop'].includes(j.recipe))&&D(a.p,nav.nodes[goal])<.20){const actual=nearest(nav,a.p);j.context[target+'Node']=actual;a.node=actual;a.path=[];a.mode='idle';a.actualSpeed=0;a.speed=0;a.interactionStand=a.p.slice();e.slots[a.id]=actual;a.reservation=actual;return true;}const there=a.node===goal&&!a.path.length&&a.mode==='idle'&&D(a.p,nav.nodes[goal])<.08;
+    const inRange=D(a.p,nav.nodes[goal]);
+    let nearbyPot=false;
+    if(j.recipe==='plant_flower'&&target==='supply'&&p?.location==='supply'&&inRange<.42&&
+       a.crowd?.goal===goal&&Math.abs(a.p[2]-nav.nodes[goal][2])<.085&&
+       D(a.p,[p.supply[0],p.supply[1]+.38])<.79){
+      j.context.byRack??=s.time;
+      nearbyPot=s.time-j.context.byRack>.92;
+    }else delete j.context.byRack;
+    // A flowerpot is movable. If the last few stones stay occupied, set it
+    // down on a clear stone in the same flower bed, within the carrier's reach.
+    if(j.recipe==='plant_flower'&&target==='destination'&&p?.location==='hand'&&inRange<.80&&a.crowd?.goal===goal){
+      j.context.atBed??=s.time;
+      if(s.time-j.context.atBed>2.1){
+        const anchor=j.context.anchor;
+        let best=null,error=.84+.5*nav.step;
+        const area=navigationGraph(nav).components;
+        for(let index=0;index<nav.nodes.length;index++){
+          const cell=nav.nodes[index];
+          if(nav.noStopping.has(index)||area[index]!==area[goal])continue;
+          if(Math.abs(cell[2]-a.p[2])>.08||D(cell,anchor)>=error)continue;
+          const gap=D(cell,a.p);
+          if(gap<.44||gap>.64||s.actors.some(b=>b!==a&&Math.abs(cell[2]-b.p[2])<1&&D(cell,b.p)<.48))continue;
+          if(w.props.some(other=>other!==p&&other.location==='placed'&&D(cell,other.anchor)<.50))continue;
+          best=cell;error=D(cell,anchor);
+        }
+        if(best){
+          nearbyPot=true;
+          p.anchor=j.context.anchor=[best[0],best[1],best[2]+.02];
+          j.context.look=[best[0],best[1],best[2]+.42];
+        }
+      }
+    }else delete j.context.atBed;
+    if(nearbyPot||((withinReach||['carry_give','receive_prop'].includes(j.recipe))&&inRange<.20)){const actual=nearest(nav,a.p);j.context[target+'Node']=actual;a.node=actual;a.path=[];a.mode='idle';a.actualSpeed=0;a.speed=0;a.interactionStand=a.p.slice();e.slots[a.id]=actual;a.reservation=actual;return true;}const there=a.node===goal&&!a.path.length&&a.mode==='idle'&&D(a.p,nav.nodes[goal])<.08;
     // A lamp is reached for only once its carrier has turned to the stand, so the hand never sweeps across the body or
     // past the post toward a lamp still behind it. Anyone standing where the lamp turns is asked to step aside; if
     // the carrier still cannot turn, it goes ahead after 12 seconds.

@@ -1,3 +1,4 @@
+import {separation as foxSeparation} from './fox-behavior.mjs';
 import {headGap} from './head-scale.mjs';
 import {nearby} from './nav-nearby.mjs';
 import {ringStep} from './bon-ring.mjs';
@@ -152,6 +153,13 @@ export function advanceGroupCrowd(s,nav,dt){
   for(const offset of [0,.30,-.30,.60,-.60,.95,-.95,1.3,-1.3,Math.PI/2,-Math.PI/2])for(const factor of [1,.55]){
    if(c.passUntil>s.time&&Math.abs(offset)>.2&&Math.sign(offset)!==c.passSide)continue;
    const theta=yaw+offset,alignment=Math.max(.08,Math.cos(theta+Math.PI/2-a.steerYaw)),velocity=[Math.cos(theta)*baseSpeed*factor*alignment,Math.sin(theta)*baseSpeed*factor*alignment],p=[a.p[0]+velocity[0]*dt,a.p[1]+velocity[1]*dt,a.p[2]],probeTime=Math.min(.22,D(a.p,next)/baseSpeed),probe=[a.p[0]+velocity[0]*probeTime,a.p[1]+velocity[1]*probeTime,a.p[2]],n=nodeAt(nav,p),nn=nodeAt(nav,probe);if(!ringStep(s.setPiece,a.id,a.p,p)||!theatreStep(s.setPiece?.theatre,a.p,p)||n===undefined||nn===undefined||graph.components[n]!==graph.components[a.node]||Math.abs(nav.nodes[n][2]-a.p[2])>.17||(!moverClear(p)&&moverClear(a.p)))continue;
+   if(a.interactionLock&&e?.kind==='spring'){
+    const fox=s.movers['animal.garden_fox'];
+    if(fox&&D(fox.p,p)<1.25){
+     const after=foxSeparation(fox.p,fox.yaw,p);
+     if(after<.415&&after<foxSeparation(fox.p,fox.yaw,a.p)-1e-6)continue;
+    }
+   }
    let collision=false,near=0;for(const b of people){const gap=headGap(nav,a.id,b.id,.23*(a.scale+b.scale)+.015),now=D(a.p,b.p),after=D(p,b.p),future=D(probe,[b.p[0]+(b.crowdV?.[0]||0)*.12,b.p[1]+(b.crowdV?.[1]||0)*.12]);if(after<gap&&after<now-.00001){collision=true;break;}near+=Math.max(0,.56-future)*.6;}
    // A lamp carrier's step is checked as made still facing the same way; the turn that follows is checked on its own
    // in steer (and waits if the lamp would touch something), so the two together never bring the lamp into anything.

@@ -15,7 +15,7 @@ const modes=new Set(['explore','sniff','look','rest','play','greet','stretch']);
 const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export function ensureFoxBehavior(s){return s.foxBehavior??={phase:'look',clock:0,duration:2.5,cycle:0,path:[],at:0,velocity:0,blocked:0,neighbor:null,command:null,seenControl:null,completedControl:null,completed:0,suspended:false,reacted:false};}
 const people=s=>s.actors.filter(a=>s.passengers?.[a.id]?.phase!=='riding'&&s.diners?.[a.id]?.phase!=='inside').map(a=>({id:a.id,p:s.eventGuests?.[a.id]?.active?s.eventGuests[a.id].p:s.localWalkers?.[a.id]?.root?.slice(0,3)||a.p,actor:a}));
-function separation(p,yaw,q){const dx=q[0]-p[0],dy=q[1]-p[1],c=Math.cos(yaw),n=Math.sin(yaw),u=dx*c+dy*n,v=-dx*n+dy*c;return Math.hypot(u-clamp(u,-.70,.72),v);}
+export function separation(p,yaw,q){const dx=q[0]-p[0],dy=q[1]-p[1],c=Math.cos(yaw),n=Math.sin(yaw),u=dx*c+dy*n,v=-dx*n+dy*c;return Math.hypot(u-clamp(u,-.70,.72),v);}
 function settled(m,f,dt){f.velocity=0;m.speed=0;m.strideWeight+=(0-m.strideWeight)*Math.min(1,dt*7);m.intent=f.phase;}
 function pause(f,phase,seconds){f.phase=phase;f.clock=0;f.duration=seconds;f.path=[];f.route=null;f.velocity=0;}
 function bikeRouteBlocked(s,m,route){const bike=s.movers['bicycle.street_bicycle'];return !!bike&&route.poses.some((p,i)=>i%3===0&&foxBicycleGap(p.p,bike)<.56&&foxBicycleGap(p.p,bike)<foxBicycleGap(m.p,bike)-.01);}
@@ -125,6 +125,19 @@ export function advanceFox(s,data,dt,requestGesture=()=>{},{clearing=false,nav=n
  // A fresh local wish owns the fox over an older ambient gathering.
  clearing=clearing&&!(c&&c.started>=(s.sceneEvent?.started??Infinity)&&f.completedControl!==key);
  if(clearing&&D(m.p,GARDEN_RETREAT)<.08){if(f.phase!=='look'||f.route)pause(f,'look',999);f.clock+=dt;settled(m,f,dt);f.wasClearing=true;return true;}if(!clearing&&f.wasClearing)pause(f,'look',2);if(clearing&&!f.wasClearing)beginWalk(s,data,m,f,'aside',nav);f.wasClearing=clearing;f.clock+=dt;
+ // A gardener can arrive at the rack while the fox is watching there.
+ // Reuse the collision-checked sidestep; explicit commands still own the fox.
+ if(!c&&!clearing&&s.sceneEvent?.kind==='spring'&&f.phase!=='walk'&&
+    s.time>=(f.bedRetry??0)&&!s.inputSession?.staging?.guard?.othersUnchanged){
+  const visitor=s.actors.find(a=>a.interactionLock&&a.interactionTask==='stroll'&&
+   a.crowd&&s.time-(a.crowd.goalProgressAt??s.time)>1.1&&D(a.p,m.p)<1.8&&
+   nav?.nodes[a.crowd.goal]&&D(nav.nodes[a.crowd.goal],m.p)<.98);
+  if(visitor){
+   f.bedRetry=s.time+2.5;
+   leaveDance(s,data,m,f,nav.nodes[visitor.crowd.goal]);
+   f.wasClearing=false;
+  }
+ }
  if(f.phase==='walk'&&f.route){const route=f.route,left=route.length-f.routeDistance,pose=foxPathPose(route,f.routeDistance),top=route.reverse?(f.command==='greet'?.32:.18):f.goalMode==='greet'?.64:f.goalMode==='play'?.55:.40;const wanted=Math.min(route.maneuver==='paving'&&Math.abs(delta(m.yaw,pose.yaw))>1.0?Math.min(.30,top):top,Math.sqrt(Math.max(0,left)*.32),(f.command==='greet'?1.15:.85)/Math.max(.01,route.maneuver==='paving'?0:pose.curvature));f.velocity+=clamp(wanted-f.velocity,-dt*.65,dt*.65);const move=Math.min(left,f.velocity*dt),next=foxPathPose(route,f.routeDistance+move),ps=people(s);if(route.maneuver==='paving')next.yaw=m.yaw+clamp(delta(m.yaw,next.yaw),-dt*1.15*Math.min(1,move/dt/.06),dt*1.15*Math.min(1,move/dt/.06));
   const stage=s.setPiece?.theatre;
   if(stage&&screenGap(stage,next.p)<1.58&&screenGap(stage,next.p)<screenGap(stage,m.p)){
