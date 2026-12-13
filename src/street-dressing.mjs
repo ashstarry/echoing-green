@@ -1,3 +1,4 @@
+import {replyLevel} from './reply-actions.mjs';
 import {createShowWind} from './sky-grade.mjs';
 import * as THREE from 'three';
 import {stageStrength} from './wish-scenery.mjs';
@@ -133,13 +134,14 @@ export function createStreetDressing(scene) {
       flags.instanceMatrix.needsUpdate=true;
       folded=!flying&&gust<=.001;
     }
-    const heat=style==='kitchen'?stageStrength(s):0;
+    const hot=s.inputSession?.echo?.effects.includes('kitchen')?replyLevel(s):0;
+    const heat=style==='kitchen'?Math.max(hot,stageStrength(s)):hot;
     steam.visible=heat>.005;
     if(!steam.visible)return;
     steam.material.opacity= .58*heat;
     for(let i=0;i<9;i++){
       const at=counters[Math.floor(i/3)],u=(time*.41+i*.317)%1;
-      wisps.setX(i,Math.sin(Math.PI*u));
+      wisps.setX(i,Math.sin(Math.PI*u)*(s.inputSession?.echo?.show==='tea'&&i>=3?.05:1));
       // Taller, wider wisps that read from the whole-town view; still three per steamer and pale, not smoke.
       stamp.position.set(at[0]+(i%3-1)*.18+.24*u,at[2]+.12+u*.95,-at[1]+.20+u*.50);
       stamp.rotation.set(.25, -.32+(i%3)*.26, .16*Math.sin(time+i));

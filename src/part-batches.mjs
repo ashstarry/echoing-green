@@ -52,7 +52,7 @@ function liveValues(m,out){let i=0;for(const k of LIVE)out[i++]=+m[k];out[i++]=m
 const LIVE_N=LIVE.length+5+7+3;
 const sameLive=(a,b,n)=>{for(let i=0;i<n;i++)if(a[i]!==b[i]&&!(a[i]!==a[i]&&b[i]!==b[i]))return false;return true;};
 function eligible(o){
- if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isBatchedMesh)return false;
+ if(!o.isMesh||o.userData.deforms||o.isInstancedMesh||o.isSkinnedMesh||o.isBatchedMesh)return false;
  if(Array.isArray(o.material)||!o.material?.color?.isColor||o.material.transparent||o.material.transmission>0)return false;
  const g=o.geometry;if(!g?.attributes?.position||g.groups.length>1||g.morphAttributes&&Object.keys(g.morphAttributes).length)return false;
  if(g.drawRange.start!==0||g.drawRange.count!==Infinity)return false;

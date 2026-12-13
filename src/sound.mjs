@@ -5,7 +5,7 @@ import {writeText} from './i18n.mjs';
 // Preserve the approved opening master. Let the wish control its companion cue.
 export function createSound(button){
  const effects=createEventSfx();
- const score=createSceneScore(src=>new window.Audio(src));
+ const score=createSceneScore(src=>new window.Audio(src),()=>performance.now()/1000);
  let enabled=true,audio=null,worldPaused=false,blocked=false,pending=null,shouldPlay=false;
  try{enabled=localStorage.getItem('echoing-green.sound.v1')!=='off';}catch{}
  function wanted(){return enabled&&!worldPaused&&!document.hidden;}
@@ -15,8 +15,8 @@ export function createSound(button){
  // (the film has handed over once the page carries k2-film-handing: a returning visitor's longer cross-fade used to
  // keep this module out past its one try, so the event sounds stayed off until the next click)
  const filmOwns=()=>{const c=typeof document!=='undefined'&&document.documentElement?.classList;return !!c?.contains?.('k2-film-on')&&!c.contains('k2-film-handing');};
- // music that begins on a click (the browser refused it earlier) comes in softly, not at full level
- function fadeIn(a){if(typeof requestAnimationFrame!=='function'||typeof performance==='undefined')return;a.volume=0;const t0=performance.now(),up=()=>{if(a.paused)return;const k=Math.min(1,(performance.now()-t0)/1200);a.volume=k;if(k<1)requestAnimationFrame(up);};requestAnimationFrame(up);}
+ // The mixer alone writes volume after handover. Two independent frame
+ // callbacks used to fight on the first wish after the sound was unlocked.
  const MUSIC=typeof window!=='undefined'?new URL('../assets/lanterns-awake-loop.wav',import.meta.url).href:'';
  // The loop must never end. A host that cannot answer a partial request leaves the track unseekable, and the jump back
  // to the start then fails with an error (owner's report: "after a while the background music is gone"): the element
@@ -25,9 +25,9 @@ export function createSound(button){
  let revived=0,revivals=0;   // a file that is truly gone is not asked for for ever: six tries in a row, then silence
  function revive(){
   if(!audio||!wanted()||revivals>=6)return;const now=typeof performance!=='undefined'?performance.now():0;if(now-revived<4000)return;revived=now;revivals++;
-  try{audio.pause();}catch{}
-  const a=new window.Audio(MUSIC);a.loop=true;a.preload='auto';a.playbackRate=1;audio=a;if(typeof window!=='undefined')window.koyoiMusic=a;guard(a);
-  Promise.resolve(a.play()).then(()=>{blocked=false;fadeIn(a);if(!wanted())stop();}).catch(error=>{blocked=error?.name==='NotAllowedError';show();});
+  score.stop();try{audio.pause();}catch{}
+  const a=new window.Audio(MUSIC);a.loop=true;a.preload='auto';a.playbackRate=1;a.volume=0;audio=a;if(typeof window!=='undefined')window.koyoiMusic=a;guard(a);
+  Promise.resolve(a.play()).then(()=>{blocked=false;if(!wanted())stop();}).catch(error=>{blocked=error?.name==='NotAllowedError';show();});
  }
  function guard(a){
   if(!a||a.koyoiGuarded||!a.addEventListener)return;a.koyoiGuarded=true;
@@ -48,8 +48,8 @@ export function createSound(button){
   if(!audio){audio=new window.Audio(MUSIC);audio.loop=true;audio.preload='auto';audio.playbackRate=1;}
   guard(audio);
   if(!audio.paused)return;
-  const soft=fromGesture&&!(audio.currentTime>0);
-  try{pending=Promise.resolve(audio.play()).then(()=>{blocked=false;if(soft)fadeIn(audio);if(!wanted())stop();}).catch(error=>{blocked=error?.name==='NotAllowedError';}).finally(()=>{pending=null;show();});}catch(error){blocked=error?.name==='NotAllowedError';show();}
+  if(fromGesture)audio.volume=0;
+  try{pending=Promise.resolve(audio.play()).then(()=>{blocked=false;if(!wanted())stop();}).catch(error=>{blocked=error?.name==='NotAllowedError';}).finally(()=>{pending=null;show();});}catch(error){blocked=error?.name==='NotAllowedError';show();}
  }
  // while the browser still refuses sound (no click or key yet) the pill says what to do instead of claiming 'on'
  function show(){const waiting=enabled&&blocked;writeText(button,!enabled?'声音关':waiting?'点一下开声音':'声音开');button.setAttribute('aria-pressed',String(enabled));button.classList?.toggle?.('is-waiting',waiting);}

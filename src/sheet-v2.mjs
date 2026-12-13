@@ -209,8 +209,11 @@ export function localStaging(text,state={}){
  spring:/spring|flower|petal|春天|开花|花瓣/i,morning:/morning|dawn|sunrise|清晨|晨曦|日出/i,
  rest:/sleep|calm|quiet|安静|睡觉|歇一会/i,play:/play|kite|fun|\bfox(?:es)?\b|狐狸|风筝|玩耍/i};
  // PL5: times of day and supper have their own scenes (a keyword table; the model does this when it is reachable)
- const time=scene?null:LOCAL_TIMES.find(([re])=>re.test(text))?.[1];
- let show=time?.show||({festival:'fireworks',lantern:'lantern_night',market:'market'})[scene?.kind]||({rain:'umbrella_bloom',snow:'paper_snow',clear:'morning'})[w?.action]||Object.keys(patterns).find(k=>patterns[k].test(text));
+ // A time-of-day modifier must not swallow the event (e.g. 'a
+ // warm night market'). Keep the explicit weather and time-of-day rules.
+ const main=Object.keys(patterns).find(k=>patterns[k].test(text));
+ const time=scene||main&&!['morning','lantern_night','rest'].includes(main)?null:LOCAL_TIMES.find(([re])=>re.test(text))?.[1];
+ let show=time?.show||({festival:'fireworks',lantern:'lantern_night',market:'market'})[scene?.kind]||({rain:'umbrella_bloom',snow:'paper_snow',clear:'morning'})[w?.action]||main;
  const reading=/^(?:please )?(?:stop|do nothing|turn everything off|leave (?:it|everything) (?:alone|as it is)|别动|不要动|什么都别做|停下)[。！.! ]*$/i.test(text.trim())?'still':plainGreeting(text)||/^(thanks|thank you)[!. ]*$/i.test(text.trim())?'greeting':show?'request':'noise';
  show??=noiseShow(text,state);
  const choices={reading,show,energy:'gentle',scale:defaultScale[show],mood:'calm',lead:'anyone_nearby',place:shows[show].place,

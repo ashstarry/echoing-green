@@ -1,3 +1,4 @@
+import {createReplyDressing} from './reply-dressing.mjs';
 import {createJointSettling} from './joint-settling.mjs';
 import {poseDinerLegs} from './diner-legs.mjs';
 import {weatherColumns} from './town-footprint.mjs';
@@ -108,6 +109,7 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
   if(adjusted.some((m,i)=>m!==materials[i]))o.material=Array.isArray(o.material)?adjusted:adjusted[0];
  });
  const ensemble=createEnsembleView(parts,entities,activities);
+ const replyDressing=createReplyDressing(scene,{entities,parts,sockets:activities.sockets});
  const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);
  const horizontal=(x,z)=>(right.x*x+right.z*z+10)/20;
  const shimmer=(s,x,z)=>rippleFactor(s,horizontal(x,z));
@@ -237,7 +239,7 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
   }for(const e of stars)e.m.emissiveIntensity=e.base*light*(.70+.30*Math.sin(t*1.2+e.index*1.7));for(const l of lights)l.intensity=l.userData.baseIntensity*light*lanternLightFactor(s,l.position.toArray())*(1+.48*streetLampWave(s,Math.max(0,Math.min(11,(l.position.x+7)*.65))));
   rain.visible=rainAmount>.01;rain.material.opacity=rainAmount*.44;for(let j=0;j<360;j++){const column=j%160,lap=(j/160|0),b=j*.381966%1,floor=weatherColumns[column];dummy.position.set(-14.46+(column*.618%1)*28.92+lap*.31,floor+(1-(t*.72+b)%1)*(7.4-floor),-13.13+(column*.731%1)*23.53+lap*.23);dummy.rotation.set(0,0,-wind*.15);dummy.scale.setScalar(1);dummy.updateMatrix();rain.setMatrixAt(j,dummy.matrix);}rain.instanceMatrix.needsUpdate=true;
   snow.visible=snowAmount>.01;snow.material.opacity=snowAmount*.92;for(let j=0;j<400;j++){const column=j%160,f=(t*(.075+(j%5)*.009)+j*.47)%1,floor=weatherColumns[column];dummy.position.set(-14.46+(column*.618%1)*28.92+Math.sin(t*.5+j)*.12,floor+(1-f)*(8.2-floor),-13.13+(column*.731%1)*23.53);dummy.rotation.set(t*.25+j,t*.3,0);dummy.scale.setScalar((.55+(j%4)*.3)*Math.min(1,f*10,(1-f)*10));dummy.updateMatrix();snow.setMatrixAt(j,dummy.matrix);}snow.instanceMatrix.needsUpdate=true;fire.update(s);objectView.frame(s);passengerView.frame(s);groupView.frame(s,dt);blossomView.frame(s);streetDressing.frame(s);paperView.frame(s);neighborhoodView.frame(s);lanternView.frame(s);foxView.frame(s,dt);craftView.frame(s);cloudView.frame(s);boatView.frame(s);
-  ensemble.frame(s);stage.frame(s);farSea.frame(s);settleJoints.frame(s,dt);
+  ensemble.frame(s);stage.frame(s);farSea.frame(s);settleJoints.frame(s,dt);replyDressing.frame(s,ensemble.fans);
   if(s.setPiece?.kind==='bloom'||s.retiringPiece?.kind==='bloom'){
    rain.count=200;
    for(const u of intents.umbrellas.values())u.group.visible=false;
@@ -246,5 +248,5 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
   for(const e of emissive)if(e.lamp)e.m.emissiveIntensity*=shimmer(s,e.p[0],e.p[2]);
   for(const l of lights)l.intensity*=shimmer(s,l.position.x,l.position.z);
  }
- return {frame,stage,farSea,residentView,paperView,lanternView,neighborhoodView,craftView,cloudView,boatView,runtimeBindings:()=>({props:[...residentView.props].map(([key,o])=>({id:o.userData.runtime_effect_id,owner:o.userData.owner_entity,kind:key.split('/').at(-1)})),umbrellas:[...intents.umbrellas.keys()],effects:[...stage.ids,...farSea.ids,...eventProps.ids,...lanternView.ids,...paperView.ids,...neighborhoodView.ids,...craftView.ids,...cloudView.ids,...boatView.ids,'effect.paper_rain','effect.paper_snow','effect.festival_fireworks','effect.garden_watering','effect.pond_food']}),effectsState:()=>({rain:rainAmount,snow:snowAmount,light,...intents.signals()}),eventProps,eventTravelView,fireworks:fire,renderEffects:()=>fire.render(),diagnostics:()=>{if(!kiteTether)return {};const kt=kiteTether;kt.line.updateWorldMatrix(true,false);const start=new THREE.Vector3().fromBufferAttribute(kt.line.geometry.attributes.position,0).applyMatrix4(kt.line.matrixWorld),hand=kt.grip?kt.grip.localToWorld(kt.gripAnchor.clone()):holder.localToWorld(kt.holderAnchor.clone());return {foxAnimation:foxView.snapshot(),kiteHandGap:start.distanceTo(hand),fireworkParticles:fire.particleCount};}};
+ return {frame,stage,farSea,residentView,paperView,lanternView,neighborhoodView,craftView,cloudView,boatView,runtimeBindings:()=>({props:[...residentView.props].map(([key,o])=>({id:o.userData.runtime_effect_id,owner:o.userData.owner_entity,kind:key.split('/').at(-1)})),umbrellas:[...intents.umbrellas.keys()],effects:[...stage.ids,...farSea.ids,...eventProps.ids,...lanternView.ids,...paperView.ids,...neighborhoodView.ids,...craftView.ids,...cloudView.ids,...boatView.ids,'effect.paper_rain','effect.paper_snow','effect.festival_fireworks','effect.garden_watering','effect.pond_food']}),effectsState:()=>({rain:rainAmount,snow:snowAmount,light,...intents.signals()}),eventProps,eventTravelView,fireworks:fire,renderEffects:()=>fire.render(),diagnostics:()=>{if(!kiteTether)return {};const kt=kiteTether;kt.line.updateWorldMatrix(true,false);const start=new THREE.Vector3().fromBufferAttribute(kt.line.geometry.attributes.position,0).applyMatrix4(kt.line.matrixWorld),hand=kt.grip?kt.grip.localToWorld(kt.gripAnchor.clone()):holder.localToWorld(kt.holderAnchor.clone());return {replyDressing:replyDressing.active(),foxAnimation:foxView.snapshot(),kiteHandGap:start.distanceTo(hand),fireworkParticles:fire.particleCount};}};
 }

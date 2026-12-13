@@ -65,7 +65,9 @@ function formation(nav,s,e,focus,v,free) {
  const {kind}=e, market=['market','supper'].includes(kind);
  const catalog=Object.values(nav.activities.objectCatalog||{});
  const lights=catalog.filter(x=>x.kind==='light'&&x.position).map(x=>x.position);
- const queue=market?groupPlaces(nav,kind,s).filter(x=>x.index<2):[];
+ // Offer the three actual lanes before the promenade. Keep paths
+ // reachable and preserve queues as people pass one another on the way.
+ const queue=market?groupPlaces(nav,kind,s).filter(x=>x.index<5):[];
  const hints=queue.map(p=>({...p,queue:true}));
  const ring=(center,r,n,rotation)=>Array.from({length:n},(_,i)=>{
   const a=rotation+i*2*Math.PI/n;return [center[0]+r*Math.cos(a),center[1]+r*Math.sin(a)];

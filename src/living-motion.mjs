@@ -1,3 +1,4 @@
+import {measureWalk} from './street-manners.mjs';
 import {protectedNow} from './ensemble.mjs';
 import {stableUnit} from './cadence.mjs';
 
@@ -40,7 +41,7 @@ export function advanceMotion(s,spaces,dt=.05){
  }
 
  for(const a of s.actors){
-  advanceStride(a,dt);
+  measureWalk(a,dt);advanceStride(a,dt);
   const e=s.sceneEvent;
   const standing=e&&['gather','active','closing'].includes(e.phase)&&e.slots?.[a.id]===a.node&&!a.path.length&&a.mode==='idle'&&(!s.eventGuests?.[a.id]?.active||s.eventGuests[a.id].phase==='hold');
   if(!standing)a.heldPose=null;

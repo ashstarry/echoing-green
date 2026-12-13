@@ -1,3 +1,6 @@
+import {replyPose} from './reply-actions.mjs';
+import {playReply} from './reply-poses.mjs';
+import {passingPose} from './street-manners.mjs';
 import * as THREE from 'three';
 import {motionPose} from './living-motion.mjs';
 import {ensemblePose} from './ensemble.mjs';
@@ -6,6 +9,7 @@ import {ensemblePose} from './ensemble.mjs';
 // additive gestures independent of frame rate and leaves authored roots alone.
 export function createEnsembleView(parts,entities,activities){
  const offset=new THREE.Quaternion(),angles=new THREE.Euler();
+ const fans=[];
  const saved=new Map(),up=new THREE.Vector3(0,1,0);
  function remember(o){
   if(!saved.has(o))saved.set(o,{p:o.position.clone(),q:o.quaternion.clone(),m:o.matrix.clone()});
@@ -15,8 +19,13 @@ export function createEnsembleView(parts,entities,activities){
   saved.clear();
  }
  function frame(s){
+  fans.length=0;
   for(const id of Object.keys(s.residents)){
-   const pose=ensemblePose(s,id,activities.spaces);
+   const a=s.actors.find(x=>x.id===id);
+   const reply=replyPose(s,a,id);
+   const existing=ensemblePose(s,id,activities.spaces);
+   const waiting=s.inputSession?.phase==='running'&&s.inputSession?.echo?.roles.some(item=>item.id===id);
+   const pose=waiting&&existing?.mood!=='bow'?null:existing;
    const m=motionPose(s,id,activities.spaces);
    if(m&&parts.has(id+'/anim_arm_left')){
     // Rigid CP rigs keep the torso, head and arms as siblings of the legs.
@@ -35,9 +44,7 @@ export function createEnsembleView(parts,entities,activities){
      else{const matrix=new THREE.Matrix4().makeRotationFromQuaternion(offset);matrix.setPosition(dx,dy,0);joint.matrix.multiply(matrix);joint.matrixWorldNeedsUpdate=true;}
     }
    }
-   if(!pose)continue;
-   const {mood,t,duration,turn,body,child}=pose;
-   const w=Math.min(1,(t+.025)/.14,(duration-t)/.2);
+   let w=1;
    function bend(key,x=0,y=0,z=0){
     const joint=parts.get(id+'/anim_'+key);
     if(!joint)return;
@@ -50,6 +57,22 @@ export function createEnsembleView(parts,entities,activities){
     bend('arm_'+side,pitch,0,spread);
     bend('elbow_'+side,elbow);
    }
+   const pass=m&&passingPose(s,a);
+   if(pass&&!s.localWalkers?.[id]?.clip&&!s.residentActions[id]?.requested){
+    bend('head',pass.nod,pass.turn*.5);
+    bend('torso',.06*pass.weight,pass.shoulder,-pass.shoulder*.24);
+   }
+   if(reply&&existing?.mood!=='bow'){
+    w=reply.weight*(reply.walking?.79:1)*(pass?.weight>.5?.73:1);
+    playReply(reply,bend,arm);
+    if(['fan','signalTrain'].includes(reply.action)&&parts.has(id+'/anim_elbow_right')){
+     fans.push({id,side:reply.side?'left':'right',open:reply.weight,flag:reply.action==='signalTrain'});
+    }
+    continue;
+   }
+   if(!pose)continue;
+   const {mood,t,duration,turn,body,child}=pose;
+   w=Math.min(1,(t+.025)/.14,(duration-t)/.2);
    const sky=['rain','snow','festival'].includes(mood);
    const quiet=mood==='quiet',lantern=['lantern','homecoming'].includes(mood);
    const nod=quiet?.23*Math.sin(t/duration*Math.PI*2):mood==='greeting'&&child?-.3*Math.sin(Math.PI*Math.min(1,t/.6)):0;
@@ -84,5 +107,5 @@ export function createEnsembleView(parts,entities,activities){
    else arm('right',-.28,-.64,-(.58+.18*Math.sin(t*6)));
   }
  }
- return {restore,frame};
+ return {restore,frame,fans};
 }

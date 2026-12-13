@@ -2,20 +2,66 @@ import * as THREE from 'three';
 import {createPavingSupport} from './foot-support.mjs';
 import {refineFoxModel} from './fox-model.mjs';
 import {foxPose} from './fox-behavior.mjs';
+const tau=2*Math.PI;
+const limitBend=x=>Math.max(-.51,Math.min(.51,x));
 const PITCH=new THREE.Vector3(0,0,-1),UP=new THREE.Vector3(0,1,0),ROLL=new THREE.Vector3(1,0,0);
-// Four joined, flat-shaded paper folds replace the single rigid triangular tail.
-// Each next segment is attached at its predecessor's end, so bends never tear.
+// Four hinges carry one continuous brush. A single ring of vertices
+// straddles each joint, so a sharp bend cannot open a wedge in the coat.
 export function paperTail(pivot,sourceMaterial){
- if(!pivot)return[];for(const child of pivot.children)child.visible=false;
- const orange=sourceMaterial?.clone()||new THREE.MeshStandardMaterial({color:0xb9672d,roughness:1});orange.name='HD fox felt';orange.vertexColors=false;orange.color.set(0xc47438);orange.flatShading=true;
- const cream=orange.clone();cream.color.set(0xf0d3a0);
- const lengths=[.15,.17,.17,.14],radii=[.051,.095,.114,.085,.007],joints=[];let parent=pivot;
- for(let i=0;i<4;i++){
-  const joint=new THREE.Group();joint.name='paper-tail-fold-'+i;parent.add(joint);if(i)joint.position.x=lengths[i-1];
-  const g=new THREE.CylinderGeometry(radii[i+1],radii[i],lengths[i],9,1,false);g.rotateZ(-Math.PI/2);g.translate(lengths[i]/2,0,0);g.computeVertexNormals();
-  const mesh=new THREE.Mesh(g,i===3?cream:orange);mesh.castShadow=true;mesh.receiveShadow=true;joint.add(mesh);joints.push(joint);parent=joint;
+ if(!pivot)return [];
+ for(const child of pivot.children)child.visible=false;
+ const mat=new THREE.MeshStandardMaterial({name:'HD fox felt',vertexColors:true,roughness:.93,flatShading:true});
+ const lengths=[.15,.17,.17,.14],joints=[];let parent=pivot;
+ for(let i=0;i<lengths.length;i++){
+  const joint=new THREE.Group();joint.name='paper-tail-fold-'+i;parent.add(joint);
+  if(i)joint.position.x=lengths[i-1];
+  joints.push(joint);parent=joint;
  }
- return joints;
+ const sides=10,radii=[.043,.069,.094,.112,.119,.112,.096,.061,.003];
+ const g=new THREE.BufferGeometry(),pos=new THREE.BufferAttribute(new Float32Array(sides*radii.length*3),3);
+ const normal=new THREE.BufferAttribute(new Float32Array(pos.array.length),3);
+ const col=[],tri=[],rings=[];
+ pos.setUsage(THREE.DynamicDrawUsage);normal.setUsage(THREE.DynamicDrawUsage);
+ for(let row=0;row<radii.length;row++)for(let j=0;j<sides;j++){
+  const a=j*tau/sides;
+  rings.push(new THREE.Vector3(0,Math.cos(a),Math.sin(a)*.89));
+  const color=new THREE.Color(row>6||row===6&&j%3!==0?0xffe0ab:row<3?0xac5229:0xda7934);
+  color.multiplyScalar(.92+.1*Math.cos(a)+.045*Math.sin(row*4+j*5));col.push(...color.toArray());
+  if(row){
+   const i=row*sides+j,k=row*sides+(j+1)%sides;
+   tri.push(i-sides,k-sides,k, i-sides,k,i);
+  }
+ }
+ for(let j=1;j<sides-1;j++){
+  const last=(radii.length-1)*sides;
+  tri.push(0,j+1,j,last,last+j,last+j+1);
+ }
+ g.setAttribute('position',pos);g.setAttribute('normal',normal);
+ g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ g.setIndex(tri);g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),.80);
+ const mesh=new THREE.Mesh(g,mat);mesh.name='fox-brush';mesh.castShadow=true;mesh.receiveShadow=true;
+ mesh.userData.deforms=true;pivot.add(mesh);
+ const q=new THREE.Quaternion(),mid=new THREE.Quaternion(),tip=new THREE.Vector3(),n=new THREE.Vector3(),step=new THREE.Vector3();
+ function ring(row,rotation){
+  for(let j=0;j<sides;j++){
+   const k=row*sides+j;
+   n.copy(rings[k]).normalize().applyQuaternion(rotation);
+   normal.setXYZ(k,n.x,n.y,n.z);
+   n.copy(rings[k]).multiplyScalar(radii[row]).applyQuaternion(rotation).add(tip);
+   pos.setXYZ(k,n.x,n.y,n.z);
+  }
+ }
+ joints.deform=()=>{
+  tip.set(0,0,0);q.identity();
+  for(let i=0;i<4;i++){
+   mid.copy(q);q.multiply(joints[i].quaternion);
+   ring(2*i,i?mid.slerp(q,.5):q);
+   step.set(lengths[i]*.5,0,0).applyQuaternion(q);
+   tip.add(step);ring(2*i+1,q);tip.add(step);
+  }
+  ring(8,q);pos.needsUpdate=true;normal.needsUpdate=true;
+ };
+ joints.deform();return joints;
 }
 export function createFoxView({entities,parts,nav}){
  const id='animal.garden_fox',root=entities.get(id),model=refineFoxModel(root,parts),base=new Map([...parts].filter(([k])=>k.startsWith(id+'/')).map(([k,p])=>[k,{q:p.quaternion.clone(),p:p.position.clone()}]));
@@ -42,8 +88,13 @@ export function createFoxView({entities,parts,nav}){
  // there: that point is kept in an odometry frame (the fox's travelled distance laid along its heading, plus its yaw),
  // and every frame the leg is pitched and rolled so the paw reaches it, also while the path curves. A paw in swing is
  // carried in a raised arc from where it left the ground to the next footfall under the hip.
- const STRIDE=.46,DUTY=.56,LIFT=.053,TURN_REACH=.32,legLength=reachOf;
- const PAIR=[0,.5,.5,0],ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},wrap=u=>((u%1)+1)%1;
+ const STRIDE=.50,DUTY=.60,LIFT=.085,TURN_REACH=.32,legLength=reachOf;
+ // Front and hind feet arrive at different instants. The offset shrinks
+ // toward diagonal trot as the animal picks up speed.
+ let pace=0,lean=0,pride=0,arch=0,tailLoad=0;
+ const tailWaves=[0,0,0,0],tailHeights=[0,0,0,0];
+ const phaseAt=leg=>[0,.5-(.16-.11*pace),.5,-(.16-.11*pace)][leg];
+ const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},wrap=u=>((u%1)+1)%1;
  // cur[leg]: paw offset from its hip in the body frame (x forward, z toward local +z, world units), lift h, swing 0..1.
  const cur=Array.from({length:4},()=>({x:0,z:0,h:0,swing:0})),feet=Array.from({length:4},()=>({stance:true,plant:null,from:null,start:0,dir:1}));
  let walk=null,settle=null;const odo={x:0,y:0,yaw:0,dist:0};
@@ -72,7 +123,20 @@ export function createFoxView({entities,parts,nav}){
  // replace a travelling fox's gait with its rest transforms.
  locomoting=!!m&&m.speed>.02&&(f?.phase==='walk'||f?.suspended&&s.musicCircle?.phase==='approach');
  const wanted=locomoting?Math.min(1,m.strideWeight??1):0;gaitWeight+=(wanted-gaitWeight)*alpha;if(gaitWeight<.00001)gaitWeight=0;
- const dist=m?.distance||0,poses=locomoting?[0,0,0,0]:[p.front+p.paw,p.back,p.front+p.paw*.90,p.back];lastLegs=[];
+ const dist=m?.distance||0,clock=f?.clock||0;
+ pace+=((locomoting?ease(((m?.speed||0)-.28)/.68):0)-pace)*alpha;
+ const greeting=f?.phase==='greet',friendly=greeting||f?.phase==='play';
+ const excited=!!(friendly||f?.goalMode==='greet'&&locomoting||f?.command==='greet');
+ pride+=((excited?1:0)-pride)*alpha;
+ const reach=greeting?Math.sin(Math.PI*Math.min(1,Math.max(0,(clock-.57)/4.0))):0;
+ arch+=(reach-arch)*alpha;
+ // One paw asks first, then both reach the visitor, then one lingers.
+ // During grooming put the weight on the other three feet.
+ const second=greeting?ease((clock-1.45)/.65)*ease((4.12-clock)/.71):1;
+ const poses=locomoting?[0,0,0,0]:[
+  p.front+p.paw*(1+.12*Math.sin(clock*6.5)),p.back,
+  p.front+p.paw*(1-p.groom)*second*(.88-.1*Math.sin(clock*6.5)),p.back];
+ lastLegs=[];
  const rootScale=root.getWorldScale(new THREE.Vector3()).x||1,hips=[0,1,2,3].map(leg=>{const r=base.get(id+'/leg_'+leg)?.p;return r?{f:-r.x*rootScale,l:r.z*rootScale}:{f:0,l:0};});
  // The odometry follows the fox's real displacement (sideways shuffles and turns on the spot included); a fox whose
  // distance advances without a position (a bare rig) is carried along its heading instead.
@@ -81,14 +145,14 @@ export function createFoxView({entities,parts,nav}){
   if(Number.isFinite(px)){odo.px=px;odo.py=py;}}
  if(locomoting){
   // first frame of a walk: pair 0+3 at mid-stance, pair 1+2 at mid-swing, each from wherever its paw now is
-  if(!walk){walk={u:0,last:dist};for(let leg=0;leg<4;leg++){const ft=feet[leg],u=DUTY/2+PAIR[leg];ft.stance=u<DUTY;const h=hips[leg],g=rendered[leg].gesture;
+  if(!walk){walk={u:0,last:dist};for(let leg=0;leg<4;leg++){const ft=feet[leg],u=DUTY/2+phaseAt(leg);ft.stance=u<DUTY;const h=hips[leg],g=rendered[leg].gesture;
    if(g){const sc=parts.get(id+'/leg_'+leg)?.parent?.getWorldScale(new THREE.Vector3()).y||1,rch=legLength.get(leg)??.367,b=Math.asin(Math.max(-.8,Math.min(.8,cur[leg].x/sc/rch)));cur[leg].x=Math.sin(b+g)*rch*sc;}
    cur[leg].h=rendered[leg].height;
    if(ft.stance){const o=toOdo(h.f+cur[leg].x,h.l+cur[leg].z);ft.plant=o;ft.drop=cur[leg].h;}else{ft.from={x:cur[leg].x,z:cur[leg].z};ft.fromH=cur[leg].h;ft.u0=u;}}}settle=null;
   // the clock also runs with the turn (TURN_REACH of ground per radian), so a curving fox takes quicker, shorter steps
   // instead of letting its planted paws drift far out to the side
   if(dist!==walk.last)walk.dir=dist>walk.last?1:-1;const dir=walk.dir??1;walk.u+=(dist-walk.last+dir*TURN_REACH*Math.abs(odo.dyaw||0))/STRIDE;walk.last=dist;
-  for(let leg=0;leg<4;leg++){const ft=feet[leg],u=wrap(walk.u+DUTY/2+PAIR[leg]),stance=u<DUTY,h=hips[leg];
+  for(let leg=0;leg<4;leg++){const ft=feet[leg],u=wrap(walk.u+DUTY/2+phaseAt(leg)),stance=u<DUTY,h=hips[leg];
    if(stance&&!ft.stance){const o=toOdo(h.f+cur[leg].x,h.l+cur[leg].z);ft.plant=o;ft.drop=cur[leg].h;}
    if(!stance&&ft.stance){ft.from={x:cur[leg].x,z:cur[leg].z};ft.fromH=cur[leg].h;ft.u0=u;}
    ft.stance=stance;
@@ -96,7 +160,7 @@ export function createFoxView({entities,parts,nav}){
    if(stance){const b=toBody(ft.plant.x,ft.plant.y);ft.drop=(ft.drop||0)>1e-4?ft.drop*Math.exp(-Math.max(0,dt)*14):0;cur[leg]={x:b.f-h.f,z:b.l-h.l,h:ft.drop,swing:0};}
    else{// swing progress from where the paw left the ground to the end of swing in the direction of travel
     const q=Math.max(0,Math.min(1,dir>0?(u-ft.u0)/Math.max(.05,1-ft.u0):(ft.u0-u)/Math.max(.05,ft.u0-DUTY))),target=dir*STRIDE*DUTY/2,e=ease(q),arc=Math.sin(Math.PI*q);
-    cur[leg]={x:ft.from.x+(target-ft.from.x)*e,z:ft.from.z*(1-e),h:Math.max(LIFT*arc,(ft.fromH||0)*(1-e)),swing:arc};}
+    cur[leg]={x:ft.from.x+(target-ft.from.x)*e,z:ft.from.z*(1-e),h:Math.max(Math.min(LIFT*(.80+.23*pace),.24*(legLength.get(leg)??.367))*(leg%2?.88:1)*arc,(ft.fromH||0)*(1-e)),swing:arc};}
   }
  }else{
   if(walk||!settle&&cur.some(c=>Math.abs(c.x)>.002||Math.abs(c.z)>.002||c.h>.002)){walk=null;const first=cur[0].h+cur[3].h>cur[1].h+cur[2].h+1e-6||Math.abs(cur[0].h+cur[3].h-cur[1].h-cur[2].h)<1e-6&&Math.abs(cur[0].x)+Math.abs(cur[3].x)>=Math.abs(cur[1].x)+Math.abs(cur[2].x)?[0,3]:[1,2];settle={t:0,first,from:cur.map(c=>({...c}))};}
@@ -104,10 +168,23 @@ export function createFoxView({entities,parts,nav}){
   for(const ft of feet){ft.stance=true;ft.plant=null;ft.drop=0;ft.fromH=0;}
  }
  const stepping=locomoting||!!settle;
- const bob=locomoting&&walk?.006*Math.cos(4*Math.PI*walk.u)*ease(Math.abs(walk.u)*4):0;
+ const phase=(walk?.u||0)*2*Math.PI,weight=walk?ease(Math.abs(walk.u)*3)*gaitWeight:0;
+ const bob=(.011+.013*pace)*Math.cos(2*phase-.45)*weight;
+ const rollBody=Math.sin(phase)*(.084-.032*pace)*weight;
+ const turnRate=dt>1e-5&&locomoting?Math.max(-1,Math.min(1,(odo.dyaw||0)/dt)):0;
+ lean+=(turnRate-lean)*alpha;
  for(let leg=0;leg<4;leg++){
   const name='leg_'+leg,node=parts.get(id+'/'+name),rest=base.get(id+'/'+name),scale=node?.parent?.getWorldScale(new THREE.Vector3()).y||1,reach=legLength.get(leg)??.367,step=Math.asin(Math.max(-.8,Math.min(.8,cur[leg].x/scale/reach))),roll=-Math.asin(Math.max(-.45,Math.min(.45,cur[leg].z/scale/reach))),gesture=poses[leg]*(1-Math.min(1,gaitWeight));
-  const knee=model?.knees.get(leg);if(knee)knee.rotation.z=cur[leg].swing*(leg===0||leg===2?.62:.42);rotate(name,PITCH,step+gesture);if(roll&&node)node.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ROLL,roll));if(!locomoting&&f?.phase==='greet'&&(leg===0||leg===2)&&node)node.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(UP,p.headTurn*.45));const natural=Math.max(0,reach*scale*(Math.cos(step)-Math.cos(step+gesture))),clear=gesture?Math.max(natural,GESTURE_CLEAR*Math.sqrt(Math.abs(gesture))):0,swing=cur[leg].h;let soleY=null,floorY=null;
+  // Fold the wrist and hock in opposite directions. Counter-rotate the
+  // upper link so the paw still lands on the point chosen by the foot clock.
+  const knee=model?.knees.get(leg),front=leg%2===0;
+  const flex=knee?cur[leg].swing*(front?.79:-.59)+(front?.26*Math.abs(gesture):0):0;
+  if(knee)knee.rotation.z=flex;
+  const shoulder=step+gesture+Math.atan2(.19*Math.sin(flex),.177+.19*Math.cos(flex));
+  rotate(name,PITCH,shoulder);
+  const foot=model?.paws.get(leg);
+  if(foot)foot.rotation.z=(shoulder-flex)*.7-cur[leg].swing*.11;
+  if(roll&&node)node.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ROLL,roll));if(!locomoting&&f?.phase==='greet'&&(leg===0||leg===2)&&node)node.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(UP,p.headTurn*.45));const natural=Math.max(0,reach*scale*(Math.cos(step)-Math.cos(step+gesture))),clear=gesture?Math.max(natural,GESTURE_CLEAR*Math.sqrt(Math.abs(gesture))):0,swing=cur[leg].h;let soleY=null,floorY=null;
   if(node&&rest){node.position.copy(rest.p);const sole=solePoints.get(leg);
    if(sole&&(stepping||gaitWeight>.05)){
     const pts=soleWorld(leg),wx=pts.reduce((v,p)=>v+p.x,0)/pts.length,wz=pts.reduce((v,p)=>v+p.z,0)/pts.length;
@@ -126,17 +203,58 @@ export function createFoxView({entities,parts,nav}){
    }else{pins[leg].locked=false;pins[leg].delta.set(0,0,0);node.position.y+=swing+clear-natural;}
   }
   rendered[leg].gesture=gesture;rendered[leg].height=swing+clear;
-  lastLegs.push({angle:step+gesture,roll,offset:[cur[leg].x,cur[leg].z],stance:feet[leg].stance&&locomoting,lift:swing,soleY,floorY});
+  lastLegs.push({angle:shoulder,flex,roll,offset:[cur[leg].x,cur[leg].z],stance:feet[leg].stance&&locomoting,lift:swing,soleY,floorY});
  }
- const cuddle=!locomoting&&f?.phase==='greet'?Math.sin(Math.PI*Math.max(0,Math.min(1,(f.clock-.65)/3.9))):0;if(model){model.torso.rotation.z=-cuddle*.27;model.torso.position.y=.445-cuddle*.025+bob;}const headNode=parts.get(id+'/head'),headBase=base.get(id+'/head');if(headNode&&headBase){headNode.position.copy(headBase.p);headNode.position.x-=cuddle*.045;headNode.position.y+=cuddle*.09+bob;}const tailNode=parts.get(id+'/tail'),tailBase=base.get(id+'/tail');if(tailNode&&tailBase){tailNode.position.copy(tailBase.p);tailNode.position.y+=bob;}
+ const cuddle=arch,breath=.0045*Math.sin(s.time*3.25)*(1-weight);
+ const tilt=rollBody+.095*lean,stretch=-(p.front||0)*.44;
+ if(model){
+  model.torso.rotation.set(tilt,lean*.058,-cuddle*.34-stretch+.034*Math.sin(phase*2)*weight);
+  model.torso.position.set(.015+.015*cuddle,.445-cuddle*.018+bob+breath,-.014*tilt);
+ }
+ // Keep the head comparatively steady over the rise of the shoulders.
+ const headNode=parts.get(id+'/head'),headBase=base.get(id+'/head');
+ if(headNode&&headBase){
+  headNode.position.copy(headBase.p);headNode.position.x-=cuddle*.04;
+  headNode.position.y+=cuddle*.114+bob*.60+.7*breath+.21*stretch-.022*p.groom;
+ }
+ const tailNode=parts.get(id+'/tail'),tailBase=base.get(id+'/tail');
+ if(tailNode&&tailBase){tailNode.position.copy(tailBase.p);tailNode.position.y+=bob*.85+breath-.06*cuddle;}
  const seaUp=[s.setPiece,s.retiringPiece].some(p=>p?.kind==='sea');sit+=((seaUp&&f?.phase==='rest'&&!locomoting?1:0)-sit)*(1-Math.exp(-Math.min(.1,Math.max(0,dt))*3.2));if(sit<1e-4)sit=0;
- if(f?.suspended&&s.musicCircle?.phase!=='listen'){seated(s,sit);return;}
- if(cuddle>0&&f?.neighbor){for(const [part,angle]of[['anim_head',.24],['anim_torso',.08],['anim_arm_right',-.34]]){const node=parts.get(f.neighbor+'/'+part);if(node)node.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),cuddle*angle));}}
- rotate('head',PITCH,-p.headPitch);parts.get(id+'/head')?.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(UP,p.headTurn));rotate('tail',UP,p.tail*.55);
- for(const[i,joint]of folds.entries()){joint.rotation.set(0,p.tail*(.30+i*.10)+Math.sin(s.time*4.2-i*.65)*Math.abs(p.tail)*.15,([.12,.16,-.12,-.19][i])+Math.sin(s.time*2.4-i*.5)*.035);}
+ if(cuddle>.01&&f?.neighbor&&f.reacted){
+  for(const [part,angle]of[['anim_head',.29],['anim_torso',.12],['anim_arm_right',-.40]]){
+   const node=parts.get(f.neighbor+'/'+part);
+   if(node)node.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ROLL,cuddle*angle));
+  }
+ }
+ rotate('head',PITCH,-p.headPitch+.053*weight*Math.cos(phase*2+.3));
+ if(headNode){
+  headNode.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(UP,p.headTurn+.15*lean));
+  headNode.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ROLL,
+    .16*pride*Math.sin(clock*2.4)+.16*p.groom+.032*Math.sin(phase)*weight));
+ }
+ // The base leads, the ivory tip follows. A turn sweeps the brush outward.
+ // Bends propagate even when standing still or listening to the musician.
+ const flick=Math.pow(Math.max(0,Math.sin(s.time*1.96+.3)),6)*Math.sin(s.time*8.1);
+ const wag=p.tail+.24*weight*Math.sin(phase-.55)+.14*flick*(1-weight)-lean*.35;
+ const carried=.44*pride+.13*weight-.27*p.groom+(f?.phase==='rest'?-.15:0);
+ tailLoad+=(carried-tailLoad)*alpha;
+ rotate('tail',UP,limitBend(wag*.66));
+ const tailStep=1-Math.exp(-Math.min(.1,Math.max(0,dt))*16);
+ let yawIn=wag,upIn=tailLoad+.049*Math.sin(s.time*2.8)+.045*weight*Math.cos(2*phase);
+ for(const [i,joint] of folds.entries()){
+  tailWaves[i]+=(yawIn-tailWaves[i])*tailStep;
+  tailHeights[i]+=(upIn-tailHeights[i])*tailStep;
+  yawIn=tailWaves[i];upIn=tailHeights[i];
+  joint.rotation.set(0,limitBend(yawIn*(.34+i*.11)+.035*Math.sin(s.time*3.1-i*.7)),
+   [.22,.18,-.13,-.22][i]+upIn*[.78,.42,-.36,-.40][i]+.045*Math.sin(s.time*4.1-i*.64));
+ }
  // Only the stationary play bounce may lift the root; walking and the
  // one-paw greeting keep the body supported by the other feet.
  seated(s,sit);
+ // The hinge belongs inside the carved rump, including while sitting or
+ // lifting both forepaws. Rotating a detached world point opened a base gap.
+ if(model&&tailNode)tailNode.position.set(.26,-.023,0).applyQuaternion(model.torso.quaternion).add(model.torso.position);
+ folds.deform?.();
  if(!locomoting&&f?.phase==='play'&&p.lift){const v=root.getWorldPosition(new THREE.Vector3());v.y+=p.lift;if(root.parent)root.parent.worldToLocal(v);root.position.copy(v);}
- },snapshot:()=>({sit,legModel:model?{length:model.legLength,knees:model.knees.size}:null,tailFolds:folds.length,foldAngles:folds.map(j=>j.rotation.y),pose:{...displayed},walking:locomoting,gaitWeight,legs:lastLegs.map(x=>({...x})),renderedJoints:Array.from({length:4},(_,i)=>{const node=parts.get(id+'/leg_'+i);if(!node)return null;const ys=soleWorld(i)?.map(p=>p.y);return {quaternion:node.quaternion.toArray(),position:node.position.toArray(),soleY:ys?Math.min(...ys):null};})})};
+ },snapshot:()=>({sit,legModel:model?{length:model.legLength,knees:model.knees.size}:null,tailFolds:folds.length,foldAngles:folds.map(j=>j.rotation.y),tailLift:folds.map(j=>j.rotation.z),pose:{...displayed},walking:locomoting,gaitWeight,legs:lastLegs.map(x=>({...x})),renderedJoints:Array.from({length:4},(_,i)=>{const node=parts.get(id+'/leg_'+i);if(!node)return null;const ys=soleWorld(i)?.map(p=>p.y);return {quaternion:node.quaternion.toArray(),position:node.position.toArray(),soleY:ys?Math.min(...ys):null};})})};
 }

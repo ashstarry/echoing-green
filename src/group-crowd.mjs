@@ -1,3 +1,4 @@
+import {readStreet,crossingCost} from './street-manners.mjs';
 import {separation as foxSeparation} from './fox-behavior.mjs';
 import {headGap} from './head-scale.mjs';
 import {nearby} from './nav-nearby.mjs';
@@ -149,7 +150,14 @@ export function advanceGroupCrowd(s,nav,dt){
   if(!c.route.length){a.mode='yield';a.path=[];a.actualSpeed=0;continue;}
   while(c.at<c.route.length-1&&D(a.p,nav.nodes[c.route[c.at]])<.18)c.at++;
   if(prepareStep(s,a,goal,nav.nodes[c.route[c.at]],dt,cue?.startAt)){a.path=c.route.slice(c.at);continue;}
-  const next=nav.nodes[c.route[c.at]],yaw=Math.atan2(next[1]-a.p[1],next[0]-a.p[0]),aheadYaw=D(a.p,next)>.05?yaw+Math.PI/2:c.aheadYaw,baseSpeed=Math.min(s.setPiece?.slots.some(h=>h.partner===a.id)&&D(a.p,target)<.7?.46:Infinity,cue?.speed??wishSpeed(s,a.id,a.courtesyDestination!==undefined?.78:e?.kind==='quiet'?.68:e?.kind==='music'?.83:a.interactionLock&&s.inputSession?.phase==='running'?1.12:1.0),Math.max(.08,D(a.p,target)*2.4)),people=s.actors.filter(b=>b!==a&&Math.abs(b.p[2]-a.p[2])<1.0&&D(b.p,a.p)<1.5);let best=null;
+  const next=nav.nodes[c.route[c.at]],yaw=Math.atan2(next[1]-a.p[1],next[0]-a.p[0]),aheadYaw=D(a.p,next)>.05?yaw+Math.PI/2:c.aheadYaw,cruise=Math.min(s.setPiece?.slots.some(h=>h.partner===a.id)&&D(a.p,target)<.7?.46:Infinity,cue?.speed??wishSpeed(s,a.id,a.courtesyDestination!==undefined?.78:e?.kind==='quiet'?.68:e?.kind==='music'?.83:a.interactionLock&&s.inputSession?.phase==='running'?1.12:1.0),Math.max(.08,D(a.p,target)*2.4)),people=s.actors.filter(b=>b!==a&&Math.abs(b.p[2]-a.p[2])<1.0&&D(b.p,a.p)<1.78);
+  // Scripted pairs, passenger transfers, props and the music circle
+  // already have synchronized feet or lane reservations.
+  const careful=!!e?.directed&&!!a.lastGround&&!a.interactionLock&&
+    !holdsStationLamp(s,a.id)&&(!s.setPiece||s.setPiece.kind==='bloom')&&e.kind!=='music'&&!home;
+  const baseSpeed=cruise*(careful?readStreet(s,a,people,yaw,cruise,D(a.p,target),dt):1);
+  const pass=careful&&a.socialPass?.until>s.time?a.socialPass:null;
+  let best=null;
   for(const offset of [0,.30,-.30,.60,-.60,.95,-.95,1.3,-1.3,Math.PI/2,-Math.PI/2])for(const factor of [1,.55]){
    if(c.passUntil>s.time&&Math.abs(offset)>.2&&Math.sign(offset)!==c.passSide)continue;
    const theta=yaw+offset,alignment=Math.max(.08,Math.cos(theta+Math.PI/2-a.steerYaw)),velocity=[Math.cos(theta)*baseSpeed*factor*alignment,Math.sin(theta)*baseSpeed*factor*alignment],p=[a.p[0]+velocity[0]*dt,a.p[1]+velocity[1]*dt,a.p[2]],probeTime=Math.min(.22,D(a.p,next)/baseSpeed),probe=[a.p[0]+velocity[0]*probeTime,a.p[1]+velocity[1]*probeTime,a.p[2]],n=nodeAt(nav,p),nn=nodeAt(nav,probe);if(!ringStep(s.setPiece,a.id,a.p,p)||!theatreStep(s.setPiece?.theatre,a.p,p)||n===undefined||nn===undefined||graph.components[n]!==graph.components[a.node]||Math.abs(nav.nodes[n][2]-a.p[2])>.17||(!moverClear(p)&&moverClear(a.p)))continue;
@@ -160,10 +168,12 @@ export function advanceGroupCrowd(s,nav,dt){
      if(after<.415&&after<foxSeparation(fox.p,fox.yaw,a.p)-1e-6)continue;
     }
    }
-   let collision=false,near=0;for(const b of people){const gap=headGap(nav,a.id,b.id,.23*(a.scale+b.scale)+.015),now=D(a.p,b.p),after=D(p,b.p),future=D(probe,[b.p[0]+(b.crowdV?.[0]||0)*.12,b.p[1]+(b.crowdV?.[1]||0)*.12]);if(after<gap&&after<now-.00001){collision=true;break;}near+=Math.max(0,.56-future)*.6;}
+   let collision=false,near=0;for(const b of people){const gap=headGap(nav,a.id,b.id,.23*(a.scale+b.scale)+.015),now=D(a.p,b.p),after=D(p,b.p),future=D(probe,[b.p[0]+(b.crowdV?.[0]||0)*.12,b.p[1]+(b.crowdV?.[1]||0)*.12]);if(after<gap&&after<now-.00001){collision=true;break;}near+=Math.max(0,.56-future)*.6;
+    if(careful&&now<1.46)near+=crossingCost(a,b,b.p[0]-a.p[0],b.p[1]-a.p[1],velocity[0],velocity[1],gap);}
    // A lamp carrier's step is checked as made still facing the same way; the turn that follows is checked on its own
    // in steer (and waits if the lamp would touch something), so the two together never bring the lamp into anything.
-   if(collision||lampBlocks(s,a,a.p,p,a.yaw,a.yaw,nav,lampHeldUp(a)))continue;near+=lampCrowding(s,a,probe)*.6;const continuity=c.direction===null?0:Math.abs(angle(c.direction,theta))*.035;const score=D(probe,next)+Math.abs(offset)*.04+(1-factor)*.04+near+continuity;if(!best||score<best.score)best={p,n,velocity,score,theta,offset};
+   if(collision||lampBlocks(s,a,a.p,p,a.yaw,a.yaw,nav,lampHeldUp(a)))continue;near+=lampCrowding(s,a,probe)*.6;const continuity=c.direction===null?0:Math.abs(angle(c.direction,theta))*.035;const bias=pass&&pass.mode!=='follow'?pass.side*pass.weight*.38:0;const backstep=careful&&c.direction!=null&&Math.cos(angle(c.direction,theta))<-.1?.14:0;
+   const score=D(probe,next)+backstep+Math.abs(offset-bias)*.04+(1-factor)*.04+near+continuity;if(!best||score<best.score)best={p,n,velocity,score,theta,offset};
   }
   a.path=c.route.slice(c.at);a.target=goal;if(Number.isFinite(aheadYaw))c.aheadYaw=aheadYaw;
   // (Anyone held up for a while keeps only the hard lamp limits too: a carried lamp may then pass at touching distance.)
