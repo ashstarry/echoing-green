@@ -1,7 +1,7 @@
 // PL5: loading order. The page used to fetch its parts one after another (registry, navigation data, town.glb,
 // actors-hd.glb, then the plates), each waiting for the last to be parsed. In plate mode what the hand-over picture
 // needs (town.glb, the actors, the plates) is requested from the boot script, four at a time (so the opening film's
-// own stream keeps a connection), and the loaders take their bytes from here. Nothing is fetched twice: take() hands
+// own stream keeps a connection), and the loaders take their bytes from here. A successful file is fetched once: take() hands
 // each response over exactly once (a load that finds nothing here fetches normally).
 const pending=new Map(),queue=[];let inFlight=0;const MAX=4;
 const BASE=new URL('../../',import.meta.url).href,PLATES=BASE+'plates/';
@@ -9,10 +9,30 @@ export const HI_GROUPS=['sky','win','tree','tea','west','station','garden','hill
 export const depthFile=f=>f.replace(/\.png$/,'.webp');
 function pump(){while(inFlight<MAX&&queue.length){const e=queue.shift();if(e.started)continue;run(e);}}
 function run(e){e.started=true;inFlight++;e.start();e.p.catch(()=>{}).finally(()=>{inFlight--;pump();});}
+// Keep retries inside the same queue slot and promise. Only static
+// assets use this code; in particular never retry a submitted decision.
+export async function readSceneAsset(url,kind='blob',request=fetch,wait=ms=>new Promise(ok=>setTimeout(ok,ms))){
+ for(let attempt=0;attempt<=2;attempt++){
+  try{
+   const res=await request(url,attempt?{priority:'high',cache:'reload'}:{priority:'high'});
+   if(res.ok){
+    if(kind==='buffer')return await res.arrayBuffer();
+    if(kind==='json')return await res.json();
+    return await res.blob();
+   }
+   const temporary=res.status===408||res.status>=500&&res.status<=599;
+   if(!temporary||attempt===2)throw new Error('Asset '+res.status+': '+url);
+   await res.body?.cancel?.().catch(()=>{});
+  }catch(err){
+   if(attempt===2||!(err instanceof TypeError||err?.name==='NetworkError'))throw err;
+  }
+  await wait(attempt===0?220:700);
+ }
+}
 export function prefetch(url,kind='blob'){
  const key=new URL(url,location.href).href;if(pending.has(key))return pending.get(key).p||Promise.resolve(null);
  let start;const gate=new Promise(r=>start=r);
- const p=gate.then(()=>fetch(key,{priority:'high'})).then(r=>{if(!r.ok)throw Error('missing: '+key);return kind==='buffer'?r.arrayBuffer():kind==='json'?r.json():r.blob();});
+ const p=gate.then(()=>readSceneAsset(key,kind));
  p.catch(()=>{});const e={p,kind,start,started:false};pending.set(key,e);queue.push(e);pump();return p;
 }
 // The prefetched body of url (blob, buffer or json), started at once if it was still queued; null if it was never

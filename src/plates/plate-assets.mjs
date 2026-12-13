@@ -9,13 +9,13 @@
 // top row of the image, exactly as the image is stored.
 import * as THREE from 'three';
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
-import {take,HI_GROUPS,LO_GROUPS,EXTRA_GROUPS,depthFile} from './prefetch.mjs';
+import {readSceneAsset,take,HI_GROUPS,LO_GROUPS,EXTRA_GROUPS,depthFile} from './prefetch.mjs';
 
 // The depth plates are shipped as lossless WebP (cwebp -lossless -exact; pixel-identical to the bake's PNGs, 1.3 MB less)
 export const PLATE_BASE=new URL('../../plates/',import.meta.url).href;
 
 async function bitmap(url){
- const blob=await (take(url)||fetch(url).then(r=>{if(!r.ok)throw Error('plate missing: '+url);return r.blob();}));
+ const blob=await (take(url)||readSceneAsset(url));
  return createImageBitmap(blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
 }
 function sourceTexture(bmp,nearest=false){
@@ -146,8 +146,8 @@ export async function loadPlateSet({renderer,manifest,name,opts={}}){
  return out;
 }
 
-export async function loadManifest(){return take(PLATE_BASE+'manifest.json')||fetch(PLATE_BASE+'manifest.json').then(r=>r.json());}
-export async function loadJacks(){return take(PLATE_BASE+'jacks.json')||fetch(PLATE_BASE+'jacks.json').then(r=>r.json());}
+export async function loadManifest(){return take(PLATE_BASE+'manifest.json')||readSceneAsset(PLATE_BASE+'manifest.json','json');}
+export async function loadJacks(){return take(PLATE_BASE+'jacks.json')||readSceneAsset(PLATE_BASE+'jacks.json','json');}
 export async function loadLut(){
  const bmp=await bitmap(PLATE_BASE+'lut.png');const t=new THREE.Texture(bmp);
  // lut.png is a 1024x32 strip of 32 slices (r along x inside a slice, slice index = b, g along y). Row 0 of the file is
