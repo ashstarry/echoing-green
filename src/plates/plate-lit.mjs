@@ -99,7 +99,13 @@ vPlateOrigin=(modelMatrix*plO).xyz;}`);
   m.needsUpdate=true;
  }
  function scan(root){
-  root.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh||o.isBatchedMesh||o.isSkinnedMesh))return;if(o.userData.plateSkip)return;for(const m of [].concat(o.material))if(m)hook(m);});
+  // Do not allocate an array for every material on every frame.
+  root.traverse(o=>{
+   if(!o.isMesh||o.userData.plateSkip)return;
+   const m=o.material;
+   if(Array.isArray(m)){for(const a of m)if(a&&!hooked.has(a))hook(a);}
+   else if(m&&!hooked.has(m))hook(m);
+  });
  }
  return {hook,scan,stats,isHooked:m=>hooked.has(m)};
 }

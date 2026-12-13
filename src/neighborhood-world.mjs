@@ -61,7 +61,14 @@ export function advanceNeighborhood(s,nav,dt,request,emit,requestGesture=()=>{})
    condition(key){if(key==='door')return w.door>.85;const other=w.jobs.find(x=>x.actor===j.context.partner),b=s.actors.find(a=>a.id===j.context.partner);if(key==='partner'||key==='recipient')return !other||b&&b.node===other.context.destinationNode&&!b.path.length;if(key==='received')return p?.owner===j.actor&&p.location==='hand';return true;},
    enter(step){if(step.target)j.context.station=step.target;if(j.recipe.startsWith('home')&&['welcome','offer','receive','admire'].includes(step.action)){const partner=s.actors.find(a=>a.id===j.context.partner);if(partner)j.context.look=partner.p.slice();}lock(s,j,e,step.target||j.context.station||'destination');},
    move(target){lock(s,j,e,target);},
-   arrived(target){const goal=j.context[target+'Node'];if(['carry_give','receive_prop'].includes(j.recipe)&&D(a.p,nav.nodes[goal])<.20){const actual=nearest(nav,a.p);j.context[target+'Node']=actual;a.node=actual;a.path=[];a.mode='idle';a.actualSpeed=0;a.speed=0;a.interactionStand=a.p.slice();e.slots[a.id]=actual;a.reservation=actual;return true;}const there=a.node===goal&&!a.path.length&&a.mode==='idle'&&D(a.p,nav.nodes[goal])<.08;
+   arrived(target){const goal=j.context[target+'Node'];
+    // A pot or tray can be picked up from an adjacent paving stone. A
+    // neighbour at the stand need not prevent the reach, and the prop's
+    // actual anchor stays fixed. Never relax a door, stair or lamp socket.
+    const withinReach=['plant_flower','carry_place'].includes(j.recipe)&&
+      a.mode==='yield'&&a.crowd?.goal===goal&&(a.crowd?.waitFor?.length||a.crowd?.blocked>.25)&&
+      Math.abs(a.p[2]-nav.nodes[goal][2])<.085;
+    if((withinReach||['carry_give','receive_prop'].includes(j.recipe))&&D(a.p,nav.nodes[goal])<.20){const actual=nearest(nav,a.p);j.context[target+'Node']=actual;a.node=actual;a.path=[];a.mode='idle';a.actualSpeed=0;a.speed=0;a.interactionStand=a.p.slice();e.slots[a.id]=actual;a.reservation=actual;return true;}const there=a.node===goal&&!a.path.length&&a.mode==='idle'&&D(a.p,nav.nodes[goal])<.08;
     // A lamp is reached for only once its carrier has turned to the stand, so the hand never sweeps across the body or
     // past the post toward a lamp still behind it. Anyone standing where the lamp turns is asked to step aside; if
     // the carrier still cannot turn, it goes ahead after 12 seconds.

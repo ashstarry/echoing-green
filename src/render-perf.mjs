@@ -290,6 +290,7 @@ export function createGovernor({apply,low=20,high=14,steps=GOVERNOR_STEPS,patien
  const stats={noGain:0};let on=true,i=0,acc=0,n=0,slow=0,started=false,lastChange=-1e9,lastRaise=-1e9,good=0,blockIndex=-1,blockUntil=0,backoff=30000,lastAvg=null,changes=0;const ring=[];
  // display refresh: the shortest intervals seen (p2 of the last ~4 s), clamped to 6–17 ms so a page that is slow
  // throughout does not mistake its own slowness for the display rate.
+ let currentRefresh=16.7;
  function refresh(){if(ring.length<30)return 16.7;const s=[...ring].sort((a,b)=>a-b);return Math.min(17,Math.max(6,s[Math.floor(s.length*.02)]));}
  function set(k,now){i=k;lastChange=now;good=0;changes++;apply(steps[i]);}
  // A lower scale only helps when the GPU's pixel work is the limit. If a step down did not make frames at least 10%
@@ -298,16 +299,16 @@ export function createGovernor({apply,low=20,high=14,steps=GOVERNOR_STEPS,patien
  function sample(now,dtMs){
   if(!on)return;if(!started){started=true;lastChange=now+4500;}if(!(dtMs>0)||dtMs>500){acc=0;n=0;return;}
   ring.push(dtMs);if(ring.length>240)ring.shift();acc+=Math.min(dtMs,100);n++;if(acc<1000)return;
-  const avg=acc/n;acc=0;n=0;lastAvg=avg;if(now-lastChange<1500)return;
+  const avg=acc/n;acc=0;n=0;lastAvg=avg;currentRefresh=refresh();if(now-lastChange<1500)return;
   // frame intervals snap to whole display refreshes, so one step may show no gain: probe up to two steps.
   if(trial){const t=trial;trial=null;if(avg>t.before*.9){if(t.depth<2&&i<steps.length-1){trial={...t,depth:t.depth+1};set(i+1,now);return;}set(t.from,now);noGainUntil=now+noGainBackoff;noGainBackoff=Math.min(noGainBackoff*2,300000);stats.noGain++;return;}noGainBackoff=30000;}
   // patience: so many 1-second averages in a row above `low` before a step down (PL5 plate mode: 2)
   slow=avg>low?slow+1:0;
   if(avg>low&&slow>=patience&&i<steps.length-1&&now>=noGainUntil){slow=0;if(now-lastRaise<RECENT_RAISE){blockIndex=i;blockUntil=now+backoff;backoff=Math.min(backoff*2,240000);}trial={from:i,before:avg,depth:1};set(i+1,now);return;}
-  const raiseAt=Math.max(high,refresh()*1.1);
+  const raiseAt=Math.max(high,currentRefresh*1.1);
   if(avg<raiseAt&&i>0){good++;if(good>=3&&!(i-1<=blockIndex&&now<blockUntil)){set(i-1,now);lastRaise=now;}}else good=0;
  }
- return {sample,state:()=>({on,scale:steps[i],index:i,avgMs:lastAvg&&+lastAvg.toFixed(2),refreshMs:+refresh().toFixed(2),changes,noGain:stats.noGain}),
+ return {sample,state:()=>({on,scale:steps[i],index:i,avgMs:lastAvg&&+lastAvg.toFixed(2),refreshMs:+currentRefresh.toFixed(2),changes,noGain:stats.noGain}),
   enable(v){on=!!v;if(!on&&i!==0){i=0;apply(steps[0]);}acc=0;n=0;good=0;},
   force(scale){on=false;i=Math.max(0,steps.indexOf(scale));apply(scale);}};
 }

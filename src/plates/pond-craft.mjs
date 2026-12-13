@@ -73,6 +73,44 @@ function duck(paper,head,variant){
   }
 }
 
+// Both fish used to swim under the opaque .585 pond bed. Keep the swim paths,
+// entity IDs and tail hinges, carving their visible skins between bed and water.
+export function koi(index,tail=false){
+  const paper=new Paper(),low=.585,high=.635;
+  const dy=(low+high)*.5-[.570,.535][index];
+  const cream=color(0xffe4b5),red=color(0xd95026),burnt=color(0xa63d24),gold=color(0xe9a13e);
+  const skin=index?gold:cream;
+  const pt=(x,y,z)=>[x,dy+y,z];
+  if(tail){
+    for(const side of [-1,1]){
+      const pivot=pt(-.013,.005,0),tip=pt(-.218,.013,.098*side);
+      const inside=pt(-.145,.009,0),edge=pt(-.122,.011,.079*side);
+      paper.face(pivot,inside,tip,skin);
+      paper.face(pivot,edge,tip,index?burnt:red);
+      paper.face(pivot,pt(-.205,.014,.094*side),pt(-.19,.014,.076*side),cream);
+    }
+    return paper.finish();
+  }
+  // Turned body with vermilion inlay. Leave a blue channel for the water
+  // overlay even above the crown, so the fish read beneath the ducks.
+  const sections=[[-.182,.014],[-.096,.047],[-.032,.068],[.052,.079],[.136,.063],[.199,.032],[.212,.003]];
+  const at=([x,r],t)=>pt(x,.242*r*Math.cos(t),r*Math.sin(t));
+  for(let j=1;j<sections.length;j++)for(let k=0;k<12;k++){
+    const u=tau*k/12,v=tau*(k+1)/12;
+    const a=at(sections[j-1],u),b=at(sections[j-1],v),c=at(sections[j],v),d=at(sections[j],u);
+    const pigment=(j===2&&(k<3||k>10)||j===4&&(k<1||k>8))?(index?cream:red):skin;
+    const tone=pigment.clone().multiplyScalar(.82+.16*Math.cos(u)+.07*Math.sin(4*j+k));
+    paper.face(a,b,c,tone,false);paper.face(a,c,d,tone,false);
+  }
+  for(const side of [-1,1]){
+    paper.face(pt(.074,.006,.053*side),pt(.011,.01,.122*side),pt(-.045,.004,.096*side),skin);
+    paper.face(pt(.083,.006,.052*side),pt(.012,.012,.124*side),pt(.061,.008,.095*side),index?burnt:red);
+    paper.bead(pt(.146,.011,.04*side),[.009,.006,.008],ink,6);
+  }
+  paper.face(pt(-.085,.012,0),pt(.04,.022,0),pt(-.036,.022,.015),index?cream:gold);
+  return paper.finish();
+}
+
 function boat(paper){
   const wood=color('#ae693a'),dark=color('#5d3928'),cut=color('#d9ae79');
   for(let i=0;i<paper.colors.length;i+=3){
@@ -157,6 +195,13 @@ export function enrichPond(entities,parts){
     mesh.castShadow=false;
   }
   for(let i=0;i<2;i++){
+    const fish='fish.pond_fish_'+i;
+    const pivot=parts.get(fish+'/tail');
+    const body=firstMesh(entities.get(fish),o=>!pivot?.getObjectById(o.id));
+    const fin=firstMesh(pivot,()=>true);
+    if(body&&fin){
+      body.geometry=koi(i);fin.geometry=koi(i,true);
+    }
     const id='animal.duck_'+i;
     for(const head of [false,true]){
       const root=head?parts.get(id+'/head'):entities.get(id);

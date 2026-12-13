@@ -112,15 +112,24 @@ export function advanceGroupCrowd(s,nav,dt){
    for(const place of available){const path=pathTo(nav,start,place.node,blocked);if(!path.length)continue;e.slots[a.id]=place.node;if(place.lane!==undefined)e.queue[a.id]={lane:place.lane,index:place.index,vendor:['resident.vendor_bread','resident.vendor_flower','resident.vendor_lamp'][place.lane]};c.relocations++;c.goalProgressAt=s.time;c.bestRemaining=D(a.p,nav.nodes[place.node]);c.yieldUntil=s.time+.25;c.direction=null;c.passUntil=0;c.route=[];a.reservation=place.node;a.responseDestination=place.node;settle();break;}
    if(e.slots[a.id]!==goal)continue;
   }
-  if(c.waitFor?.length){const same=c.waitGoal===goal&&c.waitFor.every(w=>{const b=s.actors.find(b=>b.id===w.id);return b&&D(b.p,w.p)<.10;});if(same){if((home||a.interactionLock)&&s.time>=(c.courtesyAt||0)){const obstruction=c.waitFor.map(w=>s.actors.find(b=>b.id===w.id)).filter(Boolean).sort((x,y)=>D(x.p,a.p)-D(y.p,a.p))[0];makeRoom(s,nav,a,obstruction?.p||target);c.courtesyAt=s.time+1;}settle(false);turn(s,a,a.lookTarget,dt);continue;}c.waitFor=[];c.route=[];c.direction=null;c.passUntil=0;c.watchAt=s.time;c.watchP=a.p.slice();c.watchDistance=a.walked;c.goalProgressAt=s.time;c.bestRemaining=D(a.p,target);}
-  if(e?.kind!=='music'&&s.time-(c.goalProgressAt||0)>2){const partner=s.craftWorld?.jobs.find(j=>j.actor===a.id&&j.status==='running')?.context.partner;const blockers=s.actors.filter(b=>b!==a&&b.id!==partner&&Math.abs(b.p[2]-a.p[2])<1&&D(b.p,a.p)<(a.interactionLock||e?.kind==='music'?.23*(a.scale+b.scale)+.07:.86)&&(!b.mobile||!b.path.length||a.id>b.id));if(blockers.length){c.waitFor=blockers.map(b=>({id:b.id,p:b.p.slice()}));c.waitGoal=goal;settle();continue;}}
+  if(c.waitFor?.length){
+   const unchanged=c.waitGoal===goal&&c.waitFor.every(w=>{const b=s.actors.find(b=>b.id===w.id);return b&&D(b.p,w.p)<.10;});
+   // The neighbour may have a permanent post (gardener, vendor). If there is
+   // a real errand, route around that occupied space instead of waiting for
+   // somebody who has no reason to leave. Respect seated spectators and queue slots.
+   const reroute=unchanged&&(a.interactionLock||home||a.courtesyDestination!==undefined)&&
+     s.time-(c.waitBegan??s.time)>1.35&&D(a.p,target)>.42;
+   if(reroute)c.detourUntil=s.time+3.5;
+   if(unchanged&&!reroute){if((home||a.interactionLock)&&s.time>=(c.courtesyAt||0)){const obstruction=c.waitFor.map(w=>s.actors.find(b=>b.id===w.id)).filter(Boolean).sort((x,y)=>D(x.p,a.p)-D(y.p,a.p))[0];makeRoom(s,nav,a,obstruction?.p||target);c.courtesyAt=s.time+1;}settle(false);turn(s,a,a.lookTarget,dt);continue;}c.waitFor=[];c.route=[];c.direction=null;c.passUntil=0;c.watchAt=s.time;c.watchP=a.p.slice();c.watchDistance=a.walked;c.goalProgressAt=s.time;c.bestRemaining=D(a.p,target);}
+  if(e?.kind!=='music'&&s.time-(c.goalProgressAt||0)>2){const partner=s.craftWorld?.jobs.find(j=>j.actor===a.id&&j.status==='running')?.context.partner;const blockers=s.actors.filter(b=>b!==a&&b.id!==partner&&Math.abs(b.p[2]-a.p[2])<1&&D(b.p,a.p)<(a.interactionLock||e?.kind==='music'?.23*(a.scale+b.scale)+.07:.86)&&(!b.mobile||!b.path.length||a.id>b.id));if(blockers.length){c.waitFor=blockers.map(b=>({id:b.id,p:b.p.slice()}));c.waitGoal=goal;c.waitBegan=s.time;settle();continue;}}
   if(s.time<c.yieldUntil){settle();continue;}
   if(s.time-c.watchAt>=.85){const progress=D(c.watchP,a.p),travel=a.walked-c.watchDistance;c.watchAt=s.time;c.watchP=a.p.slice();c.watchDistance=a.walked;if(progress<.08&&travel>.10){c.yieldUntil=s.time+patience(a.id);c.route=[];c.replan=c.yieldUntil;c.passUntil=0;c.direction=null;settle();continue;}}
 
   if(c.goal!==goal||!c.route.length||(c.blocked>.45||s.time-(c.progressAt||0)>1.2)&&s.time>=c.replan){
    const start=nodeAt(nav,a.p)??a.node,blocked=new Set(),lampHolder=holdsStationLamp(s,a.id);for(const other of s.actors)if(other!==a){
     // Someone holding a lamp out at the side gives people who are standing still a wide berth, so the lamp passes them.
-    const r=lampHolder&&(other.actualSpeed||0)<.1?.85:.48;
+    const r=lampHolder&&(other.actualSpeed||0)<.1?.85:
+      c.detourUntil>s.time?Math.max(.50,.23*(a.scale+other.scale)+.11):.48;
     nearby(nav,other.p,r,(n,p)=>{if(Math.abs(other.p[2]-p[2])<1&&D(other.p,p)<r)blocked.add(n);});
     // And everybody else keeps out from under a carried lamp.
     if(!lampHolder&&holdsStationLamp(s,other.id)){const L=carriedLampAt(other,other.p);nearby(nav,L,.6,(n,p)=>{if(Math.abs(other.p[2]-p[2])<1&&carriedLampDistance(other,p)<.45)blocked.add(n);});}

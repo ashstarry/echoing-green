@@ -52,7 +52,7 @@ import {createReactionFeedback} from './reaction-feedback.mjs';
 import {createArtDirection} from './art-direction.mjs';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {patchLightLoops,touchPrograms,prepareShadowPrograms,idleEach,SceneMSAAPass,createRenderCache,createTransmissionCull,createCompileGate,createGovernor} from './render-perf.mjs';
-import {warmFirstFrame} from './plates/warm-first-frame.mjs';import {createPartBatches} from './part-batches.mjs';import {createPlateMode,plateModeRequested} from './plates/plate-mode.mjs';import {take as takePrefetched} from './plates/prefetch.mjs';import {createHandoverFade} from './plates/handover-fade.mjs';import {createPinSlip} from './plates/pin-slip.mjs';import {smallWish,SMALL_ZOOM} from './small-wish.mjs';import {BREATH_WAVE} from './plates/plate-sky.mjs';import {createPlateConsole} from './plates/plate-console.mjs';import {createPlateEgg} from './plates/plate-egg.mjs';import {swapHDActors} from './plates/hd-actors.mjs';
+import {warmFirstFrame} from './plates/warm-first-frame.mjs';import {createPartBatches} from './part-batches.mjs';import {createPlateMode,plateModeRequested} from './plates/plate-mode.mjs';import {take as takePrefetched} from './plates/prefetch.mjs';import {createHandoverFade} from './plates/handover-fade.mjs';import {createPinSlip} from './plates/pin-slip.mjs';import {smallWish,SMALL_ZOOM,releaseCloseUp} from './small-wish.mjs';import {BREATH_WAVE} from './plates/plate-sky.mjs';import {createPlateConsole} from './plates/plate-console.mjs';import {createPlateEgg} from './plates/plate-egg.mjs';import {swapHDActors} from './plates/hd-actors.mjs';
 // PL1: the plate renderer is the default; ?render=classic keeps the earlier all-live renderer.
 const plateMode=plateModeRequested(location.search);import {replaceGlassTransmission} from './glass-lookalike.mjs';
 // PERF1 switches: ?perfoff=msaa,lights,... turns single optimisations off for A/B checks (default: all on).
@@ -275,10 +275,10 @@ const focusButton=document.createElement('button');focusButton.id='focusSuggesti
 // PL5 item 6: a small wish (small-wish.mjs) eases the camera in by itself, 0.4 s after the breath (0.9 s), over 1.2 s, to
 // about 1.4x, centred half-way between its participants and the overview's centre; it eases back when the wish closes.
 // Pointer or wheel input on the stage hands the view back at once (view-director release / OrbitControls start).
-let smallWishId=null;const swTmp=new THREE.Vector3(),swAcc=new THREE.Vector3(),swF=new THREE.Vector3();
+let smallWishId=null,dismissedCloseUp=null;const swTmp=new THREE.Vector3(),swAcc=new THREE.Vector3(),swF=new THREE.Vector3();
 function driveSmallWish(s){
  const sw=smallWish(s),q=s.inputSession;
- if(!sw||q.phase==='closing'){if(smallWishId){viewDirector.autoEnd(1200);if(!sw)smallWishId=null;}return;}
+ if(!sw||q.phase==='closing'||releaseCloseUp(s)>0||q.id===dismissedCloseUp){if(smallWishId){viewDirector.autoEnd(1200);smallWishId=null;}return;}
  if(smallWishId!==q.id){if(smallWishId)viewDirector.autoEnd(0);smallWishId=q.id;}
  // a wish resumed by a refresh waits under the opening film: the film hands over to the whole town, then the view moves in
  if(window.koyoiFilmHold)return;
@@ -289,10 +289,10 @@ function driveSmallWish(s){
  const d=swAcc.sub(home);d.addScaledVector(swF,-d.dot(swF));
  viewDirector.autoFrame(home.addScaledVector(d,.5),SMALL_ZOOM,1200);
 }
-function updateFocusButton(){const v=viewDirector?.state();if(!v)return;if(!v.away&&!v.returning)focusSuggestedId=liveWishFocus(state,focusSuggestedId);const back=v.away||v.returning;updateFlag(focusButton,'hidden',!back&&!focusSuggestedId);const label=back?'回到全图':focusSuggestedId?(PROFILES[focusSuggestedId]?.label?'看近一点 · '+PROFILES[focusSuggestedId].label:'看近一点'):'';if(focusButton.dataset.copy!==label)writeText(focusButton,label);const mode=back?'overview':'focus';if(focusButton.dataset.view!==mode)focusButton.dataset.view=mode;updateFlag(focusButton,'disabled',!!v.returning);}
+function updateFocusButton(){const v=viewDirector?.state();if(!v)return;if(!v.away&&!v.returning)focusSuggestedId=liveWishFocus(state,focusSuggestedId);const back=v.away||v.returning||v.auto;updateFlag(focusButton,'hidden',!back&&!focusSuggestedId);const label=back?'回到全图':focusSuggestedId?(PROFILES[focusSuggestedId]?.label?'看近一点 · '+PROFILES[focusSuggestedId].label:'看近一点'):'';if(focusButton.dataset.copy!==label)writeText(focusButton,label);const mode=back?'overview':'focus';if(focusButton.dataset.view!==mode)focusButton.dataset.view=mode;updateFlag(focusButton,'disabled',!!v.returning);}
 function focusOn(id){if(viewDirector.focus(id)){focusSuggestedId=id;document.querySelector('#panel').hidden=true;updateFocusButton();}}
 function showFocusSuggestion(id){focusSuggestedId=id;updateFocusButton();}
-focusButton.onclick=()=>{const v=viewDirector.state();if(v.away||v.returning)viewDirector.overview();else if(focusSuggestedId)focusOn(focusSuggestedId);document.querySelector('#panel').hidden=true;updateFocusButton();};
+focusButton.onclick=()=>{const v=viewDirector.state();if(v.auto){dismissedCloseUp=state.inputSession?.id;viewDirector.autoEnd(900);}else if(v.away||v.returning)viewDirector.overview();else if(focusSuggestedId)focusOn(focusSuggestedId);document.querySelector('#panel').hidden=true;updateFocusButton();};
 
 function queueLocalGoal(id,action){lastUndo=captureControls(state);const def=LIFE_PLANS[action];queueIntent(state,[{target:id,action,kind:'resident',label:def?.label||action}],{source:'menu'},movableCatalog);undo.disabled=false;showFocusSuggestion(id);save();}
 

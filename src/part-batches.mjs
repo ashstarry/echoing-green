@@ -11,11 +11,14 @@
 // of that material; where the members' colours differ, the copy's colour is white and each instance carries its
 // member's colour (three.js multiplies it into vColor: white · (v · c) = c · v, the same product).
 //
-// A part leaves its batch for good, and is drawn on its own as before, the moment anything about it changes that the
+// A temporary material swap (e.g. the film's sky fade) may rejoin when the
+// exact original material returns. Other changes are permanent ejections.
+// A part is drawn on its own the moment anything about it changes that the
 // batch cannot follow: its material or geometry object, any shader-relevant value of its material (checked every
 // frame), the geometry's vertex data, its shadow flags, its render order or a per-object render hook. Pose,
 // visibility, layers and colour are followed every frame.
 import * as THREE from 'three';
+import {grainProfile} from './plates/miniature-stock.mjs';
 
 const active={on:false};
 // Layers of a batched source part: hidden from cameras only while the town frame is drawn.
@@ -36,7 +39,7 @@ const TEXTURES=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','a
 // Everything about a standard material that reaches the shader, colour aside.
 function materialSignature(m){
  if(m.type!=='MeshStandardMaterial'||(m.onBeforeCompile!==baseCompile&&!m.onBeforeCompile.plateHook)||(m.customProgramCacheKey!==baseKey&&!m.customProgramCacheKey.plateHook)||m.clippingPlanes)return 'own:'+m.uuid;// PL1: the plate lighting hook (plates/plate-lit.mjs) is the same for every material
- const surface=/HD tram (?:body|roof)|HD wood|tailored coat|figure felt|figure paint|HD paper|Folded lotus|fox felt|parasol silk/.exec(m.name)?.[0]||'';
+ const surface=grainProfile(m).toArray().join('/');
  return [m.type,!!m.userData?.plNoPond,surface,JSON.stringify(m.defines||{}),...SCALARS.map(k=>String(m[k])),m.emissive.r,m.emissive.g,m.emissive.b,m.normalScale.x,m.normalScale.y,...TEXTURES.map(k=>m[k]?m[k].uuid+':'+m[k].version:'-')].join('|');
 }
 // Values a material can change at runtime. A change made to every member of a batch alike (the sky grading moves the
@@ -70,6 +73,11 @@ export function createPartBatches({scene,entities,camera,match=id=>/^resident\./
    const key=materialSignature(o.material)+'#'+attributeSignature(o.geometry)+'#'+(o.castShadow?1:0)+(o.receiveShadow?1:0);
    let g=groups.get(key);if(!g)groups.set(key,g={key,items:[]});g.items.push(o);});
  }
+ // Many hands, sleeves and shoe soles share one material. Read the mutable
+ // fields once per material per frame. A newly reassigned material still
+ // ejects its own record before the cache can be used.
+ const sampled=new WeakMap();let serial=0;
+ function watch(m){let entry=sampled.get(m);if(!entry){entry={serial:-1,values:new Float64Array(LIVE_N)};sampled.set(m,entry);}return entry;}
  const batches=[],records=[],states=[];const _m=new THREE.Matrix4();
  for(const g of groups.values()){
   if(g.items.length<minGroup)continue;// nothing to gain
@@ -87,7 +95,7 @@ export function createPartBatches({scene,entities,camera,match=id=>/^resident\./
    const id=b.addInstance(geos.get(o.geometry));if(perColor)b.setColorAt(id,o.material.color);
    const a=o.geometry.attributes;
    const r={o,b,id,material:o.material,geometry:o.geometry,ver:[a.position.version,a.color?.version??-1,a.normal?.version??-1,a.uv?.version??-1,o.geometry.index?.version??-1],cs:o.castShadow,rs:o.receiveShadow,
-    perColor,color:o.material.color.clone(),liveNow:new Float64Array(LIVE_N),vis:true,live:true,m:new Float32Array(16),bs:null};
+    perColor,color:o.material.color.clone(),probe:watch(o.material),liveNow:null,vis:true,live:true,m:new Float32Array(16),bs:null};
    r.bs=bs;bs.recs.push(r);o.layers=new SourceLayers(o.layers.mask);o.layers.batched=false;records.push(r);
   }
   scene.add(b);b.updateMatrixWorld(true);batches.push(b);states.push(bs);
@@ -96,14 +104,17 @@ export function createPartBatches({scene,entities,camera,match=id=>/^resident\./
  let armed=false;
  function arm(){if(armed)return;armed=true;for(const r of records)if(r.live){r.o.layers.batched=true;r.o.userData.perf2Batched=true;}}
  if(!deferred)arm();
- function eject(r,why){r.live=false;r.o.layers.batched=false;delete r.o.userData.perf2Batched;if(r.vis)r.b.setVisibleAt(r.id,false);r.vis=false;stats.ejected++;stats.ejectReasons[why]=(stats.ejectReasons[why]||0)+1;}
+ const swapped=new Set();
+ function eject(r,why){if(why==='material')swapped.add(r);r.live=false;r.o.layers.batched=false;delete r.o.userData.perf2Batched;if(r.vis)r.b.setVisibleAt(r.id,false);r.vis=false;stats.ejected++;stats.ejectReasons[why]=(stats.ejectReasons[why]||0)+1;}
  function effectiveVisible(o){let p=o;while(p){if(!p.visible)return false;if(p===scene)return true;p=p.parent;}return false;}
  const sameVer=(r,g)=>{const a=g.attributes,v=r.ver;return v[0]===a.position.version&&v[1]===(a.color?.version??-1)&&v[2]===(a.normal?.version??-1)&&v[3]===(a.uv?.version??-1)&&v[4]===(g.index?.version??-1);};
  // Called after scene.updateMatrixWorld(), before the town frame is drawn.
  function follow(bs){
   // material values: unchanged members are fine; if every live member changed in the same way, the batch follows.
   let live=0,changed=0,ref=null,uniform=true;
-  for(const r of bs.recs){if(!r.live)continue;live++;const lv=liveValues(r.o.material,r.liveNow);if(sameLive(lv,bs.cur,bs.n))continue;changed++;if(!ref)ref=r;else if(uniform&&!sameLive(lv,ref.liveNow,bs.n))uniform=false;}
+  for(const r of bs.recs){if(!r.live)continue;live++;
+   if(r.probe.serial!==serial){liveValues(r.material,r.probe.values);r.probe.serial=serial;}
+   const lv=r.liveNow=r.probe.values;if(sameLive(lv,bs.cur,bs.n))continue;changed++;if(!ref)ref=r;else if(uniform&&!sameLive(lv,ref.liveNow,bs.n))uniform=false;}
   if(!changed)return;
   if(changed===live&&uniform){const m=ref.o.material,recompile=m.version!==bs.cur[LIVE.indexOf('version')];
    bs.material.copy(m);bs.material.name=bs.name;if(bs.perColor)bs.material.color.set(1,1,1);if(recompile)bs.material.needsUpdate=true;bs.cur.set(ref.liveNow);stats.followed=(stats.followed||0)+1;return;}
@@ -111,7 +122,16 @@ export function createPartBatches({scene,entities,camera,match=id=>/^resident\./
  }
  // Called after scene.updateMatrixWorld(), before the town frame is drawn.
  function sync(){
-  const t0=performance.now();
+  const t0=performance.now();serial++;
+  for(const r of swapped){
+   if(r.o.material!==r.material)continue;
+   swapped.delete(r);
+   if(!(r.o.layers instanceof SourceLayers))continue;
+   // Run all normal eligibility and material checks again before drawing.
+   r.live=true;r.o.layers.batched=armed;
+   if(armed)r.o.userData.perf2Batched=true;
+   stats.rejoined=(stats.rejoined||0)+1;
+  }
   for(const r of records){if(!r.live)continue;const o=r.o;
    if(o.material!==r.material){eject(r,'material');continue;}
    if(o.geometry!==r.geometry){eject(r,'geometry');continue;}

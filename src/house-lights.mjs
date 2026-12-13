@@ -1,4 +1,4 @@
-import {smallWish,SMALL_HOUSE} from './small-wish.mjs';
+import {smallWish,SMALL_HOUSE,releaseCloseUp} from './small-wish.mjs';
 const targets={sky:.50,shadow:.35,bon:.58,bloom:.75,sea:.84};
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
 // VF2: a small scene dims its surroundings a step further so the follow-spot pool is where the eye lands.
@@ -14,7 +14,7 @@ function nearbyFactor(s){
  const base=st?(activeTargets[st.show]??(!st.show&&st.precise?.length?PRECISE_TARGET:1)):1;
  const target=(small?Math.min(SMALL_HOUSE,base):base)-.1*wet;
  const fade=q.phase==='closing'?1-ease((s.time-q.closingAt)/1.8):1;
- return 1+(target-1)*ease((s.time-(q.showStartsAt??q.activeAt))/1.2)*fade;
+ return 1+(target-1)*ease((s.time-(q.showStartsAt??q.activeAt))/1.2)*Math.min(fade,small?1-releaseCloseUp(s):1);
 }
 function remaining(p,time){
  if(p.kind==='sky'&&p.slots.length){
