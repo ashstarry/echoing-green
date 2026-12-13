@@ -13,13 +13,29 @@ function nearest(nav,p,used=[]){const g=navigationGraph(nav),main=g.components[n
 function release(s,j,e){const a=s.actors.find(a=>a.id===j.actor);delete s.residents[j.actor]?.craftLock;if(!a||a.interactionLock!==j.id)return;delete a.interactionLock;delete a.interactionLook;delete a.interactionStand;delete a.interactionTask;delete a.interactionDestination;if(e?.id===j.context.eventId)delete e.slots[a.id];a.reservation=null;a.path=[];a.target=null;a.taskRevision=-1;a.wait=.5;if(s.residentActions[j.actor])s.residentActions[j.actor].nextAt=s.time+1.5;}
 function lock(s,j,e,key){const a=s.actors.find(a=>a.id===j.actor);s.residents[j.actor].craftLock=j.id;if(!a||j.context.fixed)return;const node=j.context[key+'Node'];if(node===undefined)return;a.interactionLock=j.id;a.interactionTask=['approach','carry','pair_walk'].includes(interactionStep(j)?.action)?'stroll':'inspect';a.interactionLook=(key==='supply'?j.context.supplyLook:j.context.look).slice();a.interactionDestination=node;a.reservation=node;a.manualActivity=null;a.localActionUntil=0;e.slots[a.id]=node;}
 export function addCraftProp(s,type,owner,anchor,extra={}){const w=ensureCraft(s);const p={id:'craft-'+w.next++,type,owner,author:owner,location:'supply',anchor:anchor.slice(),source:anchor.slice(),open:0,created:s.time,...extra};w.props.push(p);return p;}
-function pairRoute(s,nav){
+function pairRoute(s,nav,alternate=false){
  // Two parallel lanes on existing umbrella-clear paving. Both feet paths are checked.
- const graph=navigationGraph(nav),choices=[];for(let i=0;i<nav.nodes.length;i++){const p=nav.nodes[i];if(p[0]<1.7||p[0]>3.8||p[1]<-3.165||p[1]>-.865||nav.noStopping.has(i))continue;const j=nav.grid[`${p[3]+4},${p[4]}`];if(j===undefined||!nav.activities.spaces.nodes[i]?.umbrellaClear||!nav.activities.spaces.nodes[j]?.umbrellaClear)continue;const pairs=[[i,j]];let a=i,b=j;for(let k=0;k<10;k++){const q=nav.nodes[a],r=nav.nodes[b],aa=nav.grid[`${q[3]},${q[4]+1}`],bb=nav.grid[`${r[3]},${r[4]+1}`];if(aa===undefined||bb===undefined||!graph.edges[a].includes(aa)||!graph.edges[b].includes(bb)||!nav.activities.spaces.nodes[aa]?.umbrellaClear||!nav.activities.spaces.nodes[bb]?.umbrellaClear)break;pairs.push([aa,bb]);a=aa;b=bb;}if(pairs.length>=6)choices.push(pairs);}
+ const graph=navigationGraph(nav),choices=[];for(let i=0;i<nav.nodes.length;i++){const p=nav.nodes[i];const district=alternate?Math.abs(p[0])<=4.3&&p[1]>=-3.165&&p[1]<=1.6:p[0]>=1.7&&p[0]<=3.8&&p[1]>=-3.165&&p[1]<=-.865;
+ if(!district||nav.noStopping.has(i))continue;const j=nav.grid[`${p[3]+4},${p[4]}`];if(j===undefined||alternate&&nav.noStopping.has(j)||!nav.activities.spaces.nodes[i]?.umbrellaClear||!nav.activities.spaces.nodes[j]?.umbrellaClear)continue;const pairs=[[i,j]];let a=i,b=j;for(let k=0;k<10;k++){const q=nav.nodes[a],r=nav.nodes[b],aa=nav.grid[`${q[3]},${q[4]+1}`],bb=nav.grid[`${r[3]},${r[4]+1}`];if(aa===undefined||bb===undefined||alternate&&(nav.noStopping.has(aa)||nav.noStopping.has(bb))||!graph.edges[a].includes(aa)||!graph.edges[b].includes(bb)||!nav.activities.spaces.nodes[aa]?.umbrellaClear||!nav.activities.spaces.nodes[bb]?.umbrellaClear)break;pairs.push([aa,bb]);a=aa;b=bb;}if(pairs.length>=6)choices.push(pairs);}
  // Reserve a corridor with room for both walkers past the initial meeting place.
  const occupants=s.actors.filter(a=>!a.mobile||a.eventOnly||a.interactionLock||a.id==='resident.kite_child');
  const clearance=path=>path.every(pair=>pair.every(i=>occupants.every(a=>Math.abs(nav.nodes[i][2]-a.p[2])>=1||D(nav.nodes[i],a.p)>.7)));
- return choices.filter(clearance).sort((a,b)=>b.length-a.length||D(nav.nodes[a[0][0]],[2.4,-2.24566])-D(nav.nodes[b[0][0]],[2.4,-2.24566]))[0]||null;
+ const choose=paths=>paths.sort((a,b)=>b.length-a.length||D(nav.nodes[a[0][0]],[2.4,-2.24566])-D(nav.nodes[b[0][0]],[2.4,-2.24566]))[0];
+ const full=choose(choices.filter(clearance));
+ if(full)return full;
+ // A kite, a guest returning to the bridge or a fixed post may occupy the
+ // last stones of every long route. Try a shorter continuous section of the
+ // same twin paths before looking for another street. No centre-line overlap.
+ const short=[];
+ for(const path of choices){
+  let lane=[];
+  for(const pair of path){
+   if(clearance([pair]))lane.push(pair);
+   else{if(lane.length>=6)short.push(lane);lane=[];}
+  }
+  if(lane.length>=6)short.push(lane);
+ }
+ return choose(short)||(alternate?null:pairRoute(s,nav,true));
 }
 function startCraft(s,nav,e,emit){const w=ensureCraft(s);w.eventId=e.id;w.kind=e.kind;w.jobs=[];w.phase='working';w.pair=null;w.steamerTarget=0;w.started=s.time;e.slots={};e.slotsAssigned=true;e.openRideLane=true;e.craftStarted=true;
  for(const p of w.props)if(!['display','hung','vehicle','boarding','unloading'].includes(p.location)&&p.id!==w.delivery?.prop)p.retireAt??=s.time;

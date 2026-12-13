@@ -53,9 +53,14 @@ vec3 plDeferred(vec3 w,vec3 n){
  vec3 c=vec3(0.);
  for(int i=0;i<PL_MAXD;i++){
   if(i>=plDN)break;
-  vec3 L=plDPos[i].xyz-w;float d=length(L);L/=max(d,1e-4);
-  float att=1./max(pow(d,plDCol[i].w),.01);
-  if(plDPos[i].w>0.){float q=d/plDPos[i].w;q*=q;att*=pow(clamp(1.-q*q,0.,1.),2.);}
+  // Most miniature lights occupy a tiny part of the page. Reject a point
+  // outside its authored range before normalising and computing falloff.
+  vec3 L=plDPos[i].xyz-w;
+  float radius=plDPos[i].w,distSq=dot(L,L);
+  if((radius>0.&&distSq>=radius*radius)||dot(n,L)<=0.)continue;
+  float d=sqrt(distSq);L/=max(d,1e-4);
+  float att=1./max(plDCol[i].w==2.?distSq:pow(d,plDCol[i].w),.01);
+  if(radius>0.){float q=distSq/(radius*radius);float falloff=1.-q*q;att*=falloff*falloff;}
   if(plDDir[i].w>-1.5){float cd=dot(-L,plDDir[i].xyz);att*=smoothstep(plDDir[i].w,plDPen[i],cd);}
   c+=plDCol[i].rgb*att*max(dot(n,L),0.);
  }

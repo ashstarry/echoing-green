@@ -162,6 +162,50 @@ function sleeveShell(g){
   return paper;
 }
 
+// The master has 960 triangles even in each tiny bead. Preserve the six
+// extrema of a turned bead and its dye, spending the most facets on the
+// cheek silhouette. Reject anything with a different topology, nonuniform
+// paint or a shape which isn't actually an ellipsoid (e.g. the elder).
+export function turnedHead(g){
+  const p=g.attributes.position,c=g.attributes.color;
+  const count=590,end=3*count;
+  if(!c||!g.index||p.count<end)return null;
+  const beads=[],bounds=new THREE.Box3(),v=new THREE.Vector3(),base=new THREE.Vector3();
+  for(let start=0;start<end;start+=count){
+    bounds.makeEmpty();
+    base.set(0,0,0);
+    for(let i=start;i<start+count;i++){
+      bounds.expandByPoint(v.fromBufferAttribute(p,i));
+      base.add(v.fromBufferAttribute(c,i));
+    }
+    base.multiplyScalar(1/count);
+    const center=bounds.getCenter(new THREE.Vector3()),r=bounds.getSize(new THREE.Vector3()).multiplyScalar(.5);
+    if(Math.min(r.x,r.y,r.z)<.01||Math.max(r.x,r.y,r.z)>.25)return null;
+    for(let i=start;i<start+count;i++){
+      if(Math.abs(v.fromBufferAttribute(p,i).sub(center).divide(r).lengthSq()-1)>.018)return null;
+      if(v.fromBufferAttribute(c,i).distanceToSquared(base)>.0025)return null;
+    }
+    beads.push({center,r,dye:new THREE.Color(base.x,base.y,base.z)});
+  }
+  const ix=g.index.array;
+  let removed=0;
+  for(let i=0;i<ix.length;i+=3){
+    const n=Number(ix[i]<end)+Number(ix[i+1]<end)+Number(ix[i+2]<end);
+    if(n&&n!==3)return null;
+    if(n)removed++;
+  }
+  if(removed!==2880)return null;
+  const paper=new Paper(g);
+  for(const k of ['vertices','normals','colors'])paper[k].splice(0,end*3);
+  paper.indices=paper.indices.filter(i=>i>=end).map(i=>i-end);
+  for(const {center,r,dye} of beads){
+    const tiny=r.x<.07;
+    const bead=new THREE.SphereGeometry(1,tiny?12:20,tiny?8:14);
+    paper.solid(bead.scale(r.x,r.y,r.z).translate(center.x,center.y,center.z),dye);
+  }
+  return paper;
+}
+
 export function dressResident(batch,geometry,material){
   const [,id,part]=batch.split('/');
   if(!id?.startsWith('resident.'))return geometry;
@@ -183,7 +227,7 @@ export function dressResident(batch,geometry,material){
     :part.startsWith('anim_ankle')?boot
     :part.startsWith('anim_elbow')?p=>cuff(p,style[2],part.split('_').at(-1)):null;
   if(!add)return geometry;
-  const reduced=part.startsWith('anim_elbow')?sleeveShell(geometry):null;
+  const reduced=part==='anim_head'?turnedHead(geometry):part.startsWith('anim_elbow')?sleeveShell(geometry):null;
   const paper=reduced||new Paper(geometry);
   add(paper);
   return paper.finish();
