@@ -1,3 +1,4 @@
+import {syncPond} from './pond-light.mjs';
 // PL1: the plate renderer. Everything that never moves is shown as the pre-rendered plate sets; moving things are
 // drawn live and lit from the plates. See outputs/koyoi-2.0-frontend/opus-pl1-plate-renderer-spec.md.
 //
@@ -110,7 +111,7 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
  asset.traverse(o=>{
   if(!o.isMesh)return;const e=owner(o),id=e?.userData.entity_id;
   if(!id){o.layers=new FrameHiddenLayers(o.layers.mask);o.castShadow=false;o.receiveShadow=false;counts.static++;return;}
-  if(P.has(id)){
+  if(P.has(id)&&!o.userData.foldedLotus){
    if(geomUse.get(o.geometry)>1){o.geometry=o.geometry.clone();}
    const pos=o.geometry.attributes.position,rest=new Float32Array(pos.count*3),v=new THREE.Vector3();
    for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);rest[i*3]=v.x;rest[i*3+1]=v.y;rest[i*3+2]=v.z;}
@@ -342,7 +343,7 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
  }
  // ---- the pond (plates-v3): its water surface is in W, over a painted bed in S. Inside the pond's rectangle
  // (box-parts.json parts.pond) W is drawn at 0.75 of its alpha, so fish and what floats show through the water.
- {const pond=boxParts?.parts?.pond;const u=mats.W.uniforms;if(pond){live.plPond.value.set(pond.u[0],pond.u[1],pond.v[0],pond.v[1]);live.plPondY.value=pond.top_height_three_y;u.pPond.value.set(pond.u[0],pond.u[1],pond.v[0],pond.v[1]);u.pPondD.value.set(pond.depth[0]-.05,pond.depth[1]+.05);}}
+ {const pond=boxParts?.parts?.pond;const u=mats.W.uniforms;if(pond){live.plPond.value.set(pond.u[0],pond.u[1],pond.v[0],pond.v[1]);live.plPondY.value=pond.top_height_three_y;u.pPond.value.set(pond.u[0],pond.u[1],pond.v[0],pond.v[1]);mats.S.uniforms.pPond.value.copy(u.pPond.value);u.pPondD.value.set(pond.depth[0]-.05,pond.depth[1]+.05);}}
  // ---- lights that are not in the plates: deferred on the painting and on the live things
  const deferred=createDeferredLights({scene,art,uniforms:shared,exclude:new Set([keyLight,contactLight,treeLight])});
  // ---- quality switch (reloads every set; the old textures stay until the new ones are bound)
@@ -388,6 +389,10 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
  };
  const sky=createPlateSky({plates:api,scene,art,environment,entities});api.sky=sky;
  // called by main.mjs every frame with the presented state (skipped with ?platesky=0, then setWeights rules)
- const skyOn=q.get('platesky')!=='0';api.sync=s=>sky.frame(s,{enabled:skyOn&&!state.manual});api.setManual=v=>{state.manual=!!v;};
+ const skyOn=q.get('platesky')!=='0';
+ api.sync=s=>{
+  syncPond(mats.W.uniforms,s,entities,!state.manual&&!state.hideLive&&!window.koyoiFilmHold);
+  return sky.frame(s,{enabled:skyOn&&!state.manual});
+ };api.setManual=v=>{state.manual=!!v;};
  return api;
 }

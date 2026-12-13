@@ -44,6 +44,14 @@ void main(){
  }
  c*=exposure;
  vec3 o=lut(c)+(ign(gl_FragCoord.xy)-.5)/255.*dither;
+ // Compress the upper shoulder in display space. The hue and all middle
+ // values survive, including the blue fill between warm lanterns.
+ float peak=max(o.r,max(o.g,o.b));
+ if(peak>.85){
+  float v=peak-.85;
+  float mapped=.85+v/(1.+1.91*v);
+  o*=mapped/peak;
+ }
  // the console band never goes white-hot (its brass glints top out just under 245/255)
  if(vUv.y<clampBelow)o=min(o,vec3(.955));
  if(showCoc==1)o=vec3(r/max(dofMax,1.));

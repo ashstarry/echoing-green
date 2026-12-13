@@ -36,7 +36,8 @@ const TEXTURES=['map','normalMap','roughnessMap','metalnessMap','emissiveMap','a
 // Everything about a standard material that reaches the shader, colour aside.
 function materialSignature(m){
  if(m.type!=='MeshStandardMaterial'||(m.onBeforeCompile!==baseCompile&&!m.onBeforeCompile.plateHook)||(m.customProgramCacheKey!==baseKey&&!m.customProgramCacheKey.plateHook)||m.clippingPlanes)return 'own:'+m.uuid;// PL1: the plate lighting hook (plates/plate-lit.mjs) is the same for every material
- return [m.type,JSON.stringify(m.defines||{}),...SCALARS.map(k=>String(m[k])),m.emissive.r,m.emissive.g,m.emissive.b,m.normalScale.x,m.normalScale.y,...TEXTURES.map(k=>m[k]?m[k].uuid+':'+m[k].version:'-')].join('|');
+ const surface=/HD tram (?:body|roof)|HD wood|tailored coat|figure felt|figure paint|HD paper|Folded lotus|fox felt|parasol silk/.exec(m.name)?.[0]||'';
+ return [m.type,!!m.userData?.plNoPond,surface,JSON.stringify(m.defines||{}),...SCALARS.map(k=>String(m[k])),m.emissive.r,m.emissive.g,m.emissive.b,m.normalScale.x,m.normalScale.y,...TEXTURES.map(k=>m[k]?m[k].uuid+':'+m[k].version:'-')].join('|');
 }
 // Values a material can change at runtime. A change made to every member of a batch alike (the sky grading moves the
 // emissive intensity of all paper together) is copied to the batch's material; a change made to some members only
@@ -49,7 +50,7 @@ const LIVE_N=LIVE.length+5+7+3;
 const sameLive=(a,b,n)=>{for(let i=0;i<n;i++)if(a[i]!==b[i]&&!(a[i]!==a[i]&&b[i]!==b[i]))return false;return true;};
 function eligible(o){
  if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isBatchedMesh)return false;
- if(Array.isArray(o.material)||!o.material||o.material.transparent||o.material.transmission>0)return false;
+ if(Array.isArray(o.material)||!o.material?.color?.isColor||o.material.transparent||o.material.transmission>0)return false;
  const g=o.geometry;if(!g?.attributes?.position||g.groups.length>1||g.morphAttributes&&Object.keys(g.morphAttributes).length)return false;
  if(g.drawRange.start!==0||g.drawRange.count!==Infinity)return false;
  if(o.renderOrder!==0||o.onBeforeRender!==baseRender||o.customDepthMaterial||o.customDistanceMaterial)return false;

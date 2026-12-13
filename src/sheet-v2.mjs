@@ -195,14 +195,23 @@ function resolveStaging(a,text,state,precise,source){
 }
 export function localStaging(text,state={}){
  const scene=explicitScene(text),w=explicitWeather(text);
- const patterns={fireworks:/fireworks?|victory|celebrat/i,far_sea:/\b(?:seas?|ocean|waves|beach|shore|harbou?r|ships?|boats?|sail|lighthouse|whales?|tide|horizon)\b|far away|faraway|somewhere far|take me away/i,sky_lanterns:/wish|hope/i,bon_dance:/danc|drum/i,lantern_night:/lantern|welcome/i,
- market:/market|stalls?|food|hungr|bread/i,shadow_play:/dragon|dream|puppet|giant/i,umbrella_bloom:/rain|tear/i,paper_snow:/snow|winter|cold/i,
- music:/music|song|guitar|lullaby/i,reunion:/company|friend|lonely/i,paper_note:/missing|letter|memory/i,tea:/tired|\btea\b/i,homecoming:/home/i,
- train:/train|tram|travel|goodbye/i,spring:/spring|flower|petal/i,morning:/morning|dawn/i,rest:/sleep|calm|quiet/i,play:/play|kite|fun/i};
+ // On a dropped connection keep the familiar cast and the right score.
+ // A train shouldn't call rain, nor a teacup the rain for tears.
+ const patterns={fireworks:/fireworks?|victory|celebrat|烟花|花火|焰火/i,far_sea:/\b(?:seas?|ocean|waves|beach|shore|harbou?r|ships?|boats?|sail|lighthouse|whales?|tide|horizon)\b|far away|faraway|somewhere far|take me away|大海|看海|海边|海浪|远方/i,sky_lanterns:/\bwish(?:es)?\b|\bhope\b|许愿|孔明灯/i,bon_dance:/danc|drum|起舞|跳舞|庆典/i,lantern_night:/lantern|welcome|灯笼|点灯|灯火/i,
+ market:/market|stalls?|food|hungr|bread|夜市|晚市|小吃|肚子饿/i,
+ shadow_play:/dragon|dream|puppet|giant|皮影|怪兽|巨龙/i,
+ train:/\b(?:trains?|tram(?:s|way)?|railway|railroad|station|travel|goodbye)\b|电车|列车|站台|火车/i,
+ paper_snow:/snow|winter|cold|雪|冬天/i,
+ umbrella_bloom:/\brain\w*|\btears?\b|drizzle|umbrella|小雨|雨团|打伞|细雨|下雨/i,
+ music:/music|song|guitar|lullaby|吉他|唱歌|琴声/i,
+ paper_note:/\b(?:miss(?:ing|ed)?|letters?|notes?|memory|memories|remember|nostalgia)\b|想念|思念|怀念|想家|想你|寄信|纸笺|纸条/i,
+ reunion:/company|friend|lonely|朋友|孤单|团圆/i,tea:/tired|\btea\b|喝茶|热茶|累了/i,homecoming:/home|回家|归来|晚归/i,
+ spring:/spring|flower|petal|春天|开花|花瓣/i,morning:/morning|dawn|sunrise|清晨|晨曦|日出/i,
+ rest:/sleep|calm|quiet|安静|睡觉|歇一会/i,play:/play|kite|fun|\bfox(?:es)?\b|狐狸|风筝|玩耍/i};
  // PL5: times of day and supper have their own scenes (a keyword table; the model does this when it is reachable)
  const time=scene?null:LOCAL_TIMES.find(([re])=>re.test(text))?.[1];
  let show=time?.show||({festival:'fireworks',lantern:'lantern_night',market:'market'})[scene?.kind]||({rain:'umbrella_bloom',snow:'paper_snow',clear:'morning'})[w?.action]||Object.keys(patterns).find(k=>patterns[k].test(text));
- const reading=/^(?:please )?(?:stop|do nothing|turn everything off|leave (?:it|everything) (?:alone|as it is))[.! ]*$/i.test(text.trim())?'still':plainGreeting(text)||/^(thanks|thank you)[!. ]*$/i.test(text.trim())?'greeting':show?'request':'noise';
+ const reading=/^(?:please )?(?:stop|do nothing|turn everything off|leave (?:it|everything) (?:alone|as it is)|别动|不要动|什么都别做|停下)[。！.! ]*$/i.test(text.trim())?'still':plainGreeting(text)||/^(thanks|thank you)[!. ]*$/i.test(text.trim())?'greeting':show?'request':'noise';
  show??=noiseShow(text,state);
  const choices={reading,show,energy:'gentle',scale:defaultScale[show],mood:'calm',lead:'anyone_nearby',place:shows[show].place,
  only_this:/\bonly (?:this|that|the|one|a single|spin|move|light|open|close|make)\b|\b(?:nobody|nothing|no one) else\b|leave (?:everyone|everything) else/i.test(text)?'yes':'no'};

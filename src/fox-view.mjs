@@ -7,12 +7,12 @@ const PITCH=new THREE.Vector3(0,0,-1),UP=new THREE.Vector3(0,1,0),ROLL=new THREE
 // Each next segment is attached at its predecessor's end, so bends never tear.
 export function paperTail(pivot,sourceMaterial){
  if(!pivot)return[];for(const child of pivot.children)child.visible=false;
- const orange=sourceMaterial?.clone()||new THREE.MeshStandardMaterial({color:0xb9672d,roughness:1});orange.vertexColors=false;orange.color.set(0xc47438);orange.flatShading=true;
+ const orange=sourceMaterial?.clone()||new THREE.MeshStandardMaterial({color:0xb9672d,roughness:1});orange.name='HD fox felt';orange.vertexColors=false;orange.color.set(0xc47438);orange.flatShading=true;
  const cream=orange.clone();cream.color.set(0xf0d3a0);
- const lengths=[.15,.17,.17,.14],radii=[.043,.085,.105,.067,.012],joints=[];let parent=pivot;
+ const lengths=[.15,.17,.17,.14],radii=[.051,.095,.114,.085,.007],joints=[];let parent=pivot;
  for(let i=0;i<4;i++){
   const joint=new THREE.Group();joint.name='paper-tail-fold-'+i;parent.add(joint);if(i)joint.position.x=lengths[i-1];
-  const g=new THREE.CylinderGeometry(radii[i+1],radii[i],lengths[i],5,1,false);g.rotateZ(-Math.PI/2);g.translate(lengths[i]/2,0,0);g.computeVertexNormals();
+  const g=new THREE.CylinderGeometry(radii[i+1],radii[i],lengths[i],9,1,false);g.rotateZ(-Math.PI/2);g.translate(lengths[i]/2,0,0);g.computeVertexNormals();
   const mesh=new THREE.Mesh(g,i===3?cream:orange);mesh.castShadow=true;mesh.receiveShadow=true;joint.add(mesh);joints.push(joint);parent=joint;
  }
  return joints;
@@ -32,13 +32,17 @@ export function createFoxView({entities,parts,nav}){
   solePoints.set(leg,{mesh:lowest,local:[[b.min.x,b.min.z],[b.max.x,b.min.z],[b.min.x,b.max.z],[b.max.x,b.max.z]].map(([x,z])=>new THREE.Vector3(x,b.min.y,z))});
  }
  const soleWorld=leg=>{const sole=solePoints.get(leg);if(!sole)return null;sole.mesh.updateWorldMatrix(true,false);return sole.local.map(p=>sole.mesh.localToWorld(p.clone()));};
+ // The odometry drives the broad step. Use the actual sole to cancel the
+ // remaining few millimetres caused by paw length and body bank in stance.
+ const pins=Array.from({length:4},()=>({locked:false,x:0,z:0,delta:new THREE.Vector3()}));
+ const parentInv=new THREE.Matrix3();
  let gaitWeight=0;let lastLegs=[];let locomoting=false;let sit=0;
  // Distance-driven footfalls. Diagonal pairs (0+3, 1+2) alternate on one clock that advances with the ground the fox
  // covers (STRIDE per full cycle; DUTY = stance share). A paw in stance is put down at a point of the ground and stays
  // there: that point is kept in an odometry frame (the fox's travelled distance laid along its heading, plus its yaw),
  // and every frame the leg is pitched and rolled so the paw reaches it, also while the path curves. A paw in swing is
  // carried in a raised arc from where it left the ground to the next footfall under the hip.
- const STRIDE=.46,DUTY=.56,LIFT=.042,TURN_REACH=.32,legLength=reachOf;
+ const STRIDE=.46,DUTY=.56,LIFT=.053,TURN_REACH=.32,legLength=reachOf;
  const PAIR=[0,.5,.5,0],ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},wrap=u=>((u%1)+1)%1;
  // cur[leg]: paw offset from its hip in the body frame (x forward, z toward local +z, world units), lift h, swing 0..1.
  const cur=Array.from({length:4},()=>({x:0,z:0,h:0,swing:0})),feet=Array.from({length:4},()=>({stance:true,plant:null,from:null,start:0,dir:1}));
@@ -107,9 +111,19 @@ export function createFoxView({entities,parts,nav}){
   if(node&&rest){node.position.copy(rest.p);const sole=solePoints.get(leg);
    if(sole&&(stepping||gaitWeight>.05)){
     const pts=soleWorld(leg),wx=pts.reduce((v,p)=>v+p.x,0)/pts.length,wz=pts.reduce((v,p)=>v+p.z,0)/pts.length;
+    const pin=pins[leg];
+    if(model&&locomoting&&odo.real&&feet[leg].stance&&swing<.003){
+     if(!pin.locked){pin.x=wx;pin.z=wz;pin.locked=true;}
+     parentInv.setFromMatrix4(node.parent.matrixWorld).invert();
+     pin.delta.set(pin.x-wx,0,pin.z-wz).applyMatrix3(parentInv).clampLength(0,.03);
+    }else{
+     pin.locked=false;
+     pin.delta.multiplyScalar(Math.exp(-Math.max(0,dt)*27));
+    }
+    node.position.x+=pin.delta.x;node.position.z+=pin.delta.z;
     const support=paving?.highest([wx-.07,wx+.07,-wz-.07,-wz+.07]);const expected=(m?.p?.[2]??root.getWorldPosition(new THREE.Vector3()).y)+.03;floorY=support!==null&&support!==undefined&&Math.abs(support-expected)<.18?support:expected;soleY=Math.min(...pts.map(p=>p.y));
     node.position.y+=(floorY+.008+swing+clear-soleY)/scale;soleY=floorY+.008+swing+clear;
-   }else node.position.y+=swing+clear-natural;
+   }else{pins[leg].locked=false;pins[leg].delta.set(0,0,0);node.position.y+=swing+clear-natural;}
   }
   rendered[leg].gesture=gesture;rendered[leg].height=swing+clear;
   lastLegs.push({angle:step+gesture,roll,offset:[cur[leg].x,cur[leg].z],stance:feet[leg].stance&&locomoting,lift:swing,soleY,floorY});

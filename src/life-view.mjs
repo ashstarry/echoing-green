@@ -1,3 +1,4 @@
+import {createJointSettling} from './joint-settling.mjs';
 import {poseDinerLegs} from './diner-legs.mjs';
 import {weatherColumns} from './town-footprint.mjs';
 import {preparedSightlines} from './prepared-sightlines.mjs';
@@ -137,7 +138,15 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
   lq.setFromAxisAngle(WZ,-amount);p.quaternion.premultiply(f.parent).premultiply(lq).premultiply(f.inverse);}
  function placeWorld(o,p){v.copy(p);if(o.parent)o.parent.worldToLocal(v);o.position.copy(v);}
  function rootPose(id,p,yaw,drop=0){const o=entities.get(id),base=originals.get(id);if(!o||!base)return;placeWorld(o,new THREE.Vector3(p[0],p[2]-drop,-p[1]));o.quaternion.copy(base.q).premultiply(q.setFromAxisAngle(Y,yaw-authoredYaw(id)));}
- function walking(a,weight){const stride=Math.max(.75,Math.min(1.2,a.actualSpeed||1));const {id,walked:distance=0,scale}=a;for(const side of ['left','right']){let pose=legPose(distance+(presentedState?.setPiece?.phases?.[id]??0)*.56*scale/(2*Math.PI),scale,side,weight,0,stride);const baseGround=a.p[2]+.02*scale-.006;let ground=baseGround;const cs=Math.cos(a.yaw),sn=Math.sin(a.yaw),sx=side==='left'?-.1:.1;
+ function walking(a,weight){
+  const {id,scale}=a;
+  const stride=a.stepStride??1;
+  const phaseOffset=(presentedState?.setPiece?.phases?.[id]??0)*.56*scale/(2*Math.PI);
+  // The probe, the final leg and its ground correction all use one phase.
+  const distance=((a.stepDistance??a.walked??0)+phaseOffset)*stride;
+  for(const side of ['left','right']){
+   let pose=legPose(distance,scale,side,weight,0,stride);
+   const baseGround=a.p[2]+.02*scale-.006;let ground=baseGround;const cs=Math.cos(a.yaw),sn=Math.sin(a.yaw),sx=side==='left'?-.1:.1;
    for(const dx of [-.07,.07])for(const dy of [-.14,.07]){const lx=(sx+dx)*scale,ly=(-.01+pose.footY+dy)*scale,x=a.p[0]+cs*lx-sn*ly,y=a.p[1]+sn*lx+cs*ly,ix=Math.round((x-nav.origin[0])/nav.step),iy=Math.round((y-nav.origin[1])/nav.step),n=nav.grid[`${ix},${iy}`];if(n!==undefined)ground=Math.max(ground,nav.nodes[n][2]);}
    const offset=(Math.max(0,ground-baseGround)+.010)/scale;
    const applyLeg=pose=>{rotate(`${id}/anim_leg_${side}`,X,pose.hip);rotate(`${id}/anim_knee_${side}`,X,pose.knee);rotate(`${id}/anim_ankle_${side}`,X,pose.ankle);};
@@ -146,7 +155,7 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
    if(paving&&foot&&weight>.05){foot.updateWorldMatrix(true,true);const bounds=[Infinity,-Infinity,Infinity,-Infinity];let low=Infinity;
     foot.traverse(m=>{if(!m.isMesh)return;const positions=m.geometry.attributes.position;for(let i=0;i<positions.count;i++){v.fromBufferAttribute(positions,i).applyMatrix4(m.matrixWorld);bounds[0]=Math.min(bounds[0],v.x);bounds[1]=Math.max(bounds[1],v.x);bounds[2]=Math.min(bounds[2],-v.z);bounds[3]=Math.max(bounds[3],-v.z);low=Math.min(low,v.y);}});
     const cacheId=id+'/'+side,prior=footContactCache.get(cacheId),height=prior&&prior.bounds.every((v,i)=>v===bounds[i])?prior.height:paving.highest(bounds);footContactCache.set(cacheId,{bounds,height});
-    if(height!==null){const correction=Math.max(0,height+.003-low);if(correction>.00001){pose=legPose(distance,scale,side,weight,offset+correction/scale);applyLeg(pose);}}
+    if(height!==null){const correction=Math.max(0,height+.003-low);if(correction>.00001){pose=legPose(distance,scale,side,weight,offset+correction/scale,stride);applyLeg(pose);}}
    }
    rotate(`${id}/anim_arm_${side}`,X,-Math.sin(pose.phase)*.24*weight*stride);
   }}
@@ -173,12 +182,13 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
   kt.restRotation=kite.quaternion.clone();
   kt.high=Math.max(...faces.map(v=>v.sub(kt.tip).applyQuaternion(kt.fold).y));
  }
+ const settleJoints=createJointSettling(parts);
  const fire=createFireworks(scene,camera,renderer),dummy=new THREE.Object3D();let wind=.35,light=1,rainAmount=0,snowAmount=0,first=true;
  // Normalize the coupling mesh around its own center, retaining the original identity.
  const coupling=parts.get('tram.tram_car_front/coupler');let couplingLength=.4;
  if(coupling){const box=new THREE.Box3();coupling.updateWorldMatrix(true,true);coupling.traverse(m=>{if(m.isMesh){m.geometry=m.geometry.clone();m.geometry.computeBoundingBox();box.union(m.geometry.boundingBox);}});const c=box.getCenter(new THREE.Vector3());couplingLength=box.getSize(new THREE.Vector3()).x||.4;coupling.traverse(m=>{if(m.isMesh)m.geometry.translate(-c.x,-c.y,-c.z)});coupling.matrixAutoUpdate=false;}
- function frame(s,dt){presentedState=s;showWind=showWindMix(s);stage.restore();ensemble.restore();const t=s.time,k=first?1:Math.min(1,dt*2);first=false;wind+=(({calm:.08,gentle:.35,lively:.8}[s.breeze])-wind)*k;light+=(({soft:.78,warm:1,bright:1.18}[s.light])-light)*k;rainAmount=s.eventWeather?.rain??rainAmount+((s.weather==='rain'?1:0)-rainAmount)*k;snowAmount=s.eventWeather?.snow??snowAmount+((s.weather==='snow'?1:0)-snowAmount)*k;
-  for(const a of s.actors){const preparation=motionPose(s,a.id,activities.spaces),weight=preparation?.pre||preparation?.holdStep?0:a.gaitWeight||0,r=s.residents[a.id],elapsed=t-(r?.started||0);let hop=0;if(a.task==='hop'&&a.mode==='idle'&&a.reservation!==null&&elapsed<1.9){const u=(elapsed%1.0);hop=u>.15&&u<.75?Math.sin((u-.15)/.60*Math.PI)*.13*a.scale:0;}rootPose(a.id,a.p,preparation?.bodyYaw??a.yaw,.026*a.scale*weight-hop);if(!s.eventGuests?.[a.id]?.authorFeet)walking(a,weight);if(a.id==='resident.kite_child')rotate(a.id+'/anim_arm_left',X,0);}
+ function frame(s,dt){presentedState=s;showWind=showWindMix(s);settleJoints.restore();stage.restore();ensemble.restore();const t=s.time,k=first?1:Math.min(1,dt*2);first=false;wind+=(({calm:.08,gentle:.35,lively:.8}[s.breeze])-wind)*k;light+=(({soft:.78,warm:1,bright:1.18}[s.light])-light)*k;rainAmount=s.eventWeather?.rain??rainAmount+((s.weather==='rain'?1:0)-rainAmount)*k;snowAmount=s.eventWeather?.snow??snowAmount+((s.weather==='snow'?1:0)-snowAmount)*k;
+  for(const a of s.actors){const preparation=motionPose(s,a.id,activities.spaces),weight=a.gaitWeight||0,r=s.residents[a.id],elapsed=t-(r?.started||0);let hop=0;if(a.task==='hop'&&a.mode==='idle'&&a.reservation!==null&&elapsed<1.9){const u=(elapsed%1.0);hop=u>.15&&u<.75?Math.sin((u-.15)/.60*Math.PI)*.13*a.scale:0;}rootPose(a.id,a.p,preparation?.bodyYaw??a.yaw,.026*a.scale*weight-hop);if(!s.eventGuests?.[a.id]?.authorFeet)walking(a,weight);if(a.id==='resident.kite_child')rotate(a.id+'/anim_arm_left',X,0);}
   const cycle=s.movers['bicycle.street_bicycle'];if(cycle&&activities.cycleStopPose){const amount=cycle.footDown||0;for(const[key,poses]of Object.entries(activities.cycleStopPose)){const stage=amount<.25?0:amount<.55?1:2,starts=[0,.25,.55],ends=[.25,.55,1],u=ease((amount-starts[stage])/(ends[stage]-starts[stage])),from=stage===0?new THREE.Matrix4().elements:poses[stage-1],to=poses[stage],o=parts.get('resident.cyclist/'+key);if(o){o.matrixAutoUpdate=false;o.matrix.fromArray(to.map((x,i)=>from[i]+(x-from[i])*u));o.matrixWorldNeedsUpdate=true;}}}
   for(const[id,clip]of Object.entries(activities.clips||{})){const st=s.movers?.[id];if(!st)continue;const p=st,lift=BIRD_OFFSETS[id];rootPose(id,lift?[p.p[0]+lift[0],p.p[1]+lift[1],p.p[2]+lift[2]]:p.p,p.yaw);const o=entities.get(id);if(o)o.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(BZ,-p.pitch)).multiply(new THREE.Quaternion().setFromAxisAngle(X,p.bank));if(id.startsWith('animal.duck_'))rotate(`${id}/head`,BZ,st.feeding?.12+.18*(.5+.5*Math.sin(t*5)):0);if(clip.motion==='swim')rotate(`${id}/tail`,Y,Math.sin(t*7)*.30);if(clip.motion==='creature_walk'){if(id!=='animal.garden_fox')for(let leg=0;leg<4;leg++)rotate(`${id}/leg_${leg}`,BZ,Math.sin(st.distance*19+(leg===0||leg===3?0:Math.PI))*.25*(st.strideWeight??1));rotate(`${id}/tail`,Y,Math.sin(t*2.1)*(id==='animal.garden_fox'?.04:.35));rotate(`${id}/head`,BZ,st.intent==='sniff'?-Math.max(0,Math.sin(t*1.4))*.25:-.035);}if(clip.motion==='ride')for(const wheel of ['front','rear'])rotate(`${id}/bicycle_wheel_${wheel}`,BZ,-st.distance/.31);}
   for(const[id,d]of Object.entries(s.diners||{})){const c=activities.diners[id];let clipName=d.phase,clock=d.clock;if(d.phase==='dine'){clipName='exit';clock=0;}if(d.phase==='inside'){clipName='exit';clock=c.clips.exit.duration;}const clip=c.clips[clipName],at=Math.min(clip.frames.length-1,clock/clip.duration*(clip.frames.length-1)),i=Math.floor(at),j=Math.min(i+1,clip.frames.length-1),u=at-i,a=clip.frames[i],b=clip.frames[j],yaw=a.root[3]+Math.atan2(Math.sin(b.root[3]-a.root[3]),Math.cos(b.root[3]-a.root[3]))*u;rootPose(id,a.root.slice(0,3).map((v,k)=>v+(b.root[k]-v)*u),yaw);for(const[part,values]of Object.entries(a.parts)){const node=parts.get(`${id}/${part}`);if(!node)continue;node.matrixAutoUpdate=false;node.matrix.fromArray(values.map((v,k)=>v+(b.parts[part][k]-v)*u));node.matrixWorldNeedsUpdate=true;}poseDinerLegs(parts,id);const chair=entities.get(c.chair);if(chair)placeWorld(chair,new THREE.Vector3(a.chair[0]+(b.chair[0]-a.chair[0])*u,a.chair[2]+(b.chair[2]-a.chair[2])*u,-a.chair[1]-(b.chair[1]-a.chair[1])*u));}
@@ -220,7 +230,7 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
   }for(const e of stars)e.m.emissiveIntensity=e.base*light*(.70+.30*Math.sin(t*1.2+e.index*1.7));for(const l of lights)l.intensity=l.userData.baseIntensity*light*lanternLightFactor(s,l.position.toArray())*(1+.48*streetLampWave(s,Math.max(0,Math.min(11,(l.position.x+7)*.65))));
   rain.visible=rainAmount>.01;rain.material.opacity=rainAmount*.44;for(let j=0;j<360;j++){const column=j%160,lap=(j/160|0),b=j*.381966%1,floor=weatherColumns[column];dummy.position.set(-14.46+(column*.618%1)*28.92+lap*.31,floor+(1-(t*.72+b)%1)*(7.4-floor),-13.13+(column*.731%1)*23.53+lap*.23);dummy.rotation.set(0,0,-wind*.15);dummy.scale.setScalar(1);dummy.updateMatrix();rain.setMatrixAt(j,dummy.matrix);}rain.instanceMatrix.needsUpdate=true;
   snow.visible=snowAmount>.01;snow.material.opacity=snowAmount*.92;for(let j=0;j<400;j++){const column=j%160,f=(t*(.075+(j%5)*.009)+j*.47)%1,floor=weatherColumns[column];dummy.position.set(-14.46+(column*.618%1)*28.92+Math.sin(t*.5+j)*.12,floor+(1-f)*(8.2-floor),-13.13+(column*.731%1)*23.53);dummy.rotation.set(t*.25+j,t*.3,0);dummy.scale.setScalar((.55+(j%4)*.3)*Math.min(1,f*10,(1-f)*10));dummy.updateMatrix();snow.setMatrixAt(j,dummy.matrix);}snow.instanceMatrix.needsUpdate=true;fire.update(s);objectView.frame(s);passengerView.frame(s);groupView.frame(s,dt);blossomView.frame(s);streetDressing.frame(s);paperView.frame(s);neighborhoodView.frame(s);lanternView.frame(s);foxView.frame(s,dt);craftView.frame(s);cloudView.frame(s);boatView.frame(s);
-  ensemble.frame(s);stage.frame(s);farSea.frame(s);
+  ensemble.frame(s);stage.frame(s);farSea.frame(s);settleJoints.frame(s,dt);
   if(s.setPiece?.kind==='bloom'||s.retiringPiece?.kind==='bloom'){
    rain.count=200;
    for(const u of intents.umbrellas.values())u.group.visible=false;

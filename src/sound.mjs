@@ -1,13 +1,15 @@
+import {createSceneScore} from './scene-score.mjs';
 import {createEventSfx} from './event-sfx.mjs';
 import {writeText} from './i18n.mjs';
 
-// User-approved loop master, played unchanged. Keep the same track across events.
+// Preserve the approved opening master. Let the wish control its companion cue.
 export function createSound(button){
  const effects=createEventSfx();
+ const score=createSceneScore(src=>new window.Audio(src));
  let enabled=true,audio=null,worldPaused=false,blocked=false,pending=null,shouldPlay=false;
  try{enabled=localStorage.getItem('echoing-green.sound.v1')!=='off';}catch{}
  function wanted(){return enabled&&!worldPaused&&!document.hidden;}
- function stop(){audio?.pause();effects.setEnabled(false);effects.stop();}
+ function stop(){score.stop();audio?.pause();effects.setEnabled(false);effects.stop();}
  // PL4: while the opening film is on, the film owns the music (it starts the same loop at its own cue, so the 29 MB
  // file is not fetched during loading and never plays twice); after the hand-over this module adopts that element
  // (the film has handed over once the page carries k2-film-handing: a returning visitor's longer cross-fade used to
@@ -57,11 +59,11 @@ export function createSound(button){
  document.addEventListener('visibilitychange',()=>{shouldPlay=wanted();if(shouldPlay)start();else stop();});
  show();shouldPlay=wanted();if(shouldPlay)start();
  window.koyoiFilm?.handedOver?.then(()=>setTimeout(()=>{shouldPlay=wanted();if(shouldPlay)start();else stop();},700));
- const status=()=>({enabled,state:!audio?'not_started':blocked?'awaiting_gesture':audio.paused?'paused':'playing',title:'灯火未眠',loop:true,playbackRate:1,currentTime:audio?.currentTime||0,theme:'lanterns-awake-game-loop',bgmIndependentOfGuitar:true,eventSounds:effects.status()});
+ const status=()=>({enabled,state:!audio?'not_started':blocked?'awaiting_gesture':audio.paused?'paused':'playing',title:'灯火未眠',loop:true,playbackRate:1,currentTime:audio?.currentTime||0,theme:'lanterns-awake-game-loop',bgmIndependentOfGuitar:true,eventSounds:effects.status(),arrangement:score.status()});
  if(typeof window!=='undefined')window.koyoiSoundStatus=status;
  return{
   sync(s){worldPaused=!!s.paused;const next=wanted();if(next!==shouldPlay){shouldPlay=next;if(next)start();else stop();}},
-  update(s){effects.update(s);},
+  update(s){effects.update(s);if(shouldPlay&&!filmOwns()&&!blocked)score.update(s,audio);},
   muteNow(){shouldPlay=false;stop();},
   status
  };

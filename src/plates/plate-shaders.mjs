@@ -1,3 +1,4 @@
+import {pondUniforms,POND_GLSL} from './pond-light.mjs';
 // PL1: shaders of the plate renderer.
 //  - plate quads (BG, S, W): albedo x re-weighted light groups, gl_FragDepth from the depth plate
 //  - props (P): their real meshes, coloured by projecting the P set at their rest position
@@ -159,6 +160,7 @@ export function plateMaterial(set,shared,{overlay=false}={}){
  const n=Math.max(1,set.groups.length);
  const uniforms={
   ...shared,
+  ...(overlay?pondUniforms():{}),
   pAlb:{value:set.albedo},pDepth:{value:set.depth},pRect:{value:new THREE.Vector4(...set.rectHi)},pDR:{value:new THREE.Vector2(...set.depthRange)},
   ...lightUniforms(set,'s',shared.plBlankArray.value),
   pEps:{value:.03},pMode:{value:0},pBias:{value:overlay?.03:0},pNormal:{value:set.normal},pHasNormal:{value:set.normal?1:0},pDeferred:{value:set.name==='BG'?0:1},
@@ -173,6 +175,7 @@ export function plateMaterial(set,shared,{overlay=false}={}){
    ${lightSum(n,'s')}
    ${DEPTH_TO_GL}
    uniform sampler2D pAlb,pDepth,pNormal;uniform vec4 pRect;uniform vec2 pDR;uniform float pEps,pBias,pHasNormal,pDeferred,pInkAmount,pSkyFar,pPondAlpha;uniform vec4 pPond;uniform vec2 pPondD;uniform vec3 pTint,pHaze,pInk;uniform int pMode;
+   ${overlay?POND_GLSL:''}
    varying vec2 vPlate;
    void main(){
     vec2 st=plST(vPlate,pRect);
@@ -182,6 +185,15 @@ export function plateMaterial(set,shared,{overlay=false}={}){
     if(n>=1.||a.a<.02)discard;
     float d=pDR.x+n*(pDR.y-pDR.x);
     vec3 w=vPlate.x*plR+vPlate.y*plU+d*plF;
+    ${set.name==='S'?`// The original pond has two raised, painted wakes at y=.664…668, even
+    // after their ducks swim away. Restore just that blue inlay to the bed.
+    // The water pass draws moving wakes, and keeps real fish above the bed.
+    bool oldWake=pMode==0 && vPlate.x>pPond.x && vPlate.x<pPond.y &&
+      vPlate.y>pPond.z && vPlate.y<pPond.w && abs(w.y-.666)<.009 && a.b>a.r+.048;
+    if(oldWake){
+      w+=plF*((.585-w.y)/plF.y);
+      a.rgb=vec3(.258,.332,.413);
+    }`:''}
     vec3 world=w;
     gl_FragDepth=plFragDepth(world-plF*pBias);
     ${set.name==='BG'?`// the box's back wall and lid lining act as a painted sky: live things in the sky (sky lanterns, the far-sea
@@ -189,6 +201,7 @@ export function plateMaterial(set,shared,{overlay=false}={}){
     if(d>pSkyFar)gl_FragDepth=.99999;`:''}
     vec3 alb=a.rgb*a.rgb;
     vec3 nn=pHasNormal>.5?plNormalRG(texture2D(pNormal,st).rg):vec3(0.,1.,0.);
+    ${set.name==='S'?'if(oldWake)nn=vec3(0.,1.,0.);':''}
     float cov=plSnowCover(world,nn.y);alb=mix(alb,vec3(.83,.86,.83),cov*${set.name==='BG'?'.06':'(world.y<1.2?.5:.9)'}); // lead: on the box itself (dark felt deck, lacquer frame) only a breath of frost: any more reads as static from afar
     alb*=1.-.14*plWet*smoothstep(.5,.95,nn.y);
     vec3 kp;
@@ -208,7 +221,12 @@ export function plateMaterial(set,shared,{overlay=false}={}){
     if(pMode==7)col=vec3(plContact(world)*4.);
     if(pMode==8){vec4 kc=plKeyMatrix*vec4(world,1.);col=vec3(kc.xy,unpackRGBAToDepth(texture2D(plKeyMap,kc.xy)))*8.;}
     if(pMode==5)col=vec3(0.);
-    ${overlay?`float alpha=a.a;if(vPlate.x>pPond.x&&vPlate.x<pPond.y&&vPlate.y>pPond.z&&vPlate.y<pPond.w&&d>pPondD.x&&d<pPondD.y)alpha*=pPondAlpha;`:''}
+    ${overlay?`float alpha=a.a;if(vPlate.x>pPond.x&&vPlate.x<pPond.y&&vPlate.y>pPond.z&&vPlate.y<pPond.w&&d>pPondD.x&&d<pPondD.y){
+      alpha*=pPondAlpha;
+      if(pMode==0&&pondAwake>0.&&abs(world.y-.635)<.085){
+        col=pondSurface(col,world.xz,L);
+      }
+    }`:''}
     gl_FragColor=vec4(col,${overlay?'alpha':'1.'});
    }`,
   depthTest:true,depthWrite:!overlay,transparent:overlay,

@@ -1,1 +1,83 @@
-{"fps": 30, "frames": 378, "size": [1600, 1200], "movements": {"A_still": 0, "B_rush": 45, "C_stop": 121, "D_bloom": 146, "F_showcase": 216, "E_settle": 318, "orthographic_from": 366, "last": 377}, "hold_for_click": [126, 146], "events": {"festival_flicker": [8, 62, 118, 176, 238], "sigh": [14, 30], "seam_swell": [28, 40], "first_click": 40, "last_click": 124, "lid_cracks": 148, "flap_folded": 172, "lid_open": 190, "town_risen": 216, "lamps_on": [232, 268], "music_starts": 232, "heart_light": [148, 262], "lid_stars_on": [190, 212], "moon_lit": 208}, "last_frame_camera": {"type": "orthographic", "elevation_deg": 43.0, "azimuth_deg": 12.0, "width_units": 29.3425235748291, "centre_world_blender_zup": [-0.12430906295776367, 0.5848293304443359, 0.6007747650146484], "centre_plate_uv": [2.3096799850463867e-07, 0.8471420630812645], "frame_rect_plate_units": [-14.671261556446552, 14.67126201838255, -10.156304277479649, 11.850588403642178], "note": "left, right, bottom, top in the plates' own u, v units: the page can lay the last frame exactly over the plates"}, "town_state_in_last_frame": "awake: the night picture (all plate groups at 1, suns 0); the residents stand at their rest places", "resting_stars": [], "short_cut_from_frame": 121}
+{
+ "fps": 30,
+ "frames": 378,
+ "size": [
+  1600,
+  1200
+ ],
+ "movements": {
+  "A_still": 0,
+  "B_rush": 45,
+  "C_stop": 121,
+  "D_bloom": 146,
+  "F_showcase": 216,
+  "E_settle": 318,
+  "orthographic_from": 366,
+  "last": 377
+ },
+ "hold_for_click": [
+  126,
+  146
+ ],
+ "events": {
+  "festival_flicker": [
+   8,
+   62,
+   118,
+   176,
+   238
+  ],
+  "sigh": [
+   14,
+   30
+  ],
+  "seam_swell": [
+   28,
+   40
+  ],
+  "first_click": 40,
+  "last_click": 124,
+  "lid_cracks": 148,
+  "flap_folded": 172,
+  "lid_open": 190,
+  "town_risen": 216,
+  "lamps_on": [
+   232,
+   268
+  ],
+  "music_starts": 232,
+  "heart_light": [
+   148,
+   262
+  ],
+  "lid_stars_on": [
+   190,
+   212
+  ]
+ },
+ "last_frame_camera": {
+  "type": "orthographic",
+  "elevation_deg": 43.0,
+  "azimuth_deg": 12.0,
+  "width_units": 29.3425235748291,
+  "centre_world_blender_zup": [
+   -0.12430906295776367,
+   0.5848293304443359,
+   0.6007747650146484
+  ],
+  "centre_plate_uv": [
+   2.3096799850463867e-07,
+   0.8471420630812645
+  ],
+  "frame_rect_plate_units": [
+   -14.671261556446552,
+   14.67126201838255,
+   -10.156304277479649,
+   11.850588403642178
+  ],
+  "note": "left, right, bottom, top in the plates' own u, v units: the page can lay the last frame exactly over the plates"
+ },
+ "town_state_in_last_frame": "awake: the night picture (all plate groups at 1, suns 0); the residents stand at their rest places",
+ "resting_stars": [],
+ "short_cut_from_frame": 121
+}

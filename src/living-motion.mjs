@@ -14,13 +14,33 @@ export function prepareStep(s,a,goal,waypoint,dt,scheduled){
  a.speed=0;a.actualSpeed=0;a.gaitWeight=0;
  return true;
 }
-export function advanceMotion(s,spaces){
+// Accumulate only the distance since the last simulation tick. Dividing lifetime
+// distance by today's speed would jump to a different foot on every slowdown.
+export function advanceStride(a,dt){
+ const travelled = Number.isFinite(a.walked) ? a.walked : 0;
+ const stride = Number.isFinite(a.stepStride) ? a.stepStride : 1;
+ const last = Number.isFinite(a.stepAnchor) ? a.stepAnchor : travelled;
+ if(!Number.isFinite(a.stepDistance) || travelled < last){
+  // Begin with the planted shoe under the hips. Stagger which foot leads
+  // so neighbors leaving a queue together don't march in unison.
+  const lead=stableUnit(a.id||'walker','foot')<.5?.25:.75;
+  a.stepDistance=travelled+lead*.56*(a.scale||1);
+ }
+ const delta = Math.max(0,travelled-last);
+ const pace = Math.max(.78,Math.min(1.15,.65+.41*(a.actualSpeed || 0)));
+ a.stepStride = stride + (pace-stride)*(1-Math.exp(-dt*9));
+ a.stepDistance += delta / ((stride+a.stepStride)*.5);
+ a.stepAnchor = travelled;
+}
+
+export function advanceMotion(s,spaces,dt=.05){
  const starts=[],arrivals=[];
  for(const [id,r] of Object.entries(s.residents)){
   r.restPosition??=spaces?.residents?.[id]?.position;
  }
 
  for(const a of s.actors){
+  advanceStride(a,dt);
   const e=s.sceneEvent;
   const standing=e&&['gather','active','closing'].includes(e.phase)&&e.slots?.[a.id]===a.node&&!a.path.length&&a.mode==='idle'&&(!s.eventGuests?.[a.id]?.active||s.eventGuests[a.id].phase==='hold');
   if(!standing)a.heldPose=null;
@@ -51,16 +71,23 @@ export function motionPose(s,id,spaces){
  const pre=age>=0&&age<.25-1e-8,walking=!pre&&!a?.holdStep&&(a?.actualSpeed||0)>.018;
  const idle=!walking&&!pre&&!r?.action&&!a?.interactionLock&&!s.localWalkers?.[id]?.clip;
  const period=4+5*phase,cycle=Math.floor(s.time/period+phase);
- let gaze=idle?.32*(stableUnit(id,cycle)*2-1):0;
+ const fraction=s.time/period+phase-cycle;
+ const ease=Math.min(1,fraction*period/.68);
+ const idleGaze=stableUnit(id,cycle-1)+(stableUnit(id,cycle)-stableUnit(id,cycle-1))*ease*ease*(3-2*ease);
+ let gaze=idle?.29*(idleGaze*2-1):0;
  const lead=s.cueSheet?.id===s.sceneEvent?.id&&s.cueSheet?.cast.find(c=>c.role==='lead'&&s.actors.some(b=>b.id===c.id&&b.actualSpeed>.018&&Math.hypot(p[0]-b.p[0],p[1]-b.p[1])<2));
  const other=s.actors.find(b=>b.id===(lead?.id||(s.time-a?.glance?.at<1?a.glance.id:null)));
  if(other)gaze=clampYaw(Math.atan2(other.p[1]-p[1],other.p[0]-p[0])+Math.PI/2-(a?.yaw||0));
- if(pre)gaze=clampYaw(a.waypointYaw-a.yaw);
+ if(pre)gaze=clampYaw(a.waypointYaw-a.yaw)*Math.sin(Math.PI*age/.25);
+ const stepPhase=(a?.stepDistance??a?.walked??0)*2*Math.PI/(.56*(a?.scale||1));
+ const strideWeight=Math.min(1,a?.gaitWeight||0);
  const settle=s.time-(a?.stoppedAt??-Infinity);
- const bodyYaw=pre&&Number.isFinite(a.initialYaw)?a.initialYaw+clampYaw(a.yaw-a.initialYaw)*Math.max(0,(age-.12)/.13):a?.yaw;
+ // Steering already limits angular speed. Delaying that yaw again during
+ // anticipation made the whole body catch up in one frame at the threshold.
+ const bodyYaw=a?.yaw;
  return {pre,holdStep:a?.holdStep||false,walking,idle,bodyYaw,headAt:a?.lookAtTime??null,stepAt:a?.firstStepAt??null,gaze,
-  weightShift:idle?.015*Math.sin(2*Math.PI*(s.time/(3+2*phase)+phase)):0,
+  weightShift:idle?.014*Math.sin(2*Math.PI*(s.time/(3+2*phase)+phase)):walking?.013*strideWeight*Math.sin(stepPhase):0,
   dip:pre&&age>=.13?-.03*Math.sin(Math.PI*(age-.13)/.12):0,
   sway:settle<.4?.045*Math.exp(-9*settle)*Math.sin(16*settle):0,
-  armSwing:walking?.16*Math.min(1.45,a.actualSpeed)*Math.sin(a.walked*10):0};
+  armSwing:walking&&!a.interactionLock?.115*strideWeight*Math.sin(stepPhase):0};
 }

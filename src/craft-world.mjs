@@ -10,7 +10,7 @@ const adults=['resident.customer_one','resident.customer_two','resident.customer
 export function ensureCraft(s){return s.craftWorld??={next:1,jobs:[],props:[],tokens:[],leaves:[],eventId:null,phase:'idle',history:[],steamer:0,steamerTarget:0,pair:null,delivery:null,pending:null};}
 export function craftProp(s,id){return ensureCraft(s).props.find(p=>p.id===id);}
 function nearest(nav,p,used=[]){const g=navigationGraph(nav),main=g.components[nav.actors[0].entry.at(-1)];return nav.nodes.map((q,i)=>({i,p:q,d:D(p,q)})).filter(x=>g.components[x.i]===main&&!nav.noStopping.has(x.i)&&used.every(n=>D(x.p,nav.nodes[n])>.68)).sort((a,b)=>a.d-b.d)[0]?.i;}
-function release(s,j,e){const a=s.actors.find(a=>a.id===j.actor);delete s.residents[j.actor]?.craftLock;if(!a||a.interactionLock!==j.id)return;delete a.interactionLock;delete a.interactionLook;delete a.interactionTask;delete a.interactionDestination;if(e?.id===j.context.eventId)delete e.slots[a.id];a.reservation=null;a.path=[];a.target=null;a.taskRevision=-1;a.wait=.5;if(s.residentActions[j.actor])s.residentActions[j.actor].nextAt=s.time+1.5;}
+function release(s,j,e){const a=s.actors.find(a=>a.id===j.actor);delete s.residents[j.actor]?.craftLock;if(!a||a.interactionLock!==j.id)return;delete a.interactionLock;delete a.interactionLook;delete a.interactionStand;delete a.interactionTask;delete a.interactionDestination;if(e?.id===j.context.eventId)delete e.slots[a.id];a.reservation=null;a.path=[];a.target=null;a.taskRevision=-1;a.wait=.5;if(s.residentActions[j.actor])s.residentActions[j.actor].nextAt=s.time+1.5;}
 function lock(s,j,e,key){const a=s.actors.find(a=>a.id===j.actor);s.residents[j.actor].craftLock=j.id;if(!a||j.context.fixed)return;const node=j.context[key+'Node'];if(node===undefined)return;a.interactionLock=j.id;a.interactionTask=['approach','carry','pair_walk'].includes(interactionStep(j)?.action)?'stroll':'inspect';a.interactionLook=(key==='supply'?j.context.supplyLook:j.context.look).slice();a.interactionDestination=node;a.reservation=node;a.manualActivity=null;a.localActionUntil=0;e.slots[a.id]=node;}
 export function addCraftProp(s,type,owner,anchor,extra={}){const w=ensureCraft(s);const p={id:'craft-'+w.next++,type,owner,author:owner,location:'supply',anchor:anchor.slice(),source:anchor.slice(),open:0,created:s.time,...extra};w.props.push(p);return p;}
 function pairRoute(s,nav){
@@ -68,9 +68,34 @@ function startCraft(s,nav,e,emit){const w=ensureCraft(s);w.eventId=e.id;w.kind=e
 }
 function advancePair(s,nav,w,dt){const pair=w.pair;if(!pair||pair.done)return;const jobs=pair.ids.map(id=>w.jobs.find(j=>j.actor===id)),actors=pair.ids.map(id=>s.actors.find(a=>a.id===id));if(jobs.some(j=>interactionStep(j)?.action!=='pair_walk')||actors.some(a=>!a))return;const dest=pair.route[pair.at];if(!dest){pair.done=true;return;}
  const target=dest.map((n,i)=>[nav.nodes[n][0],nav.nodes[n][1],nav.nodes[n][2]-.02*actors[i].scale+.006]),dist=Math.max(...actors.map((a,i)=>D(a.p,target[i])));let alignment=1;for(let i=0;i<actors.length;i++){const a=actors[i],yaw=Math.atan2(target[i][1]-a.p[1],target[i][0]-a.p[0])+Math.PI/2,error=Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw));a.yaw+=Math.max(-dt*2.2,Math.min(dt*2.2,error));alignment=Math.min(alignment,Math.max(0,Math.cos(error)));}const cruise=Math.min(...actors.map(a=>wishSpeed(s,a.id,.48))),speed=Math.min(cruise,pair.at===pair.route.length-1?dist*2.4:cruise),amount=Math.min(1,speed*dt*alignment/Math.max(.0001,dist)),candidate=actors.map((a,i)=>a.p.map((v,k)=>v+(target[i][k]-v)*amount));
- const blocked=candidate.some((p,i)=>s.actors.some(a=>!pair.ids.includes(a.id)&&Math.abs(a.p[2]-p[2])<1&&D(a.p,p)<.57&&D(a.p,p)<D(a.p,actors[i].p)-1e-6));
+ const blocker=s.actors.find(a=>!pair.ids.includes(a.id)&&candidate.some((p,i)=>
+  Math.abs(a.p[2]-p[2])<1&&D(a.p,p)<.57&&D(a.p,p)<D(a.p,actors[i].p)-1e-6));
+ const blocked=!!blocker;
  for(const a of actors){a.groupDrivenTick=s.tick;a.path=[dest[pair.ids.indexOf(a.id)]];a.task='stroll';a.interactionTask='stroll';a.mode=blocked?'yield':'walk';a.actualSpeed=0;a.speed=0;if(blocked)a.gaitWeight+=(0-a.gaitWeight)*Math.min(1,dt*9);}
- if(blocked){pair.blocked=(pair.blocked||0)+dt;if(pair.blocked>1&&s.time>=(pair.courtesyAt||0)){const obstruction=s.actors.filter(a=>!pair.ids.includes(a.id)).sort((a,b)=>Math.min(...candidate.map(p=>D(p,a.p)))-Math.min(...candidate.map(p=>D(p,b.p))))[0];if(obstruction)makeRoom(s,nav,{id:'umbrella_pair',p:actors[0].p},obstruction.p);pair.courtesyAt=s.time+1;}return;}pair.blocked=0;
+ if(blocked){
+  pair.blocked=(pair.blocked||0)+dt;
+  if(pair.blocked>.55&&s.time>=(pair.courtesyAt||0)){
+   // Ask the neighbour directly in the way. Do not send someone else
+   // into the second lane while the first companion is making room.
+   const corridor=pair.route.slice(pair.at).flat().map(n=>nav.nodes[n]);
+   makeRoom(s,nav,{id:'umbrella_pair',p:actors[0].p,passage:corridor,blockingId:blocker.id},blocker.p);
+   pair.courtesyAt=s.time+1;
+  }
+  // End the stroll face to face on the last piece of free paving. Never
+  // slide through a child or keep a greeting pending behind a stopped group.
+  if(pair.blocked>(pair.at>=5?1.65:4.25)){
+   pair.done=true;pair.gracefulStop=true;
+   actors.forEach((a,i)=>{
+    const here=pair.route.slice(0,pair.at+1).map(r=>r[i]).reduce((u,v)=>D(a.p,nav.nodes[v])<D(a.p,nav.nodes[u])?v:u);
+    a.node=here;a.path=[];a.mode='idle';a.target=null;
+    jobs[i].context.destinationNode=here;
+    jobs[i].context.look=actors[1-i].p.slice();
+    a.interactionStand=a.p.slice();
+   });
+  }
+  return;
+ }
+ pair.blocked=0;
  for(let i=0;i<actors.length;i++){const a=actors[i],p=candidate[i],travel=D(a.p,p),yaw=Math.atan2(target[i][1]-a.p[1],target[i][0]-a.p[0])+Math.PI/2;a.yaw+=Math.max(-dt*2.2,Math.min(dt*2.2,Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw))));a.p=p;a.walked+=travel;a.actualSpeed=travel/dt;a.speed=a.actualSpeed;a.gaitWeight+=(Math.min(1,travel/dt/.42)-a.gaitWeight)*Math.min(1,dt*7);a.node=dest[i];s.residents[a.id].activity='stroll';}
  if(dist<.03||amount===1){pair.at++;if(pair.at>=pair.route.length){pair.done=true;for(let i=0;i<actors.length;i++){const a=actors[i];a.node=dest[i];a.path=[];a.mode='idle';a.actualSpeed=0;}}}
 }

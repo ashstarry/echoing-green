@@ -28,7 +28,42 @@ const blit=new FullScreenQuad(new THREE.ShaderMaterial({
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
  // vUv.y = 0 is the bottom of the target = its texture row t = 0, which receives the source row t = crop.y
  fragmentShader:`precision highp float;uniform sampler2D src;uniform vec4 crop;uniform int mode;varying vec2 vUv;
+  // Accumulate the paper grain once, in the original plate's coordinate
+  // system. Mipmaps then carry it through zooming without temporal shimmer.
+  float fleck(vec2 p) {
+    vec3 v=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
+    v+=dot(v,v.yzx+19.19);
+    return fract((v.x+v.y)*v.z);
+  }
+  vec3 press(vec2 st,vec4 pixel) {
+    vec2 size=vec2(textureSize(src,0)), p=st*size;
+    float tooth=fleck(floor(p*.69))-.5;
+    float pulp=fleck(floor(vec2(p.x*.145+p.y*.03,p.y*.63)))-.5;
+    float longFibre=fleck(floor(vec2(p.x*.62-p.y*.19,p.y*.17)))-.5;
+    vec4 nw=texture2D(src,st-vec2(1.4,1.7)/size);
+    vec4 se=texture2D(src,st+vec2(1.4,1.7)/size);
+    float lip=length(pixel.rgb-nw.rgb)*nw.a,foot=length(pixel.rgb-se.rgb)*se.a;
+    float edge=smoothstep(.075,.46,lip+foot)*(.70+.30*tooth);
+    vec3 dye=pixel.rgb;
+    float value=dot(dye,vec3(.24,.67,.09));
+    float strength=smoothstep(.04,.26,value)*(1.-smoothstep(.79,.99,value));
+    // Slate / floor stone / stained timber: colour families in the miniature
+    // have different wear, all in the same source-plate coordinate system.
+    float slate=smoothstep(.045,.19,dye.b-dye.r);
+    float wood=smoothstep(.06,.23,dye.r-dye.b)*(1.-smoothstep(.18,.39,dye.r-dye.g));
+    float stone=1.-smoothstep(.025,.12,max(dye.r,max(dye.g,dye.b))-min(dye.r,min(dye.g,dye.b)));
+    float meander=p.y+sin(.098*p.x+.17*p.y)*.85+sin(.21*p.x-.06*p.y)*.30;
+    float streak=sin(meander*1.21+sin(meander*.38)+longFibre*.68);
+    float fibre=tooth*.076+pulp*.059+longFibre*.044;
+    fibre+=wood*(.029*streak+.026*pulp)+slate*(tooth*.052-longFibre*.043);
+    fibre+=stone*(.062*(fleck(floor(p*.39))-.5)+.042*(fleck(floor(p*.106))-.5));
+    vec3 bare=mix(vec3(.93,.838,.675),vec3(.63,.735,.79),slate);
+    vec3 cut=mix(dye,bare,(.115+.052*slate+.049*wood)*edge*smoothstep(.03,.37,lip));
+    vec3 shaded=cut*(1.+fibre-.104*edge*smoothstep(.04,.45,foot));
+    return mix(dye,shaded,strength*(mode==4?.52:1.));
+  }
   void main(){vec2 st=vec2(mix(crop.x,crop.z,vUv.x),mix(crop.y,crop.w,vUv.y));vec4 c=texture2D(src,st);
+   if(mode>=3&&c.a>.03)c.rgb=press(st,c);
    gl_FragColor=mode==1?vec4(c.rg,0.,1.):mode==2?vec4(c.r,c.b,0.,1.):c;}`,
  depthTest:false,depthWrite:false,blending:THREE.NoBlending}));
 
@@ -75,7 +110,7 @@ export async function loadPlateSet({renderer,manifest,name,opts={}}){
  // albedo: RGBA8, mipmapped unless opts.noMips (a plate seen at about its own resolution)
  const albedo=new THREE.WebGLRenderTarget(hw,hh,{depthBuffer:false,type:THREE.UnsignedByteType,generateMipmaps:!opts.noMips,minFilter:opts.noMips?THREE.LinearFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,colorSpace:THREE.NoColorSpace});
  albedo.texture.anisotropy=opts.noMips?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());albedo.texture.name=`plate ${name} albedo`;
- {const s=sourceTexture(alb);render(renderer,albedo,0,s,crop,0);s.dispose();alb.close?.();}
+ {const s=sourceTexture(alb);render(renderer,albedo,0,s,crop,name==='W'?0:name==='BG'?4:3);s.dispose();alb.close?.();}
  const depth=new THREE.WebGLRenderTarget(dw,dh,{depthBuffer:false,type:THREE.UnsignedByteType,format:THREE.RGFormat,generateMipmaps:false,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,colorSpace:THREE.NoColorSpace});
  depth.texture.name=`plate ${name} depth`;
  if(dep){const s=sourceTexture(dep,true);render(renderer,depth,0,s,crop,1);s.dispose();dep.close?.();}

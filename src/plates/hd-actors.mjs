@@ -1,3 +1,6 @@
+import {carvedFoxHead} from './fox-carving.mjs';
+import {dressResident} from './paper-residents.mjs';
+import {parasol,bambooCrook} from './parasol.mjs';
 // PL1 (lead's addition): higher-detail geometry for the live entities (public/plates/actors-hd.glb). Each HD mesh
 // carries extras.batch_key equal to a batch of town.glb and lives in the same local frame, with per-vertex colours
 // and a finish named by its material ("HD figure paint", "HD enamel", ..., "HD glow <name>"). Only the geometry
@@ -52,6 +55,32 @@ export async function swapHDActors({loader,asset,live}){
   if(f.opacity!=null){m.transparent=true;m.opacity=name==='tram glass'?+(tq.get('tramglass')??f.opacity):f.opacity;m.depthWrite=false;}
   finishes.set(name,m);return m;
  }
+ // Tint both faces of the same crease together. The hash depends on
+ // object-space vertex coordinates, so a moving puppet carries its paint.
+ function dryPigment(g){
+  const {position:p,color:c,normal:n}=g.attributes;
+  if(!p||!c||!n)return;
+  for(let i=0;i<p.count;i++){
+   const x=Math.round(p.getX(i)*1100),y=Math.round(p.getY(i)*1100),z=Math.round(p.getZ(i)*1100);
+   let h=Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791);
+   h=Math.imul(h^(h>>>16),0x7feb352d);
+   const grain=((h>>>0)/4294967296-.5)*.105;
+   const tooth=1+grain+.035*n.getY(i);
+   const fleck=Math.max(0,grain-.026)*.65;
+   c.setXYZ(i,Math.min(1,c.getX(i)*tooth+fleck),Math.min(1,c.getY(i)*tooth+fleck*.78),Math.min(1,c.getZ(i)*tooth+fleck*.52));
+  }
+ }
+ const painted=new WeakSet();
+ const coats=new Map();
+ function clothFor(mat){
+  if(!coats.has(mat)){
+    const cloth=mat.clone();
+    cloth.name='HD tailored coat';
+    cloth.roughness=.88;cloth.userData.clearcoat=.035;
+    coats.set(mat,cloth);
+  }
+  return coats.get(mat);
+ }
  const prims=o=>o.isMesh?[o]:o.children.filter(c=>c.isMesh);
  const report={droppedTown:[],swapped:0,trianglesBefore:0,trianglesAfter:0,addedMeshes:0,hiddenMeshes:0,glowReused:0,glowUnmatched:0,unmatchedTown:[],unmatchedHD:[]};
  const tri=g=>(g.index?g.index.count:g.attributes.position.count)/3;
@@ -82,7 +111,25 @@ export async function swapHDActors({loader,asset,live}){
   };
   mine.forEach((hm,i)=>{
    report.trianglesAfter+=tri(hm.geometry);
-   const mat=materialFor(hm);
+   let mat=materialFor(hm);
+   hm.geometry=dressResident(key,hm.geometry,mat);
+   if(key==='part/animal.garden_fox/head'){
+    hm.geometry=carvedFoxHead();mat=mat.clone();mat.name='HD fox felt';
+   }
+   if(key==='entity/umbrella.carried_umbrella/body'){
+    hm.geometry=bambooCrook();mat=mat.clone();mat.name='HD wood';
+   }
+   if(key==='part/umbrella.carried_umbrella/fold_canopy'){
+    hm.geometry=parasol(.56,.12,-.15);
+    mat=mat.clone();mat.name='HD parasol silk';mat.roughness=.79;
+   }
+   if(!painted.has(hm.geometry)&&!mat.userData.plNoPond&&!mat.userData.selfLit&&
+      /paper|figure paint|wood|cloth|fabric|washi/i.test(mat.name)){
+    dryPigment(hm.geometry);painted.add(hm.geometry);
+   }
+
+   if(id.startsWith('resident.')&&mat.name==='HD figure paint'&&
+      /\/(body|anim_torso|anim_arm_.*|anim_elbow_.*|pose_05)$/.test(key))mat=clothFor(mat);
    const geo=TWO_SIDED.includes(id)?twoSided(hm.geometry):hm.geometry;if(geo!==hm.geometry)report.twoSided=(report.twoSided||0)+1;
    if(i<town.length){const t=town[i];t.geometry=geo;t.material=mat;}
    else{const m=new THREE.Mesh(geo,mat);m.name=node.name+'_hd'+i;m.castShadow=town[0].castShadow;m.receiveShadow=town[0].receiveShadow;
