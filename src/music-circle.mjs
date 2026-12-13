@@ -1,15 +1,15 @@
-import {navigationGraph,pathTo} from './navigation.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {navigationGraph,pathTo} from './navigation.mjs';
+import {makeRoom} from './event-travel.mjs';
 
 export const MUSIC_CHILDREN=['resident.child_runner','resident.garden_child'];
-export const MUSIC_FOCUS=[-2.4684,-1.4537,1.1];
+export const MUSIC_FOCUS=[-2.4684,-1.58648,1.1];
 const FOX='animal.garden_fox';
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const extended=new WeakMap();
 export function prepareMusicSpace(s,nav,e){
  if(e.musicSpacePrepared)return;e.musicSpacePrepared=true;e.musicErrands=[];
- const spots=[[2.08,3.76],[3.36,2.64],[4.16,.88],[2.72,.56],[3.52,-.72],[2.56,-2.32]],used=[];
+ const spots=[[2.08,4.428341507],[3.36,2.799153327],[4.16,1.039153327],[2.72,0.748341507],[3.52,-0.723658493],[2.56,-2.563658493]],used=[];
  const eligible=s.actors.filter(a=>a.mobile&&!a.eventOnly&&!a.id.includes('child')&&!e.protectedIds?.includes(a.id)&&!a.interactionLock&&a.p[0]<2.7&&a.p[1]>-.8);
  for(const a of eligible){const options=spots.map(p=>nearest(nav,p)).filter(n=>!used.includes(n));const n=options.sort((x,y)=>distance(a.p,nav.nodes[x])-distance(a.p,nav.nodes[y]))[0];if(n===undefined)break;used.push(n);a.musicErrandNode=n;a.path=[];a.wait=.1;a.taskRevision=-1;delete a.courtesyDestination;delete a.courtesyExpires;a.crowd=null;e.musicErrands.push(a.id);}
 }
@@ -32,7 +32,7 @@ function route(s,nav,m,destination){
 export function advanceMusicFox(s,nav,dt,gesture){
  const e=s.sceneEvent,m=s.movers[FOX];if(!m)return false;const control=s.objectControls?.[FOX];if(e?.kind==='music'&&control&&control.started>=e.started){if(s.musicCircle?.eventId===e.id)s.musicCircle.phase='done';return false;}
  if(e?.kind==='music'&&['gather','active'].includes(e.phase)&&s.musicCircle?.eventId!==e.id){
-  s.musicCircle={eventId:e.id,phase:'approach',started:s.time,path:route(s,nav,m,[-3.04,.24]),at:1,blocked:0,speed:0,children:{},home:m.p.slice(),distance:0};
+  s.musicCircle={eventId:e.id,phase:'approach',started:s.time,path:route(s,nav,m,[-3.04,0.380341507]),at:1,blocked:0,speed:0,children:{},home:m.p.slice(),distance:0};
   const r=s.residentActions['resident.musician'];if(r?.action)r.cancelRemaining=.35;gesture('resident.musician','play_music');
  }
  const w=s.musicCircle;if(!w||w.eventId!==e?.id||e.kind!=='music'||!['gather','active'].includes(e.phase)){if(w&&w.phase!=='done'){w.phase='done';s.foxBehavior.suspended=false;s.foxBehavior.phase='look';s.foxBehavior.clock=0;s.foxBehavior.duration=9;s.foxBehavior.route=null;}return false;}
@@ -43,7 +43,7 @@ export function advanceMusicFox(s,nav,dt,gesture){
  const d=distance(m.p,target),yaw=Math.atan2(target[1]-m.p[1],target[0]-m.p[0])+Math.PI,error=Math.atan2(Math.sin(yaw-m.yaw),Math.cos(yaw-m.yaw));
  w.speed+=clamp(.78-w.speed,-dt*.9,dt*.6);const move=Math.min(d,w.speed*dt*Math.max(.25,Math.cos(error))),p=m.p.map((v,k)=>v+(target[k]-v)*move/Math.max(d,.001));
  const obstruct=s.actors.find(a=>Math.abs(a.p[2]-p[2])<1&&distance(a.p,p)<.48&&distance(a.p,p)<distance(a.p,m.p)-.0001);
- if(obstruct){w.blocked+=dt;m.speed=0;m.strideWeight*=Math.max(0,1-dt*8);if(w.blocked>.7&&s.time>(w.yieldAt||0)){makeRoom(s,nav,{id:FOX,p:m.p},obstruct.p);w.yieldAt=s.time+1;}if(w.blocked>1.6){w.path=route(s,nav,m,[-3.04,.24]);w.at=1;w.blocked=0;}return true;}
+ if(obstruct){w.blocked+=dt;m.speed=0;m.strideWeight*=Math.max(0,1-dt*8);if(w.blocked>.7&&s.time>(w.yieldAt||0)){makeRoom(s,nav,{id:FOX,p:m.p},obstruct.p);w.yieldAt=s.time+1;}if(w.blocked>1.6){w.path=route(s,nav,m,[-3.04,0.380341507]);w.at=1;w.blocked=0;}return true;}
  w.blocked=0;m.p=p;m.yaw+=clamp(error,-dt*1.8,dt*1.8);m.distance+=move;w.distance+=move;m.speed=Math.min(1,move/(dt*.52));m.strideWeight+=(Math.min(1,move/dt/.25)-m.strideWeight)*Math.min(1,dt*7);
  if(d<.06||move>=d)w.at++;return true;
 }

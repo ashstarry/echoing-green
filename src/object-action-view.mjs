@@ -8,7 +8,7 @@ export function createObjectActionView({entities,parts,registry}){
  function place(o,p){if(o.parent)o.parent.worldToLocal(p);o.position.copy(p);}
  return {frame(s){for(const[id,c]of Object.entries(s.objectControls||{})){const o=entities.get(id),b=roots.get(id);if(!o||!b)continue;const t=s.time,v=c.value;
   if(c.kind==='windmill')rotate(id+'/rotor',Z,c.phase);
-  if(['plant','tree'].includes(c.kind))rotate(id+'/foliage',X,Math.sin(t*1.3+indices.get(id)*.73)*Math.min(.8,s.windSpeed*v)*(c.kind==='tree'?.025:.05));
+  if(id!=='tree.lantern_tree'&&['plant','tree'].includes(c.kind))rotate(id+'/foliage',X,Math.sin(t*1.3+indices.get(id)*.73)*Math.min(.8,s.windSpeed*v)*(c.kind==='tree'?.025:.05));
   if(c.kind==='hanging_ornament'){const e=registry.entities.find(e=>e.id===id);for(const p of e.parts)rotate(id+'/'+p.id,X,Math.sin(t*1.5+indices.get(id))*Math.min(.8,s.windSpeed*v)*.16);}
   if(c.kind==='parked_bicycle')for(const n of [0,1])rotate(id+'/wheel_'+n,Z,c.phase);
   if(c.kind==='bird'){const amount=c.action==='glide'?.10:c.action==='flap'?.56:c.action==='hover'?.25:.48;rotate(id+'/wing_left',X,Math.sin(t*7)*amount);rotate(id+'/wing_right',X,-Math.sin(t*7)*amount);}

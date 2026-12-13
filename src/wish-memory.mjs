@@ -1,5 +1,5 @@
-import {pathTo} from './navigation.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {EXPERIENCES,EXPERIENCE_THEMES} from './experience-choices.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {pathTo} from './navigation.mjs';
+import {EXPERIENCES,EXPERIENCE_THEMES} from './experience-choices.mjs';
 const actorExists=(s,id)=>s.actors?.some(a=>a.id===id);
 export function ensureWishMemory(s){
  if(s.wishMemory?.version!==1)s.wishMemory={version:1,recent:[],care:[],pending:null};
@@ -44,7 +44,7 @@ export function experienceContext(s,nav=null){
  const w=ensureWishMemory(s),free=s.actors.filter(a=>a.mobile&&!a.eventOnly&&!a.manual&&!a.interactionLock&&!s.residentActions[a.id]?.requested),adults=free.filter(a=>!a.id.includes('child')&&!a.id.includes('gardener'));
  const history=[...(s.craftWorld?.history||[]),...(s.neighborhoodWorld?.history||[]),...w.recent.map(r=>({kind:r.scene,at:r.at}))].sort((a,b)=>b.at-a.at);
  const dry=s.weather==='clear';
- const homeGoal=nav?nav.nodes.reduce((best,p,i)=>Math.hypot(p[0]+5.76,p[1]+2.48)<Math.hypot(nav.nodes[best][0]+5.76,nav.nodes[best][1]+2.48)?i:best,0):null;
+ const homeGoal=nav?nav.nodes.reduce((best,p,i)=>Math.hypot(p[0]+5.76,p[1]+2.506291549)<Math.hypot(nav.nodes[best][0]+5.76,nav.nodes[best][1]+2.506291549)?i:best,0):null;
  const homeNear=adults.some(a=>{if(!nav)return a.p[0]<-2&&a.p[1]<-1.8;const path=pathTo(nav,a.node,homeGoal);return path.length&&path.reduce((n,id,i)=>n+(i?Math.hypot(nav.nodes[id][0]-nav.nodes[path[i-1]][0],nav.nodes[id][1]-nav.nodes[path[i-1]][1]):0),0)<=6;});
  return{version:1,recent:w.recent.map(r=>r.variant),lastScene:history[0]?.kind||null,hasCare:w.care.length>0,available:{gather:free.length>=4,company:dry&&adults.length>=2,tea:adults.length>=1&&!s.residentActions['resident.vendor_bread']?.requested,home:homeNear,paper:adults.length>=2,prepare:dry&&adults.length>=3&&free.some(a=>a.id==='resident.child_runner'||a.id==='resident.garden_child'),music:dry&&free.some(a=>a.id==='resident.child_runner'||a.id==='resident.garden_child')}};
 }

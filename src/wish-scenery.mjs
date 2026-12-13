@@ -112,12 +112,17 @@ export function wishFlight(s,id) {
 
 // Extract only standalone, unambiguous preservation clauses. Keep the exact
 // original for history/UI, and enforce the reserved field while staging.
+export function preservationClause(text){
+ const clause=text.trim();
+    if(/^(?:keep (?:every light|(?:all |the )?lights?|the lighting) (?:as (?:it is|they are)|unchanged|the same)|(?:the )?lighting stays the same|(?:灯光|灯火|光线)(?:先)?(?:保持原样|保持不变|不变|别变|照旧))$/iu.test(clause))return 'light';
+    else if(/^(?:keep (?:the )?weather (?:as it is|unchanged|the same)|(?:天气)(?:先)?(?:保持原样|保持不变|不变|别变|照旧))$/iu.test(clause))return 'weather';
+ return null;
+}
 export function scopedWish(text) {
   const clauses=text.split(/[,，;；。.!！\n]+/u).map(x=>x.trim()).filter(Boolean);
   const keep=new Set(), rest=[];
   for(const clause of clauses){
-    if(/^(?:keep (?:every light|(?:all |the )?lights?|the lighting) (?:as (?:it is|they are)|unchanged|the same)|(?:the )?lighting stays the same|(?:灯光|灯火|光线)(?:先)?(?:保持原样|保持不变|不变|别变|照旧))$/iu.test(clause))keep.add('light');
-    else if(/^(?:keep (?:the )?weather (?:as it is|unchanged|the same)|(?:天气)(?:先)?(?:保持原样|保持不变|不变|别变|照旧))$/iu.test(clause))keep.add('weather');
+    const lock=preservationClause(clause);if(lock)keep.add(lock);
     else rest.push(clause);
   }
   const positive=rest.join('。');

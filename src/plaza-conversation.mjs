@@ -17,7 +17,7 @@ function canTalk(a, b) {
 export function advanceConversations(world) {
   const event = world.sceneEvent;
   if (event?.kind !== 'reunion') return;
-  if (!['gather', 'active'].includes(event.phase)) {
+  if (['bon','shadow','sea'].includes(world.setPiece?.kind) || !['gather', 'active'].includes(event.phase)) {
     delete event.conversations;
     return;
   }

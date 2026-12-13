@@ -1,7 +1,7 @@
-import {stageStrength} from './wish-scenery.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {stageStrength} from './wish-scenery.mjs';
 import * as THREE from 'three';
-import {PETAL_LIMIT, TREE} from './blossom-wind.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {stableUnit} from './cadence.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {PETAL_LIMIT, TREE} from './blossom-wind.mjs';
+import {stableUnit} from './cadence.mjs';
 
 // Two planes meet along a raised crease. Both faces keep their own paper tint.
 function foldedPaper(points, colors) {
@@ -112,7 +112,7 @@ export function createBlossomView({scene, entities, parts}) {
   gust.frustumCulled=false;scene.add(gust);
   const blossomTints=['#ffebdd','#e0838f','#ffa7a4','#fff4d2'].map(hex=>new THREE.Color(hex));
   const dummy = new THREE.Object3D();
-  const point = new THREE.Vector3();
+  const point = new THREE.Vector3(),streakDir=new THREE.Vector3(),X_AXIS=new THREE.Vector3(1,0,0);
   return {frame(world) {
     const time = world.time;
     const treeWind = world.windSpeed * (world.objectControls?.[TREE]?.value ?? 1);
@@ -144,22 +144,31 @@ export function createBlossomView({scene, entities, parts}) {
       petals.setMatrixAt(count++,dummy.matrix);
     }
     let drifting=0;
-    if(world.inputSession?.scenery?.style==='spring'){
+    // VF3: a lively wind carrying petals borrows a third of the spring gust so the wind reads from the whole town.
+    const q=world.inputSession,st=q?.staging,windy=!!st&&['running','closing'].includes(q.phase)&&st.wind==='lively'&&!st.guard?.othersUnchanged&&world.weather==='clear',fewer=windy&&st.air!=='petals';
+    const windStrength=delay=>{if(!windy)return 0;const clock=q.phase==='closing'?q.closingAt:time,o=THREE.MathUtils.smoothstep((clock-q.activeAt-1-delay)/.85,0,1);return o*(q.phase==='closing'?1-THREE.MathUtils.smoothstep((time-q.closingAt)/1.8,0,1):1);};
+    const spring=world.inputSession?.scenery?.style==='spring';
+    if(spring||windy){
       const age=time-world.inputSession.activeAt;
-      for(let i=0;i<66&&groves.length;i++){
+      for(let i=0;i<(spring?66:fewer?24:30)&&groves.length;i++){
         const grove=groves[i%groves.length],source=grove.point;
         if(world.objectControls?.[grove.id]?.action==='still')continue;
         const delay=i%groves.length*.40+(i*.618%1)*3.1;
         if(age<=delay)continue;
-        const strength=stageStrength(world,delay),cycle=(age-delay)*.32;
+        const strength=spring?stageStrength(world,delay):windStrength(delay),w=world.windSpeed??.35,cycle=(age-delay)*(.2+.35*w);
         const t=cycle%1,phase=i*2.399,side=i%groves.length===0?1:-1;
         const size=Math.min(1,t*9,(1-t)*9)*strength;
         if(size<.01)continue;
-        dummy.position.set(source.x+Math.cos(phase)*.62+side*t*5.4,
+        dummy.position.set(source.x+Math.cos(phase)*.62+side*t*(3.4+5.6*w),
           source.y*(1-t)+.7*t+(1.08+.37*Math.sin(t*9+phase))*Math.sin(Math.PI*t),
           source.z+Math.sin(phase)*.5+t*2.2);
-        dummy.rotation.set(phase+t*5,t*6.4,phase+t*4);
-        dummy.scale.setScalar(size*(2.0+.59*Math.sin(phase)));dummy.updateMatrix();
+        const scale=size*(2.0+.59*Math.sin(phase))*(spring?1:1.3);
+        if(windy&&st.wind==='lively'){
+          // VF4: in a lively wind a petal reads as a short streak along its flight, so one still frame shows the wind.
+          streakDir.set(side*(3.4+5.6*w),(1.08*Math.PI)*Math.cos(Math.PI*t)*.35-(source.y-.7)*.6,2.2).normalize();
+          dummy.quaternion.setFromUnitVectors(X_AXIS,streakDir);dummy.scale.set(scale*3.1,scale*.5,scale*.8);
+        }else{dummy.rotation.set(phase+t*5,t*6.4,phase+t*4);dummy.scale.setScalar(scale);}
+        dummy.updateMatrix();
         gust.setColorAt(drifting,blossomTints[i%4]);gust.setMatrixAt(drifting++,dummy.matrix);
       }
     }

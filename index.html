@@ -1,38 +1,341 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koyoi — a little world moved by your words</title><link rel="icon" href="data:,"><style id="town-style">:root{color-scheme:dark;--ink:#f8ead2;--muted:#b6c5d0;--gold:#efbb7c}*{box-sizing:border-box}body{margin:0;background:#102d4c;color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC",sans-serif;overflow:hidden}#world{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}header{position:fixed;inset:25px 32px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header>div,nav{pointer-events:auto}.eyebrow{font-size:11px;letter-spacing:.25em;color:var(--gold)}h1{font-size:30px;margin:4px 0;font-weight:500;letter-spacing:.18em}header p{font-size:12px;margin:5px 0;color:var(--muted)}button{font:inherit;cursor:pointer;color:var(--ink);border:1px solid #ffffff24;background:#163049cf;border-radius:8px;padding:8px 12px;backdrop-filter:blur(12px)}button:hover{background:#284860}button:focus-visible,input:focus-visible{outline:2px solid var(--gold)}nav{display:flex;gap:8px;font-size:12px}footer{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:min(690px,calc(100vw - 32px));padding:13px 18px 9px;background:#10263be8;border:1px solid #ffffff20;border-radius:15px;box-shadow:0 12px 50px #0005;backdrop-filter:blur(18px)}label{font-size:12px;color:var(--gold)}.inputRow{display:flex;gap:10px;margin:8px 0}input{min-width:0;flex:1;border:none;background:#ffffff09;color:var(--ink);padding:11px;border-radius:7px;font:inherit;font-size:14px}#send{background:#e2b47d;color:#172c3c;border:none;font-size:13px}.examples{display:flex;gap:7px;flex-wrap:wrap}.examples button{font-size:11px;padding:4px 8px;color:var(--muted);border:0;background:transparent}.status{display:flex;justify-content:space-between;font-size:10px;color:#9dafbc;margin-top:8px}#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#102d4ce8;z-index:5}#loading h2{font-size:20px;font-weight:400}.spinner{height:38px;width:38px;border:2px solid #ffffff20;border-top-color:var(--gold);border-radius:50%;animation:spin 1.5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#loading p{font-size:12px;color:var(--muted)}#panel{position:fixed;right:22px;top:92px;bottom:190px;width:330px;overflow:auto;padding:22px;background:#10263bf0;border:1px solid #ffffff25;border-radius:12px;backdrop-filter:blur(18px)}#panel[hidden]{display:none}#closePanel{float:right;padding:1px 8px;font-size:22px;border:0}#panel h2{font-size:18px;font-weight:500}#panel h3{font-size:13px;color:var(--gold);margin-top:24px}#selection{font-size:13px;line-height:1.7;color:var(--muted)}#actions{display:flex;gap:7px;flex-wrap:wrap}#actions button{font-size:12px}.event{font-size:12px;line-height:1.7;border-bottom:1px solid #ffffff10;padding:8px 0}.event small{color:#8297a8;margin-right:6px}details{font-size:11px;color:var(--muted);margin-top:20px}pre{white-space:pre-wrap;font-size:10px}#toast{position:fixed;left:50%;top:75%;transform:translate(-50%,-50%);font-size:13px;background:#12283be6;padding:10px 18px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:80vw;text-align:center}#toast.show{opacity:1}@media(max-width:650px){header{inset:16px 16px auto}h1{font-size:22px}header p{display:none}nav{gap:4px}nav button{font-size:10px;padding:6px}footer{bottom:10px;padding:10px 12px}#panel{left:12px;right:12px;width:auto;top:75px;bottom:190px}.examples{gap:0}.status{font-size:9px}}
-.choice-title{width:100%;font-size:12px;color:var(--gold);margin:12px 0 0}.scope-note{font-size:12px;line-height:1.7;color:var(--muted)}button:disabled{cursor:wait;opacity:.65}
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koyoi — this town does whatever you say.</title><meta name="description" content="Koyoi — this town does whatever you say. A paper town in a music box: type anything and the whole town drops everything to make it happen."><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313183a'/%3E%3Cpath d='M41 12a21 21 0 1 0 11 36A17 17 0 1 1 41 12z' fill='%23f2c17a'/%3E%3Ccircle cx='18' cy='18' r='2' fill='%23f6dca8'/%3E%3Ccircle cx='48' cy='44' r='1.6' fill='%23f6dca8'/%3E%3C/svg%3E"><script>(function(){var t=/[?&]type=([23])\b/.exec(location.search);document.documentElement.dataset.type=t?t[1]:"1";var P=!/[?&]render=classic\b/.test(location.search);if(P)document.documentElement.classList.add("k2-plates");var r=false;try{r=sessionStorage.getItem("koyoi.opening.seen.v1")==="1"}catch(e){}if(P){}else if(r)document.documentElement.classList.add("k2-return");else if(!/[?&]box=slab\b/.test(location.search))document.documentElement.classList.add("k2-opening")})()</script><link rel="preload" as="font" type="font/woff2" href="ui2/fonts/CormorantGaramond.woff2" crossorigin><link rel="stylesheet" href="./src/ui2/type.css"><style id="town-style">/* Koyoi 2.0 page shell. The ledge objects (and every url() texture) live in ui2/ledge.css,
+   because this file is inlined into dist/index.html where relative urls would resolve differently. */
+:root{
+ color-scheme:dark;
+ /* Ledge height: about 10.5% of the width; on tall (4:3) screens it grows into the room the town does not need,
+    up to 20% of the height. 53.5vw = the town's roof-to-front-rail height at full width (46vw) + a 7.5vw sky. */
+ --k2-h:clamp(112px,max(10.5vw,100vh + 8px - 53.5vw),20vh);
+ /* Default framing of the town (read by ui2 koyoiUI.frame() -> main.mjs resize()). Measured on the model in
+    camera units at the 43-degree view: the disc's outer rim is 28.541 wide, the restaurant roof stands 8.550 above the (backdrop trees reach 9.660 and are allowed to rise into the sky margin; lead's decision) the
+    camera's centre line and the front rail's lower edge lies 5.404 below it. The disc spans the full width
+    (99.75%: both asymmetric edges fit), the front rail meets the ledge lip (--k2-tuck below it),
+    and on wide screens the scale gives way so the roofs keep a sky margin of at least --k2-sky. */
+ --k2-tuck:8px;
+ --k2-sky:max(72px,8vh);   /* sky kept above the tallest roof: room for the moon, the far rail and the fireworks */
+ --k2-s:min(calc(99.75vw / 28.541),calc((100vh - var(--k2-h) + var(--k2-tuck) - var(--k2-sky)) / 13.954));   /* CSS px per camera unit */
+ --k2-y0:calc(100vh - var(--k2-h) + var(--k2-tuck) - 5.404 * var(--k2-s));                         /* screen y of the camera's centre line */
+ --k2-lift:.12;                            /* legacy; kept for koyoiUI.frameLift() */
+ --k2-night:#29243a;
+ --k2-night-deep:#17131f;
+ --k2-cream:#f3e6c8;
+ --k2-ink:#3a281a;
+ --k2-ink-soft:#6d5541;
+ --k2-washi:#efe3c6;
+ --k2-brass:#c99a46;
+ --k2-brass-hi:#f1d590;
+ --k2-brass-lo:#6a4612;
+ --k2-walnut:#3b1c11;
+ --k2-red:#b0322a;
+ --k2-ease:cubic-bezier(.32,.72,.24,1);
+ /* poster.jpg was captured at 1440x1080 CSS px (2x) under the old full-height framing with an 18px lift:
+    ratio = 1080/1440; ty = world y=0 in the still as a share of its width = (.55*1080 - .12*150)/1440 */
+ --k2-poster-ratio:.75;
+ --k2-poster-ty:.4;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#3a3346 0%,#2b2536 55%,var(--k2-night-deep) 100%);color:var(--k2-cream);font-family:var(--k2-serif);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+/* Invisible measuring box: width = 100 camera units in CSS px, height = the camera's centre line (ui2/ledge.mjs). */
+.k2-frame-probe{position:fixed;left:0;top:0;width:calc(100 * var(--k2-s));height:var(--k2-y0);visibility:hidden;pointer-events:none;z-index:-1}
+.k2-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
-.undoRow{position:absolute;right:14px;bottom:28px}.undoRow button{padding:2px 6px;font-size:10px;border:0;background:transparent;color:var(--muted)}.examples{padding-right:95px}@media(max-width:650px){.undoRow{position:static;text-align:right}.examples{padding-right:0}header nav{max-width:240px;flex-wrap:wrap;justify-content:flex-end}}
+/* The live canvas and the still that stands in for it until the first frame. */
+#world{position:fixed;inset:0;z-index:0}
+#world canvas{display:block;width:100%;height:100%;touch-action:none}
+.k2-poster{position:fixed;z-index:1;left:50%;transform:translateX(-50%);
+ /* The still was captured with 29.4 camera units across its width and the camera's centre line at
+    --k2-poster-ty of its width from its top, so it follows the live framing (--k2-s, --k2-y0) exactly. */
+ --k2-pw:calc(29.4 * var(--k2-s));width:var(--k2-pw);height:calc(var(--k2-pw) * var(--k2-poster-ratio));
+ top:calc(var(--k2-y0) - var(--k2-pw) * var(--k2-poster-ty));
+ pointer-events:none;user-select:none;opacity:1;transition:opacity 260ms cubic-bezier(.6,0,.9,.4),filter 460ms var(--k2-ease);
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%)}
+/* The still and the live town differ only in moving things (train, residents). Soften the still at once so
+   no sharp double exposure is seen, then let it go within about a quarter second. */
+/* UI6a: a first visit opens on the whole music box, so its still (poster-box.jpg) is the whole-box view: centred in
+   the page at the box view's scale, --k2-bp CSS px per camera unit (main.mjs boxView, stage:false, margin .08: the box
+   spans 36.65 x 25.47 camera units with its margins). The still covers 50 x 27.5 units around the box's centre. */
+html.k2-opening{--k2-bp:min(calc(100vw / 36.65),calc(100vh / 25.47))}
+html.k2-opening .k2-poster{width:calc(50 * var(--k2-bp));height:calc(27.5 * var(--k2-bp));top:calc(50vh - 13.75 * var(--k2-bp))}
+html.k2-opening .k2-veil{bottom:0}
+html.k2-live .k2-poster{opacity:0;filter:none;transition:opacity 220ms ease-out}
+html.k2-gone .k2-poster{display:none}
+/* ---------- UI5: the first screen (loading page) ----------
+   A sheet of night-blue washi over the town's still: the lamps of the town glow through the paper (the still is held
+   a little out of focus under it), with the mark, the promise and a punch tape feeding out of a brass slot, one star
+   per step of real loading progress (ui2/ledge.mjs). The ledge is already in place below. At the hand-over
+   (html.k2-handing, <=700 ms) the lines rise and thin away, the paper lifts, the still sharpens into the live frame
+   and the mark glides into the corner. html.k2-veil-gone removes the sheet. Textures: ledge.css. */
+.k2-veil{position:fixed;z-index:3;left:0;right:0;top:0;bottom:calc(var(--k2-h) - 2px);display:flex;align-items:center;justify-content:center;color:#efe3c8;text-align:center;pointer-events:auto}
+.k2-veil__paper{position:absolute;inset:0;background-color:#171b2c;opacity:.86;transition:opacity 520ms cubic-bezier(.4,0,.6,1) 60ms}
+.k2-veil__stage{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 24px;margin-top:-3vh;transition:opacity 380ms cubic-bezier(.4,0,1,1),transform 520ms var(--k2-ease)}
+.k2-veil__mark{margin:0 0 .5em;font-size:clamp(56px,6vw,132px);color:#f3e6c8;--k2-mark-shadow:0 1px 0 #00000066;--k2-mark-star:#e9c983;--k2-star-shadow:#00000055;transform-origin:0 0;transition:transform 640ms var(--k2-ease),opacity 160ms linear 480ms}
+.k2-veil__mark .k2-mark__word{text-shadow:0 1px 0 #00000066}
+.k2-veil__promise{margin:0;max-width:24em;font-family:var(--k2-display);font-weight:var(--k2-promise-weight);font-variation-settings:var(--k2-display-vs);font-size:calc(clamp(30px,3.05vw,66px) * var(--k2-promise-size));line-height:1.18;letter-spacing:var(--k2-promise-track);word-spacing:.04em;color:#f6ecd6;text-wrap:balance;text-shadow:0 1px 0 #0000004d}
+.k2-veil__nb{white-space:nowrap}
+.k2-veil__sub{margin:.85em 0 0;font-family:var(--k2-display);font-style:italic;font-weight:500;font-size:clamp(17px,1.42vw,30px);letter-spacing:.012em;word-spacing:.05em;color:#cdbfa2;opacity:.92}
+html[data-type="3"] .k2-veil__sub{font-family:var(--k2-it-family)}
+html[data-type="2"] .k2-veil__sub{font-weight:340}
+.k2-veil__fail{margin-top:clamp(22px,2.4vw,44px);font-size:clamp(16px,1.15vw,22px);color:#e6d8b8}
+.k2-veil__fail[hidden]{display:none}
+.k2-veil__fail p{margin:0 0 .9em;font-style:italic}
+.k2-veil__retry{min-height:2.3em;padding:.3em 1.3em .4em;border:1px solid #e8d3a6b8;border-radius:999px;background:#1e141c33;color:#f3e6c8;font-size:1em;letter-spacing:.03em;cursor:pointer}
+.k2-veil__retry:hover{border-color:#f3e6c8}
+html.k2-failed .k2-feeder{opacity:.35}
+/* UI5b: the feeder is the small dedicated brass slot (loading-slot.webp, 400x240 at 2x: plate x 23..86%, mouth x 39..74%,
+   the paper band y 40.4..59.6%, its cut end at x 74%, under the lip bar at y 32..38%). The strip is exactly that band
+   (--fh = .1917 of the slot's height) and its window ends at the paper's cut end inside the mouth, so the strip covers
+   the render's own short tongue and comes out of the mouth from under the lip. */
+.k2-feeder{--fw:clamp(290px,27vw,580px);--fs:clamp(78px,6.6vw,128px);--fh:calc(var(--fs) * .1917);position:relative;display:flex;align-items:center;margin-top:clamp(6px,.8vw,18px);margin-bottom:calc(var(--fs) * -.25);height:var(--fs)}
+.k2-feeder__gate{position:relative;z-index:2;width:var(--fw);height:var(--fh);overflow:hidden;margin-right:calc(var(--fs) * 1.6667 * -.74);-webkit-mask:linear-gradient(90deg,#0000,#000 12%);mask:linear-gradient(90deg,#0000,#000 12%)}
+/* the tape's left end: at the render's own tongue end (fw - .72 of the slot's width, so the strip covers that tongue) at 0,
+   at .08fw when the town is ready;
+   ledge.mjs layoutHoles() uses the same two ends */
+.k2-feeder__tape{position:absolute;inset:0;transform:translateX(calc((var(--fw) - var(--fs) * 1.2) * (1 - var(--fp,0)) + var(--fw) * .08 * var(--fp,0)));transition:transform 900ms cubic-bezier(.3,.6,.35,1)}
+.k2-feeder__paper{position:absolute;inset:0}
+.k2-feeder__holes{position:absolute;inset:0}
+.k2-feeder__hole{position:absolute;top:50%;width:calc(var(--fh) * .62);height:calc(var(--fh) * .62);margin:calc(var(--fh) * -.31) 0 0 calc(var(--fh) * -.31);opacity:0;transform:scale(.3) rotate(-20deg);transition:opacity 220ms ease-out,transform 380ms cubic-bezier(.2,.9,.3,1.25)}
+.k2-feeder__hole::before{content:"";position:absolute;inset:0}
+.k2-feeder__hole.is-punched{opacity:1;transform:none}
+.k2-feeder__slot{position:relative;z-index:1;flex:0 0 auto;width:calc(var(--fs) * 1.6667);height:var(--fs)}
+/* the shadow of the lip bar across the paper in the mouth, and the paper going on into the dark under the plate */
+.k2-feeder__lip{position:absolute;z-index:3;right:0;top:0;bottom:0;width:calc(var(--fs) * 1.6667 * .35);pointer-events:none}
+/* hand-over */
+html.k2-handing .k2-veil{pointer-events:none}
+html.k2-handing .k2-veil__paper{opacity:0}
+html.k2-handing .k2-veil__stage>:not(.k2-veil__mark){opacity:0;transform:translateY(calc(-1 * clamp(10px,1.2vw,22px)));transition:opacity 380ms cubic-bezier(.4,0,1,1),transform 520ms var(--k2-ease)}
+html.k2-veil-gone .k2-veil{display:none}
+/* the corner mark waits under the sheet; the big mark lands on it, then hands over */
+html:not(.k2-veil-gone) .k2-top{opacity:0}
+html.k2-veil-gone .k2-top{opacity:1}
+/* the still is a soft presence through the paper while the town unfolds */
+html:not(.k2-handing):not(.k2-live) .k2-poster{filter:blur(4px) saturate(.9)}
 
-#world canvas{touch-action:none}
+/* The soft settling shadow where the ledge met the town is drawn along the box's lip now (UI6a, .k2-rim in ledge.mjs):
+   a straight band here would also fall on the box's own 3D wall in the corners. */
+.k2-shade{display:none}
 
-#actorPicker{display:block;width:100%;margin:8px 0 12px;padding:8px;background:#1e405a;color:var(--ink);border:1px solid #ffffff25;border-radius:7px;font:inherit;font-size:12px}
+/* UI3c: the page follows the town's light. main.mjs sets html[data-sky] (idle, dusk, night, moonlit, festival,
+   golden, day, dawn) from the town's lighting state; wordmark, pill and knob take their ink from it (cream under
+   the dark skies, a dark warm brown under the pale ones), and the ledge takes a faint room tint (--k2-room, a
+   multiply: a little darker and cooler at night, a touch warmer at golden and festival, untouched by day; it can
+   only darken, so the console is never brighter than the town). Every change eases over 1.5 s.
+   UI4: night and moonlit retuned for the brighter v2 renders (measured: the ledge's mean luma stays at or below the
+   town's in all seven skies; the moonlit town is the darkest, so its tint is the deepest). Under the pale skies the
+   ledge is also drawn a little less saturated (--k2-desat, ledge.css), so it never out-colours a pale town. */
+:root{--k2-sky-ease:1.5s cubic-bezier(.4,0,.2,1);
+ --k2-mark:#f3e6c8;--k2-mark-star:#efd18c;--k2-mark-shadow:0 1px 0 #00000055,0 1px 8px #0a050833;--k2-star-shadow:#00000055;
+ --k2-pill-bg:#1e141c33;--k2-pill-ink:#f3e6c8;--k2-pill-edge:#e8d3a6b8;--k2-pill-lift:0 1px 3px #0a050855;
+ --k2-knob-lift:0 2px 5px #0009;--k2-room:#fff}
+html[data-sky=dusk]{--k2-room:#fcf5f1;--k2-desat:.2}
+html[data-sky=night]{--k2-pill-bg:#0e123044;--k2-pill-edge:#dcd3bcb0;--k2-room:#cfd0e0}
+html[data-sky=moonlit]{--k2-mark-star:#e6dcb4;--k2-pill-bg:#0b1a2440;--k2-pill-edge:#d6dccdb0;--k2-room:#9da7bb}
+html[data-sky=festival]{--k2-mark-star:#f2cf86;--k2-pill-bg:#3a102a44;--k2-pill-edge:#f0cd94bc;--k2-room:#fff0e5}
+html[data-sky=golden]{--k2-mark:#4b2c19;--k2-mark-star:#9c641c;--k2-mark-shadow:0 1px 0 #fff4e266,0 0 10px #fff0dc33;--k2-star-shadow:#fff4e266;
+ --k2-pill-bg:#fff7ea52;--k2-pill-ink:#4b2c19;--k2-pill-edge:#6e4526b8;--k2-pill-lift:0 1px 2px #5a3a2026;--k2-knob-lift:0 1px 3px #4a2a1255;--k2-room:#fff1de}
+html[data-sky=day]{--k2-mark:#3f2a20;--k2-mark-star:#966822;--k2-mark-shadow:0 1px 0 #ffffff66,0 0 10px #ffffff33;--k2-star-shadow:#ffffff66;
+ --k2-pill-bg:#ffffff4d;--k2-pill-ink:#3f2a20;--k2-pill-edge:#5e4332b0;--k2-pill-lift:0 1px 2px #3a2a2022;--k2-knob-lift:0 1px 3px #3a2a1450;--k2-room:#fff;--k2-desat:.3}
+html[data-sky=dawn]{--k2-mark:#4a2a28;--k2-mark-star:#8e5426;--k2-mark-shadow:0 1px 0 #fff3f266,0 0 10px #fff2f033;--k2-star-shadow:#fff3f266;
+ --k2-pill-bg:#fff5f34d;--k2-pill-ink:#4a2a28;--k2-pill-edge:#6c443ab0;--k2-pill-lift:0 1px 2px #4a2a2826;--k2-knob-lift:0 1px 3px #4a2a1a50;--k2-room:#fff6f3;--k2-desat:.18}
 
-:root{--ink:#f5e7d3;--muted:#c5b8ad;--gold:#d9b47d}body{background:#27242d}h1{font-family:"Songti SC","Noto Serif SC",serif;font-weight:600;letter-spacing:.14em}button{background:#292830c9;border-color:#e9ceb222}button:hover{background:#45404a}footer,#panel{background:#27262ee8;border-color:#dfbd8c24;box-shadow:0 12px 45px #0d0b1538}footer{border-radius:16px}#send{background:#d9b17b;color:#302b2a}#loading{background:#27242df2}#toast{background:#292630ee}.status{color:#b5aaa5}.event{border-color:#e7c49b13}
-#reactionFeedback{position:fixed;left:50%;top:24px;transform:translate(-50%,-8px);max-width:min(460px,calc(100vw - 40px));padding:12px 20px 13px;border:1px solid #dec09342;border-radius:15px;background:#27232ce8;box-shadow:0 8px 28px #100c1630;backdrop-filter:blur(14px);pointer-events:none;opacity:0;transition:opacity .26s,transform .26s;text-align:center;z-index:4}#reactionFeedback.visible{opacity:1;transform:translate(-50%,0)}.reaction-phase{display:block;font-size:10px;letter-spacing:.16em;color:#dfb879;margin-bottom:3px}#reactionFeedback strong{display:block;font-size:14px;font-weight:500;color:#f6e7cc}#reactionFeedback p{margin:5px 0 0;font-size:12px;line-height:1.65;color:#cbbeb1}#reactionFeedback[data-phase="error"] .reaction-phase,#reactionFeedback[data-phase="unavailable"] .reaction-phase{color:#c1aca0}.reaction-cue{position:fixed;left:0;top:0;width:46px;height:46px;border:1.5px solid #e9ba73;border-radius:50%;box-shadow:0 0 10px #eebd5530,inset 0 0 8px #eebd5510;opacity:0;pointer-events:none;will-change:transform,opacity;z-index:2}.reaction-cue::after{content:"";position:absolute;inset:5px;border:1px solid #e9ba7338;border-radius:50%}.status #mode{max-width:65%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:650px){#reactionFeedback{top:82px;padding:9px 14px;min-width:240px;max-width:calc(100vw - 28px)}#reactionFeedback strong{font-size:13px}#reactionFeedback p{font-size:11px}.reaction-cue{width:35px;height:35px}}
+/* Wordmark (UI5): "Koyoi" set in the display face with a hand-drawn swash under it and its small four-point star,
+   as in ref-01. The same mark is drawn large on the loading page (.k2-veil__mark) and glides here at the hand-over. */
+.k2-top{position:fixed;z-index:3;left:clamp(24px,2.1vw,52px);top:clamp(14px,1.2vw,30px);pointer-events:none}
+.k2-wordmark{margin:0;font-size:clamp(34px,3.25vw,78px);color:var(--k2-mark);transition:color var(--k2-sky-ease)}
+.k2-mark{position:relative;display:inline-block;font-family:var(--k2-display);font-weight:var(--k2-mark-weight);font-style:normal;font-variation-settings:var(--k2-display-vs);letter-spacing:var(--k2-mark-track);line-height:1;padding:0 .02em .2em 0}
+.k2-mark__word{display:block;font-size:calc(1em * var(--k2-mark-size));text-shadow:var(--k2-mark-shadow);transition:text-shadow var(--k2-sky-ease)}
+.k2-mark__swash{position:absolute;left:-.07em;right:-.2em;bottom:.03em;height:.34em;width:auto;fill:currentColor;opacity:.8;overflow:visible;filter:drop-shadow(0 1px 0 var(--k2-star-shadow))}
+.k2-mark__star{position:absolute;right:-.34em;top:-.14em;width:.34em;height:.34em;fill:var(--k2-mark-star);filter:drop-shadow(0 1px 0 var(--k2-star-shadow));transition:fill var(--k2-sky-ease)}
 
-/* CP24: the stage remains primary; near views are chosen by the viewer. */
-footer{width:min(630px,calc(100vw - 28px));padding:10px 15px 8px}.inputRow{margin:6px 0}.inputRow input{padding:9px}header{inset:18px 24px auto}#focusSuggestion{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);border-radius:22px;background:#39333dde;border-color:#d9b47c77;color:#f5dcb1;box-shadow:0 4px 25px #0003;font-size:12px;z-index:3}#focusSuggestion[hidden]{display:none}#reactionFeedback{max-width:420px;font-size:12px}.reaction-cue{display:none}@media(max-width:650px){header{inset:12px 12px auto}#focusSuggestion{bottom:194px;max-width:80vw;white-space:nowrap}#panel{bottom:210px}footer{padding:9px 11px}.status{gap:8px}.status span:last-child{max-width:43%;text-align:right}.examples button{padding:3px 5px}#reactionFeedback{top:90px}}
+/* Tall screens (4:3 iPad, 1180x820): the width, not the height, limits the town, so a band of sky is left over.
+   The planted disc may span up to 99.75% of the width there, which takes part of that band, and the wordmark grows with the height and comes down
+   a little into the rest. 16:10 and wider keep UI3's framing exactly. */
+@media (max-aspect-ratio:3/2){
+ :root{--k2-s:min(calc(99.75vw / 28.541),calc((100vh - var(--k2-h) + var(--k2-tuck) - var(--k2-sky)) / 13.954))}
+ .k2-top{top:clamp(18px,3.4vh,48px);left:clamp(24px,2.6vw,56px)}
+ .k2-wordmark{font-size:clamp(34px,5.1vh,80px)}
+ .k2-corner{top:clamp(18px,2.6vh,40px)}
+}
 
-button[data-quality][aria-pressed=true]{border-color:#d9b47d;background:#5a4939}
-/* Language changes typography, never the world or its camera. */
-#language{min-width:44px;font-size:11px}html[lang=en] h1{letter-spacing:.015em;font-weight:500}html[lang=en] .eyebrow{font-size:9px;letter-spacing:.10em}html[lang=en] #panel{width:355px}html[lang=en] #focusSuggestion{max-width:80vw;white-space:normal}#nameNote a{color:#dfb879}@media(max-width:650px){html[lang=en] h1{font-size:21px}html[lang=en] header nav{max-width:238px}html[lang=en] header nav button{padding:5px 6px;font-size:10px}html[lang=en] #panel{width:auto;top:94px}html[lang=en] header>div{max-width:120px}html[lang=en] .eyebrow{font-size:8px;line-height:1.2}html[lang=en] footer label{font-size:11px}#language{min-width:34px}}
+/* Top-right: one pill and the drawer knob. */
+/* scales with the page like the wordmark: 15px at 1440 wide, up to 24px on very large screens */
+.k2-corner{position:fixed;z-index:6;top:clamp(18px,1.3vw,34px);right:clamp(24px,1.7vw,44px);display:flex;align-items:center;gap:.66em;font-size:clamp(15px,1.04vw,24px)}
+/* UI3c: the pill is a thin outlined capsule in the sky's own ink (as in the approved picture): cream on the dark
+   skies, warm brown on the pale ones, over a faint wash of the same sky so it still reads over fireworks or roofs. */
+.k2-pill{min-height:2.27em;padding:.3em 1.13em .38em;border-radius:999px;border:1px solid var(--k2-pill-edge);background-color:var(--k2-pill-bg);color:var(--k2-pill-ink);font-size:1.06em;letter-spacing:.025em;line-height:1.2;cursor:pointer;
+ box-shadow:var(--k2-pill-lift);
+ transition:background-color var(--k2-sky-ease),border-color var(--k2-sky-ease),color var(--k2-sky-ease),box-shadow var(--k2-sky-ease),opacity .2s}
+.k2-pill:hover{border-color:var(--k2-pill-ink)}
+.k2-pill[aria-pressed=false]{opacity:.78}
+.k2-pill[aria-pressed=false]:hover{opacity:1}
+.k2-knob{position:relative;width:2.27em;height:2.27em;padding:0;border:0;border-radius:50%;cursor:pointer;
+ background:repeating-conic-gradient(from 0deg,#7a5318 0 6deg,#e8c47c 6deg 9deg,#7a5318 9deg 15deg);
+ box-shadow:var(--k2-knob-lift),inset 0 0 0 1px #4a2f0a;transition:transform 260ms var(--k2-ease),box-shadow var(--k2-sky-ease)}
+.k2-knob span{position:absolute;inset:.33em;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff2c6,#d7a956 42%,#7a5316 86%);box-shadow:inset 0 -1px 2px #4a2f0a99,0 0 0 1px #5a3a0d}
+.k2-knob span::after{content:"";position:absolute;inset:28%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6d8,#e2b866 55%,#9c6c24);box-shadow:0 0 0 1px #6a461288}
+.k2-knob[aria-expanded=true]{transform:rotate(90deg)}
+.k2-knob:focus-visible{border-radius:50%}
+/* 40px+ touch targets without enlarging the drawing */
+.k2-pill,.k2-knob{position:relative}.k2-pill::after,.k2-knob::after{content:"";position:absolute;inset:-4px}
+/* something new in the drawer: a thin cream ring around the knob, no glow */
+.k2-knob.has-hint span{box-shadow:inset 0 -1px 2px #4a2f0a99,0 0 0 1px #5a3a0d,0 0 0 2.5px #f1e2bfb0}
 
-.paper-memory{padding:16px;border-left:2px solid #bfaa7e;color:#eddfc2;font-family:serif;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Brass focus rings everywhere. */
+:focus{outline:none}
+:focus-visible{outline:2px solid #e2b866;outline-offset:3px;border-radius:6px}
 
-footer{width:min(720px,calc(100vw - 28px))}
+/* Paper drawer: ONE sheet of washi hanging from the knob. Two index tabs choose what it shows: "The box" (town,
+   view, quick wishes, picture) or "Journal" (the town journal / activities, #panel, which main.mjs fills). Only
+   the sheet's body scrolls, so a long activity list stays inside the paper. */
+.k2-drawer{position:absolute;top:calc(100% + 12px);right:0;width:min(360px,calc(100vw - 40px));max-height:calc(100vh - var(--k2-h) - 96px);display:flex;flex-direction:column;padding:0;border-radius:3px 3px 6px 6px;
+ background:var(--k2-washi);color:var(--k2-ink);box-shadow:0 1px 0 #fff8 inset,0 3px 6px #0a050866,0 16px 36px #0a050899;
+ transform-origin:top right;animation:k2-drawer-in 240ms var(--k2-ease)}
+/* the brass rail the sheet hangs from, and the knob's short stem */
+.k2-drawer::before{content:"";position:absolute;left:-3px;right:-3px;top:-6px;height:6px;border-radius:2px;background:linear-gradient(180deg,#e9cd8c,#b5853a 55%,#6a4612);box-shadow:0 1px 2px #0007}
+.k2-drawer::after{content:"";position:absolute;right:14px;top:-14px;width:6px;height:9px;background:linear-gradient(90deg,#6a4612,#d9b56a,#6a4612)}
+.k2-drawer[hidden]{display:none}
+@keyframes k2-drawer-in{from{opacity:0;transform:translateY(-10px) scaleY(.96)}to{opacity:1;transform:none}}
+.k2-drawer__tabs{flex:0 0 auto;display:flex;gap:2px;padding:12px 14px 0;border-bottom:1px solid #8a6a4a55}
+.k2-drawer__tab{position:relative;bottom:-1px;min-height:34px;padding:6px 14px 5px;border:1px solid transparent;border-bottom:0;border-radius:5px 5px 0 0;background:none;color:var(--k2-ink-soft);font-size:16px;letter-spacing:.02em;cursor:pointer}
+.k2-drawer__tab:hover{color:var(--k2-ink)}
+.k2-drawer__tab[aria-selected=true]{color:var(--k2-ink);background:#fbf3df;border-color:#8a6a4a55;box-shadow:0 -1px 0 #fff8 inset}
+.k2-drawer__body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px 14px}
+.k2-drawer__body[hidden]{display:none}
+.k2-drawer__section+.k2-drawer__section{margin-top:12px;padding-top:10px;border-top:1px dashed #8a6a4a55}
+.k2-drawer__label{margin:0 0 6px;font-size:14px;line-height:1.2;font-variant-caps:all-small-caps;letter-spacing:var(--k2-caps-track);color:var(--k2-ink-soft)}
+.k2-drawer__row{display:flex;flex-wrap:wrap;gap:6px}
+.k2-drawer button:not(.k2-drawer__tab){min-height:32px;padding:5px 11px 6px;border:1px solid #7a5a3a55;border-radius:5px;background:#fff9ec80;color:var(--k2-ink);font-size:15px;line-height:1.2;letter-spacing:.01em;cursor:pointer;transition:background .15s,border-color .15s}
+.k2-drawer button:not(.k2-drawer__tab):hover{background:#fffaf0;border-color:#a8814f}
+.k2-drawer button:disabled{opacity:.45;cursor:default}
+.k2-drawer button[aria-pressed=true]{background:#e9c983;border-color:#8a6122}
+.k2-drawer #focusSuggestion{flex-basis:100%;text-align:left}
+.k2-drawer #focusSuggestion[hidden]{display:none}
+.k2-drawer__status{display:flex;flex-direction:column;gap:3px;margin-top:12px;padding-top:9px;border-top:1px dashed #8a6a4a55;font-size:13.5px;line-height:1.35;color:var(--k2-ink-soft);font-family:var(--k2-it-family);font-style:var(--k2-it-style)}
 
-/* A single line of small invitations; text determines width. */
-.examples{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:12px;overflow-x:auto;scrollbar-width:none}.examples::-webkit-scrollbar{display:none}.examples button{flex:0 0 auto;width:auto;min-width:0;white-space:nowrap;padding:4px 3px;font-size:11px;letter-spacing:.025em;color:#c7b8a8;background:transparent;border-radius:5px;backdrop-filter:none}.examples button:hover{color:#f0d9b9;background:#d7b7850b}.examples button:focus-visible{outline-offset:0}#poem::placeholder{color:#b2a9a2;opacity:.68}#send{white-space:nowrap;min-width:88px}#focusSuggestion{bottom:156px}@media(max-width:650px){.examples{gap:6px;padding-right:0}.examples button{font-size:10px;padding:4px 2px;letter-spacing:0}#focusSuggestion{bottom:168px}#send{min-width:72px;padding:8px}footer .inputRow{gap:6px}footer .inputRow input{font-size:12px}}
+/* Town journal: the drawer's second page. */
+.k2-panel{font-size:15px;line-height:1.5}
+.k2-panel h2{margin:0 0 12px;font-family:var(--k2-display);font-weight:500;font-size:26px;line-height:1.1;letter-spacing:.004em}
+.k2-panel h3{margin:20px 0 6px;font-weight:400;font-size:14px;font-variant-caps:all-small-caps;letter-spacing:var(--k2-caps-track);color:var(--k2-ink-soft)}
+.k2-panel label{display:block;font-size:12px;letter-spacing:.06em;color:var(--k2-ink-soft)}
+#closePanel{float:right;min-height:30px!important;width:30px;padding:0!important;font-size:20px!important;line-height:1}
+#actorPicker{display:block;width:100%;margin:6px 0 12px;padding:7px 8px;border:1px solid #7a5a3a66;border-radius:5px;background:#fff9ec;color:var(--k2-ink);font-size:14px}
+#selection{margin:0 0 10px;color:var(--k2-ink-soft)}
+#actions{display:flex;flex-wrap:wrap;gap:6px}
+.choice-title{width:100%;margin:12px 0 2px;font-size:14px;font-variant-caps:all-small-caps;letter-spacing:.1em;color:var(--k2-ink-soft)}
+.scope-note{font-size:13px;color:var(--k2-ink-soft)}
+.event{padding:6px 0;border-bottom:1px dotted #8a6a4a44;font-size:13px}
+.k2-panel a{color:#8a4a22}
+.k2-panel details{margin-top:14px;font-size:13px;color:var(--k2-ink-soft)}
+.k2-panel summary{cursor:pointer}
+.k2-panel pre{white-space:pre-wrap;font-size:10px;max-height:240px;overflow:auto}
+.paper-memory{padding:12px 14px;border-left:2px solid #b0884e;color:var(--k2-ink);line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 
-/* Hint refresh belongs inside the writing field, below the primary action. */
-.wishInput{display:flex;position:relative;flex:1;min-width:0}.wishInput input{width:100%;padding-right:42px!important;min-height:38px}.wishInput.has-draft input{padding-right:9px!important}.wish-reroll{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:#b8ac9d;opacity:.68;backdrop-filter:none;transition:color .15s,opacity .15s,background .15s}.wish-reroll svg{width:17px;height:17px}.wish-reroll:hover,.wish-reroll:focus-visible{color:#edcfa5;opacity:1;background:#d7b7850a}.wish-reroll[hidden]{display:none}@media(prefers-reduced-motion:reduce){.wish-reroll{transition:none}}
+/* Things that used to float over the town are mirrored onto the reply slip instead. */
+#toast,#reactionFeedback,.reaction-cue,#publicPreviewNote{display:none!important}
 
-button:disabled{cursor:default;opacity:.46}#send:disabled{opacity:.65}#poem:disabled{color:#c9b9a6;opacity:.85}
-</style><script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script></head><body>
-<div id="world" aria-label="纸雕小镇实时三维画面"></div>
-<header><div><span class="eyebrow">借风町 · 微观世界</span><h1 title="今宵，把心情说给小镇听。">今宵</h1><p>说一句话，让小镇回应你。</p></div><nav><button id="language" type="button">English</button><button id="sound" aria-pressed="true">声音开</button><button id="pause">暂停</button><button id="resetView">回到全景</button><button id="inspect">小镇手记</button></nav></header>
-<div id="loading" role="status"><span class="spinner"></span><h2>正在展开纸雕小镇</h2><p id="loadText">准备模型、纸张与灯火…</p></div>
-<aside id="panel" hidden><button id="closePanel" aria-label="关闭手记">×</button><h2>小镇手记</h2><label for="actorPicker">看看谁的日常</label><select id="actorPicker"><option value="">整个小镇</option></select><p id="selection">点一下小镇里的居民或物件。</p><div id="actions"></div><p><a href="./assets/action-list.html" target="_blank" rel="noopener" style="color:#dfb879;font-size:12px">查看完整动作总表 ↗</a></p><h3>正在发生</h3><div id="events"></div><details><summary>画面清晰度</summary><p><button data-quality="smooth">流畅</button> <button data-quality="fine">细腻</button></p><p class="scope-note">两档保持同样的模型、光影与动作。</p></details><details id="nameNote"><summary>关于名字</summary><p>Koyoi，今宵。名字取自日语「今宵」，意思是今夜。晚风、灯火与街坊的日常，组成一个会回应你话语的小世界。</p><p><a href="https://kotobank.jp/word/今宵-505038" target="_blank" rel="noopener">读一读“今宵” ↗</a></p></details><details><summary>运行检查</summary><pre id="diagnostics"></pre></details></aside>
-<div id="toast" role="status" aria-live="polite"></div>
-<footer><form id="poemForm"><label for="poem">想给小镇带来什么？</label><div class="inputRow"><div class="wishInput"><input id="poem" autocomplete="off" maxlength="600" placeholder="比如：让风慢一点，留一盏灯等晚归的人。"><button id="rerollWish" class="wish-reroll" type="button" aria-label="换一句灵感" title="换一句灵感" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M19.2 8a7.8 7.8 0 1 0 .3 7M19.2 8V3.8M19.2 8H15" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><button id="send" type="submit">寄给小镇</button></div></form><div class="examples"><button data-wish="dawn">借一缕晨光</button><button data-wish="snow">看纸雪飘落</button><button data-wish="market">逛逛晚市</button><button data-wish="festival">等一场花火</button></div><div class="undoRow"><button id="undo" disabled title="恢复上一组意愿，已经走过的路不会倒带">撤回刚才的变化</button></div><div class="status"><span id="mode">本地小镇 · 加载中</span><span id="saveStatus">网页关闭后暂停</span></div></footer>
-<script>window.BORROWED_WIND_STATIC=true;</script><script type="module" src="./src/main.mjs?v=cp54-town-wishes-58d8f3d5e521"></script></body></html>
+/* Narrow and portrait-phone screens: one calm card instead of the town. */
+.k2-phone{display:none}
+@media (max-width:699.98px){
+ body>*:not(.k2-phone){display:none!important}
+ .k2-phone{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;padding:28px;background:radial-gradient(120% 80% at 50% 30%,#3a3346,#1a1522 70%)}
+ .k2-phone__card{max-width:360px;padding:30px 28px 26px;border-radius:4px;background:var(--k2-washi);color:var(--k2-ink);box-shadow:0 18px 50px #000a;border-top:5px solid var(--k2-brass);font-size:18px;line-height:1.5;text-align:center;text-wrap:pretty}
+ .k2-phone__card p{margin:0 0 12px}
+ .k2-phone__mark{font-family:var(--k2-display);font-weight:var(--k2-mark-weight);font-size:40px!important;line-height:1;letter-spacing:var(--k2-mark-track);margin-bottom:14px!important}
+}
+/* The static no-API preview hides the free-text form; on this page the tape stays (typed wishes then get the
+   existing offline receipt from spoken-decision.mjs), because the ledge has no other place to write. */
+.k2-tapeform[hidden]{display:flex}
+</style><link rel="stylesheet" href="./src/ui2/ledge.css"><link rel="stylesheet" href="./src/ui2/plate-console.css"><link rel="preload" as="image" type="image/webp" href="ui2/board.webp" fetchpriority="low" media="not (((min-resolution:2dppx) and (min-width:1427px)) or ((min-resolution:1.5dppx) and (min-width:1903px)) or (min-width:2854px))"><link rel="preload" as="image" type="image/webp" href="ui2/hd/board.webp" fetchpriority="low" media="(min-resolution:2dppx) and (min-width:1427px), (min-resolution:1.5dppx) and (min-width:1903px), (min-width:2854px)"><script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script><script>window.BORROWED_WIND_STATIC=true;</script><script type="module" src="./src/ui2/boot.mjs"></script></head><body class="k2">
+<div id="world" aria-label="The live paper town"></div>
+<div class="k2-frame-probe" aria-hidden="true"></div>
+<img class="k2-poster" alt="" aria-hidden="true" decoding="async" fetchpriority="low"><script>document.currentScript.previousElementSibling.src=document.documentElement.classList.contains("k2-opening")?"ui2/poster-box.jpg":"ui2/poster.jpg"</script>
+<div class="k2-shade" aria-hidden="true"></div>
+
+<div class="k2-veil" id="k2-veil">
+ <div class="k2-veil__paper" aria-hidden="true"></div>
+ <div class="k2-veil__stage">
+  <p class="k2-veil__mark k2-mark" aria-hidden="true"><span class="k2-mark__word">Koyoi</span><svg class="k2-mark__swash" viewBox="0 0 220 30" preserveAspectRatio="none" aria-hidden="true"><path d="M3.5 9.2C9 15.6 22 21.4 44 22.6 86 24.6 136 20 176 14.4 192 12.1 206 9.4 216.5 5.6 205.6 10.8 191.6 14.4 176.4 16.8 135.8 23.2 86 27.4 43.6 25.2 21 24 8.4 17.4 3.5 9.2Z"/><path d="M200.6 4.4C204.6 2.4 209.6 1.6 213.6 2.6 210.4 3.4 206.6 4.6 203.6 6.2Z" opacity=".75"/></svg><svg class="k2-mark__star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.2C10.6 6.9 13.1 9.4 18.8 10 13.1 10.6 10.6 13.1 10 18.8 9.4 13.1 6.9 10.6 1.2 10 6.9 9.4 9.4 6.9 10 1.2Z"/></svg></p>
+  <p class="k2-veil__promise">Say anything. <span class="k2-veil__nb">The town will answer</span> in its own way.</p>
+  <p class="k2-veil__sub">A paper town in a music box — it listens.</p>
+  <div class="k2-feeder" aria-hidden="true"><div class="k2-feeder__gate"><div class="k2-feeder__tape"><span class="k2-feeder__paper"></span><span class="k2-feeder__holes"></span></div><span class="k2-feeder__lip"></span></div><span class="k2-feeder__slot"></span></div>
+  <div class="k2-veil__fail" hidden><p>The town could not unfold this time.</p><button class="k2-veil__retry" type="button">Try again</button></div>
+ </div>
+</div>
+<header class="k2-top">
+ <h1 class="k2-wordmark k2-mark" aria-label="Koyoi"><span class="k2-mark__word">Koyoi</span><svg class="k2-mark__swash" viewBox="0 0 220 30" preserveAspectRatio="none" aria-hidden="true"><path d="M3.5 9.2C9 15.6 22 21.4 44 22.6 86 24.6 136 20 176 14.4 192 12.1 206 9.4 216.5 5.6 205.6 10.8 191.6 14.4 176.4 16.8 135.8 23.2 86 27.4 43.6 25.2 21 24 8.4 17.4 3.5 9.2Z"/><path d="M200.6 4.4C204.6 2.4 209.6 1.6 213.6 2.6 210.4 3.4 206.6 4.6 203.6 6.2Z" opacity=".75"/></svg><svg class="k2-mark__star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.2C10.6 6.9 13.1 9.4 18.8 10 13.1 10.6 10.6 13.1 10 18.8 9.4 13.1 6.9 10.6 1.2 10 6.9 9.4 9.4 6.9 10 1.2Z"/></svg></h1>
+ <p class="k2-sr">Little lives in the evening breeze</p>
+</header>
+
+<section class="k2-ledge" aria-label="The music box ledge">
+ <div class="k2-board" aria-hidden="true"><span class="k2-board__band k2-board__band--m"></span><span class="k2-board__band k2-board__band--s"></span></div>
+ <svg class="k2-rim" aria-hidden="true" focusable="false"><defs></defs><g class="k2-rim__shade"></g><g class="k2-rim__bands"></g></svg>
+ <div class="k2-progress" aria-hidden="true"><span></span></div>
+ <button class="k2-crank" type="button" aria-label="Look inside the box" title="Look inside the box"><span class="k2-crank__boss" aria-hidden="true"></span><span class="k2-crank__arm" aria-hidden="true"></span></button>
+ <div class="k2-window k2-window--left" role="button" tabindex="-1" aria-label="Look inside the box"><span class="k2-window__life"></span></div>
+ <div class="k2-ledge__center">
+  <div class="k2-tags" role="group" aria-label="Pull a tag for a wish">
+   <button class="k2-tag k2-tag--lantern" type="button" data-k2-wish="lantern" aria-label="Lantern tag: Let paper lanterns brighten a gentle night."><span class="k2-tag__swing"><span class="k2-tag__cord"></span><span class="k2-tag__card"></span><span class="k2-tag__pin"></span><span class="k2-tag__img"></span></span></button>
+   <button class="k2-tag k2-tag--firework" type="button" data-k2-wish="festival" aria-label="Firework tag: Night draws in as neighbors find a view of the fireworks."><span class="k2-tag__swing"><span class="k2-tag__cord"></span><span class="k2-tag__card"></span><span class="k2-tag__pin"></span><span class="k2-tag__img"></span></span></button>
+   <button class="k2-tag k2-tag--snow" type="button" data-k2-wish="snow" aria-label="Snow tag: Paper snow falls on the town."><span class="k2-tag__swing"><span class="k2-tag__cord"></span><span class="k2-tag__card"></span><span class="k2-tag__pin"></span><span class="k2-tag__img"></span></span></button>
+   <button class="k2-tag k2-tag--bowl" type="button" data-k2-wish="market" aria-label="Steaming bowl tag: The night market opens."><span class="k2-tag__swing"><span class="k2-tag__cord"></span><span class="k2-tag__card"></span><span class="k2-tag__pin"></span><span class="k2-tag__img"></span></span></button>
+  </div>
+  <form id="poemForm" class="k2-tapeform" autocomplete="off" novalidate>
+   <div class="k2-rack" aria-hidden="true"></div>
+   <div class="k2-tape">
+    <div class="k2-tape__track">
+     <div class="k2-tape__strip">
+      <span class="k2-tape__mid" aria-hidden="true"></span><span class="k2-tape__end" aria-hidden="true"></span><span class="k2-tape__left" aria-hidden="true"></span>
+      <label class="k2-sr" for="poem">Your words for the town</label>
+      <input id="poem" class="k2-tape__input" maxlength="600" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-describedby="k2-tape-help">
+      <span class="k2-tape__hint" aria-hidden="true"></span>
+      <span class="k2-tape__caret" aria-hidden="true"></span>
+      <span class="k2-tape__holes" aria-hidden="true"></span>
+     </div>
+     <span class="k2-tape__shade" aria-hidden="true"></span>
+    </div>
+    <button id="rerollWish" class="wish-reroll k2-wheel" type="button" aria-label="Another idea" title="Another idea" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="k2-wheel-hub" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff2c6"/><stop offset=".5" stop-color="#cc9b45"/><stop offset="1" stop-color="#5a3a0d"/></radialGradient></defs><circle cx="12" cy="12" r="10.6" fill="#7a5318"/><g stroke="#f0d08a" stroke-width="1.15" stroke-linecap="round"><path d="M12 1.9V4.4"/><path d="M12 1.9V4.4" transform="rotate(20 12 12)"/><path d="M12 1.9V4.4" transform="rotate(40 12 12)"/><path d="M12 1.9V4.4" transform="rotate(60 12 12)"/><path d="M12 1.9V4.4" transform="rotate(80 12 12)"/><path d="M12 1.9V4.4" transform="rotate(100 12 12)"/><path d="M12 1.9V4.4" transform="rotate(120 12 12)"/><path d="M12 1.9V4.4" transform="rotate(140 12 12)"/><path d="M12 1.9V4.4" transform="rotate(160 12 12)"/><path d="M12 1.9V4.4" transform="rotate(180 12 12)"/><path d="M12 1.9V4.4" transform="rotate(200 12 12)"/><path d="M12 1.9V4.4" transform="rotate(220 12 12)"/><path d="M12 1.9V4.4" transform="rotate(240 12 12)"/><path d="M12 1.9V4.4" transform="rotate(260 12 12)"/><path d="M12 1.9V4.4" transform="rotate(280 12 12)"/><path d="M12 1.9V4.4" transform="rotate(300 12 12)"/><path d="M12 1.9V4.4" transform="rotate(320 12 12)"/><path d="M12 1.9V4.4" transform="rotate(340 12 12)"/></g><circle cx="12" cy="12" r="7.4" fill="url(#k2-wheel-hub)"/><circle cx="12" cy="12" r="2.2" fill="#5a3a0d"/><path d="M12 6.2A5.8 5.8 0 0 1 17.6 10.6" fill="none" stroke="#fff4d0" stroke-width=".9" stroke-opacity=".8" stroke-linecap="round"/></svg></button>
+   </div>
+   <div class="k2-slot">
+    <span class="k2-slot__feed" aria-hidden="true"></span>
+    <span class="k2-slot__mouth" aria-hidden="true"></span>
+    <span class="k2-slot__plate" aria-hidden="true"></span>
+    <span class="k2-slot__deep" aria-hidden="true"></span>
+    <span class="k2-slot__lip" aria-hidden="true"></span>
+    <span class="k2-slot__breath" aria-hidden="true"></span>
+    <button id="send" class="k2-sr" type="submit" tabindex="-1">Send to the town</button>
+   </div>
+   <div class="k2-reply">
+    <span class="k2-reply__plate" aria-hidden="true"></span>
+    <div class="k2-reply__mouth"><div class="k2-slip" role="status" aria-live="polite" aria-atomic="true"><span class="k2-slip__title"></span><span class="k2-slip__text"></span><span class="k2-slip__note"></span></div></div>
+   </div>
+   <p id="k2-tape-help" class="k2-sr">Press Enter to send. Once the town shows a pale suggestion, Enter on an empty tape plays it.</p>
+  </form>
+  <button class="k2-horn" type="button" aria-label="Hold to speak" aria-describedby="k2-horn-tip"><span class="k2-horn__img" aria-hidden="true"></span><span class="k2-horn__mouth" aria-hidden="true"></span><span id="k2-horn-tip" class="k2-horn__tip" role="tooltip">Hold to speak</span></button>
+ </div>
+ <div class="k2-window k2-window--right" role="button" tabindex="-1" aria-label="Look inside the box"><span class="k2-window__life"></span></div>
+ <span class="k2-ledge__room" aria-hidden="true"></span><span class="k2-ledge__air" aria-hidden="true"></span>
+</section>
+
+<div class="k2-corner">
+ <button id="sound" class="k2-pill" type="button" aria-pressed="true">Sound on</button>
+ <button class="k2-knob" type="button" aria-expanded="false" aria-controls="k2-drawer" aria-label="Open the drawer: journal, activities, view and picture"><span aria-hidden="true"></span></button>
+ <div id="k2-drawer" class="k2-drawer" role="region" aria-label="Drawer" hidden>
+  <div class="k2-drawer__tabs" role="tablist" aria-label="Drawer"><button id="k2-tab-box" class="k2-drawer__tab" type="button" role="tab" aria-selected="true" aria-controls="k2-drawer-box">The box</button><button id="k2-tab-journal" class="k2-drawer__tab" type="button" role="tab" aria-selected="false" aria-controls="panel">Journal</button></div>
+  <div id="k2-drawer-box" class="k2-drawer__body" role="tabpanel" aria-labelledby="k2-tab-box">
+  <div class="k2-drawer__section"><p class="k2-drawer__label">The town</p><div class="k2-drawer__row"><button id="inspect" type="button">Town journal</button><button id="pause" type="button">Pause</button><button id="undo" type="button" disabled title="Restore the last set of wishes; paths already walked do not rewind">Undo the last wish</button></div></div>
+  <div class="k2-drawer__section"><p class="k2-drawer__label">View</p><div class="k2-drawer__row k2-drawer__row--view"><button id="resetView" type="button">Whole town</button></div></div>
+  <div class="k2-drawer__section"><p class="k2-drawer__label">Quick wishes</p><div class="examples k2-drawer__row"><button type="button" data-wish="dawn">First light</button><button type="button" data-wish="snow">Paper snow</button><button type="button" data-wish="market">Market glow</button><button type="button" data-wish="festival">Sky in bloom</button></div></div>
+  <div class="k2-drawer__section"><p class="k2-drawer__label">Picture</p><div class="k2-drawer__row"><button type="button" data-quality="smooth">Smooth</button><button type="button" data-quality="fine">Fine</button></div></div>
+  <div class="status k2-drawer__status"><span id="mode">Local town · unfolding</span><span id="saveStatus">Life pauses when you leave</span></div>
+  <button id="language" type="button" hidden>中文</button>
+  </div>
+  <aside id="panel" class="k2-panel k2-drawer__body" role="tabpanel" aria-labelledby="k2-tab-journal" hidden><button id="closePanel" type="button" aria-label="Close the journal">×</button><h2>Town journal</h2><label for="actorPicker">See whose day it is</label><select id="actorPicker"><option value="">The whole town</option></select><p id="selection">Tap a resident or an object in the town.</p><div id="actions"></div><p><a href="./assets/action-list.html" target="_blank" rel="noopener">Every action the town knows ↗</a></p><h3>Happening now</h3><div id="events"></div><details id="nameNote"><summary>About the name</summary><p>Koyoi is Japanese for “this evening”. Evening wind, lamplight and neighbors’ days make a small world that answers your words.</p><p><a href="https://kotobank.jp/word/今宵-505038" target="_blank" rel="noopener">Read about “koyoi” ↗</a></p></details><details><summary>Running checks</summary><pre id="diagnostics"></pre></details></aside>
+ </div>
+</div>
+
+
+<div id="toast" role="status"></div>
+<div id="loading" class="k2-sr" role="status"><span id="loadText">Unfolding the paper town…</span></div>
+
+<div class="k2-phone" role="note"><div class="k2-phone__card"><p class="k2-phone__mark">Koyoi</p><p>Koyoi is a little music-box town made for a larger screen.</p><p>Please visit on a laptop, a desktop, or an iPad held sideways — the town will be waiting, lamps lit.</p></div></div>
+</body></html>

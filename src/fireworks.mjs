@@ -1,7 +1,9 @@
-import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {FIREWORK_FOCUS} from './event-design.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs';
+import {FIREWORK_FOCUS} from './event-design.mjs';
 import * as THREE from 'three';
 // One GPU draw for all rockets, glowing red/gold heads and curved trailing sparks.
+// VF4: each burst's colour stays on roofs and paving and fades over about 1.2 s (the flash itself is unchanged).
+const LINGER=1.35,LINGER_PEAK=.72;
 export function createFireworks(scene,camera,renderer){
  const effects=new THREE.Scene();
  const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion),forward=camera.getWorldDirection(new THREE.Vector3());
@@ -19,9 +21,9 @@ export function createFireworks(scene,camera,renderer){
  const geometry=new THREE.BufferGeometry();for(const [name,size]of [['position',3],['ray',3],['center',3],['color',3],['timing',4],['size',1]])geometry.setAttribute(name,new THREE.Float32BufferAttribute(arrays[name],size));
  const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending,toneMapped:false,uniforms:{uTime:{value:0},uStop:{value:100},uPixel:{value:renderer.getPixelRatio()}},vertexShader:`
  attribute vec3 ray,center,color;attribute vec4 timing;attribute float size;uniform float uTime,uStop,uPixel;varying vec3 vColor;varying float vAlpha;
- void main(){float age=uTime-timing.x-timing.y;float sparkOn=step(0.,age)*step(timing.x-(timing.z<.5?.95:0.),uStop);vec3 p=center;float alpha=0.;
+ void main(){float age=uTime-timing.x-timing.y;float sparkOn=step(0.,age)*step(timing.x-(timing.z<.5?${FIREWORK_FLIGHT}:0.),uStop);vec3 p=center;float alpha=0.;
  if(timing.z<.5){float radius=timing.w*(1.-exp(-max(0.,age)*.74));p+=ray*radius;p.y-=.025*age*age;alpha=sparkOn*pow(max(0.,1.-age/4.8),1.05)*exp(-timing.y*1.35);}
- else{float progress=clamp(age/.95,0.,1.);p-=ray*(1.-progress)*timing.w;alpha=sparkOn*step(age,.95)*(1.-timing.y);}
+ else{float progress=clamp(age/${FIREWORK_FLIGHT},0.,1.);p-=ray*(1.-progress)*timing.w;alpha=sparkOn*step(age,${FIREWORK_FLIGHT})*(1.-timing.y);}
  vColor=color;vAlpha=alpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=max(1.,size*uPixel)*(alpha>.001?1.:0.);
  }`,fragmentShader:`varying vec3 vColor;varying float vAlpha;void main(){vec2 p=gl_PointCoord*2.-1.;float diamond=abs(p.x)+abs(p.y);float craft=1.-smoothstep(.15,.78,diamond);float halo=exp(-3.8*dot(p,p))*.42;float alpha=(craft+halo)*vAlpha;if(alpha<.002)discard;gl_FragColor=vec4(vColor,min(.98,alpha*2.0));
 #include <colorspace_fragment>
@@ -30,6 +32,8 @@ export function createFireworks(scene,camera,renderer){
  const haloMaterial=material.clone();haloMaterial.uniforms=material.uniforms;haloMaterial.blending=THREE.AdditiveBlending;haloMaterial.vertexShader=material.vertexShader.replace('size*uPixel','size*uPixel*3.2');haloMaterial.fragmentShader=`varying vec3 vColor;varying float vAlpha;void main(){vec2 p=gl_PointCoord*2.-1.;float alpha=exp(-5.*dot(p,p))*vAlpha*.15;if(alpha<.002)discard;gl_FragColor=vec4(vColor,alpha);
 #include <colorspace_fragment>
 }`;const glow=new THREE.Points(geometry,haloMaterial);glow.frustumCulled=false;effects.add(glow);sparks.renderOrder=2;glow.renderOrder=1;
- const reflected=new THREE.PointLight(0xff3910,0,18,2);reflected.position.set(FIREWORK_FOCUS[0],4,-FIREWORK_FOCUS[1]);scene.add(reflected);
- return {render(){const clear=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(effects,camera);renderer.autoClear=clear;},update(s){const active=s.festivalUntil>s.time;const elapsed=s.time-(s.festivalStarted||0);sparks.visible=active;glow.visible=active;material.uniforms.uTime.value=elapsed;material.uniforms.uStop.value=s.festivalStop===null?100:(s.festivalStop-s.festivalStarted);let pulse=0;for(const at of times)if(at<=material.uniforms.uStop.value)pulse+=Math.exp(-Math.pow((elapsed-at-.12)/.22,2));reflected.intensity=active?Math.min(14,pulse*10):0;},particleCount:arrays.size.length};
+ // VF3: the reflected light reads at town scale: higher over the plaza side, slower falloff, tinted by each burst.
+ const reflected=new THREE.PointLight(0xff3910,0,26,1.1);reflected.name='festival firework reflection';reflected.position.set(FIREWORK_FOCUS[0]*.6,6.5,-FIREWORK_FOCUS[1]*.6);scene.add(reflected);const burstRed=new THREE.Color(0xff6040),burstGold=new THREE.Color(0xffb04a);
+ return {render(){const clear=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(effects,camera);renderer.autoClear=clear;},update(s){const active=s.festivalUntil>s.time;const elapsed=s.time-(s.festivalStarted||0);sparks.visible=active;glow.visible=active;material.uniforms.uTime.value=elapsed;material.uniforms.uStop.value=s.festivalStop===null?100:(s.festivalStop-s.festivalStarted);let pulse=0,gold=0;for(const [i,at] of times.entries())if(at<=material.uniforms.uStop.value){const u=elapsed-at-.12,p=u<0?Math.exp(-Math.pow(u/.14,2)):LINGER_PEAK*Math.exp(-u/LINGER)+(1-LINGER_PEAK)*Math.exp(-Math.pow(u/.32,2));pulse+=p;if(i%4===1)gold+=p;}reflected.color.copy(burstRed).lerp(burstGold,pulse?gold/pulse:0);// PL2: the linger only follows a show that happened (festivalStarted unset made the idle town flash red at burst times)
+reflected.intensity=active||(s.festivalStarted>0&&s.festivalUntil>0&&pulse>.02)?Math.min(8.5,pulse*7.4):0;},particleCount:arrays.size.length};
 }

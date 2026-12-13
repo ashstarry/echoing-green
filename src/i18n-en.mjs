@@ -1,4 +1,4 @@
-import {CRAFT_EN} from './craft-english.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {CRAFT_EN} from './craft-english.mjs';
 // Source strings remain stable in the simulation and saves. Only presentation is translated.
 export const EN=Object.fromEntries(`
 言外=Echoing Green
@@ -9,6 +9,7 @@ export const EN=Object.fromEntries(`
 纸雕小镇实时三维画面=Live 3D paper-cut town
 声音关=Sound off
 声音开=Sound on
+点一下开声音=Click for sound
 暂停=Pause
 继续=Resume
 回到全景=Whole town
@@ -512,7 +513,7 @@ Object.assign(EN,Object.fromEntries(`
 花火升上夜空，街上的人抬起头。=Fireworks rise and the neighbors look up.
 花火落尽，有人鼓掌，有人和身边的人聊起来。=As the fireworks fade, some applaud and others begin to chat.
 人们慢慢散开，继续各自的晚间生活。=The neighbors drift apart and return to their evening lives.
-有人提起今晚的花火，居民开始寻找看得清的空位。=Word of tonight’s fireworks spreads; neighbors look for a good view.
+有人提起今晚的花火，居民开始寻找看得清的空位。=Word of the fireworks spreads; neighbors look for a good view.
 这一阵热闹渐渐过去，小镇回到日常。=The bustle fades and the town returns to everyday life.
 准备去下一处=Preparing to go somewhere else
 给别人留出通路，找个看得清的位置=Finding a clear view while leaving room for others
@@ -604,6 +605,15 @@ Object.assign(EN,{
  '小镇':'The town'
 });
 Object.assign(EN,Object.fromEntries(`
+放天灯=Release sky lanterns
+把手里的纸灯举向月亮。=Lift the paper lanterns toward the moon.
+盆踊=Bon dance
+围着灯树，随鼓声跳舞。=Follow the drum around the lantern tree.
+影绘戏=Shadow play
+远海=Far sea
+小镇东边的木匣屏风升起打开，纸海、灯塔和纸鱼。=A walnut screen rises beyond the east rim and opens onto a paper sea, a lighthouse and paper fish.
+让剪纸的龙在广场戏台上追月。=A paper dragon chases the moon across the plaza stage.
+雨伞次第开=Umbrella bloom
 孩子玩起来=Let the children play
 花园小孩走到空地，停稳后跳两下，再换个位置。=The children find an open space, hop a little, then move on.
 迎风放风筝=Fly the kite in the breeze
@@ -927,7 +937,7 @@ Object.assign(EN,{
   "把春天带进街角，让花和晚风先动起来。": "Bring spring to the lanes, beginning with flowers and the breeze."
 });
 
-Object.assign(EN,{"走向约定的地方":"Walking to the meeting place","把手里的物件搬过去":"Carrying something to its new place","拿起准备好的物件":"Picking up what is needed","把物件稳稳放好":"Setting it down carefully","把东西递给邻居":"Passing it to a neighbor","接过邻居递来的东西":"Receiving something from a neighbor","打开门迎接归人":"Opening the door for a welcome","招呼归来的邻居":"Welcoming a returning neighbor","擦干椅子和台面":"Drying seats and surfaces","把折好的花和摆设展开":"Unfolding flowers and decorations","看看刚刚准备好的街角":"Enjoying the newly arranged corner","等邻居走近":"Waiting for a neighbor to arrive","留一盏灯，迎一个归人":"A light and a welcome at the door","街坊一起准备今晚的欢喜":"Neighbors prepare a little joy for tonight","雨后，生活重新开张":"Life begins again after rain","花开与晚风走进街角":"Blossoms and a breeze reach the lanes"});
+Object.assign(EN,{"走向约定的地方":"Walking to the meeting place","把手里的物件搬过去":"Carrying something to its new place","拿起准备好的物件":"Picking up what is needed","把物件稳稳放好":"Setting it down carefully","把东西递给邻居":"Passing it to a neighbor","接过邻居递来的东西":"Receiving something from a neighbor","打开门迎接归人":"Opening the door for a welcome","招呼归来的邻居":"Welcoming a returning neighbor","擦干椅子和台面":"Drying seats and surfaces","把折好的花和摆设展开":"Unfolding flowers and decorations","看看刚刚准备好的街角":"Enjoying the newly arranged corner","等邻居走近":"Waiting for a neighbor to arrive","留一盏灯，迎一个归人":"A light and a welcome at the door","街坊一起准备今晚的欢喜":"Neighbors prepare a little joy together","雨后，生活重新开张":"Life begins again after rain","花开与晚风走进街角":"Blossoms and a breeze reach the lanes"});
 
 Object.assign(EN,{
   "低身邀玩、轻快小跑，再停下摇尾": "Bow to play, trot a little, then wag the tail",

@@ -1,4 +1,4 @@
-import {actionSubjects} from './action-subjects.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {actionSubjects} from './action-subjects.mjs';
 
 // Keep the overview unless the user chooses a closer view. For a small paper
 // or neighborhood task, that view should follow a real worker, not a landmark.

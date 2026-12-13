@@ -1,6 +1,6 @@
-import {requestLocalDestination} from './local-walkers.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {PROFILES} from './community.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {stableUnit,varied} from './cadence.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {requestLocalDestination} from './local-walkers.mjs';
+import {PROFILES} from './community.mjs';
+import {stableUnit,varied} from './cadence.mjs';
 // Counts refer to distinct, executable intentions, not interpolation frames or body parts.
 export const RESIDENT_ACTIONS={
  walk_street:{label:'沿街走到另一处',duration:60,navTask:'stroll'},
@@ -94,6 +94,7 @@ function canAct(s,id,action){if(s.passengers?.[id]&&s.passengers[id].phase!=='wa
  if(action==='feed_pond'&&s.weather==='rain')return false;
  return true;
 }
+const SEA_PAIR=['resident.water_visitor','resident.water_companion'];
 function choose(s,id,r){const p=PROFILES[id],cap=RESIDENT_CAPABILITIES[id];let candidates;
  if(s.weather==='rain')candidates=p.role==='read'?['close_book','warm_hands','watch_sky']:p.role==='vendor'?['cover_food','wipe_counter']:id==='resident.water_companion'?['umbrella_open']:['brush_coat','warm_hands','converse'];
  else if(s.weather==='snow')candidates=['warm_hands','watch_sky','brush_coat'];
@@ -115,17 +116,25 @@ export function advanceResidentActions(s,dt,routes={}){for(const[id,r]of Object.
  r.bookOpen+=(r.bookTarget-r.bookOpen)*Math.min(1,dt*2.6);
  r.umbrella+=(r.umbrellaTarget-r.umbrella)*Math.min(1,dt*2.6);
  if(s.residents[id]?.craftLock||s.actors.find(a=>a.id===id)?.interactionLock||s.eventGuests?.[id]?.active||s.sceneEvent?.slots?.[id]!==undefined&&['gather','active','closing'].includes(s.sceneEvent.phase)&&!r.requested&&!r.queuedByUser){r.action=null;r.clock=0;r.nextAt=s.time+.5;continue;}
+ // VF5b: while the far sea is out, the bridge pair finish their small gesture and then lean on the rail (set-piece view).
+ if((s.setPiece?.kind==='sea'||s.retiringPiece?.kind==='sea')&&SEA_PAIR.includes(id)&&!r.requested&&!r.queuedByUser){if(r.action&&!(r.cancelRemaining>0))r.cancelRemaining=.65;if(!r.action){r.nextAt=Math.max(r.nextAt,s.time+.5);continue;}}
  if(r.action){const def=RESIDENT_ACTIONS[r.action];if(r.contextWeather!==s.weather){r.contextWeather=s.weather;if(def.navTask&&s.weather==='rain'&&def.navTask!=='shelter'){r.queued=r.action;r.queuedByUser=r.requested;r.action=null;r.nextAt=s.time+.25;continue;}if(id==='resident.quiet_reader'&&s.weather==='rain')r.bookTarget=0;if(!def.route&&!def.navTask&&PROFILES[id].role!=='diner'&&!['sip_tea','taste_food','feed_pond','look_pond'].includes(r.action))r.cancelRemaining=.65;}
   // Finish the small gesture before switching. Walking always owns the limbs.
   const cancelling=r.cancelRemaining>0;if(cancelling)r.cancelRemaining=Math.max(0,r.cancelRemaining-dt);else r.clock=Math.min(def.duration,r.clock+dt);const walker=s.localWalkers?.[id];const actor=s.actors.find(a=>a.id===id);const finished=cancelling&&r.cancelRemaining===0?true:def.route?walker&&!walker.clip&&walker.anchor===walker.goal:def.navTask?actor?.task===def.navTask&&actor.reservation!==null&&!actor.path.length&&actor.mode==='idle'&&(def.navTask!=='chat'||!!actor.chatPartner)&&(def.navTask!=='listen'||s.effectiveMusic==='play'):r.clock>=def.duration;if(finished){const holder=s.actors.find(a=>a.id===id);if(holder){holder.localActionUntil=Math.min(holder.localActionUntil||0,s.time);if(cancelling)holder.wait=Math.min(holder.wait,varied([.25,1.4],id,r.cycle));}if(def.route&&r.requested)walker.holdUntil=s.time+varied([18,30],id,r.cycle);r.lastAction=r.action;r.completed++;r.action=null;r.clock=0;r.nextAt=s.time+(cancelling?.25:varied([2,5],id,r.cycle));if(r.requested)r.requested=false;}continue;
  }
  if(s.sceneEvent?.kind==='festival'&&['gather','active'].includes(s.sceneEvent.phase)&&s.actors.some(a=>a.id===id&&a.mobile)&&!r.queuedByUser&&!r.requested){r.nextAt=Math.max(r.nextAt,s.time+.5);continue;}
  if(s.time<r.nextAt)continue;const action=r.queued||choose(s,id,r);if(!canAct(s,id,action)){r.nextAt=s.time+.4;continue;}
- r.action=action;r.clock=0;r.requested=!!r.queuedByUser;r.queuedByUser=false;r.queued=null;r.cycle++;r.cancelRemaining=0;r.contextWeather=s.weather;if(RESIDENT_ACTIONS[action].route){const walker=s.localWalkers[id],target=RESIDENT_ACTIONS[action].destination||({landing:'terrace',terrace:'street',street:'landing'}[walker.anchor]||Object.keys(routes[id].anchors).find(k=>k!==walker.anchor));requestLocalDestination(s,id,target,routes);}
+ const p=s.actors.find(a=>a.id===id)?.p||s.residents[id].restPosition;
+ if(p&&Object.entries(s.residentActions).some(([other,b])=>{
+  if(b.startedTick!==s.tick||b.action!==action)return false;
+  const v=s.actors.find(a=>a.id===other)?.p||s.residents[other].restPosition;
+  return v&&Math.hypot(p[0]-v[0],p[1]-v[1])<=2;
+ })){r.queued=action;r.nextAt=s.time+dt;continue;}
+ r.startedTick=s.tick;r.action=action;r.clock=0;r.requested=!!r.queuedByUser;r.queuedByUser=false;r.queued=null;r.cycle++;r.cancelRemaining=0;r.contextWeather=s.weather;if(RESIDENT_ACTIONS[action].route){const walker=s.localWalkers[id],target=RESIDENT_ACTIONS[action].destination||({landing:'terrace',terrace:'street',street:'landing'}[walker.anchor]||Object.keys(routes[id].anchors).find(k=>k!==walker.anchor));requestLocalDestination(s,id,target,routes);}
  r.reason=r.requested?'接到你的安排':s.weather==='rain'?'雨来了，换一种合适的活动':s.weather==='snow'?'下雪了，先暖暖手再看看雪':s.worldEvent?.phase==='show'?'听见花火，回应夜空里的热闹':'按自己的兴趣做一会儿';if(id==='resident.quiet_reader'&&action==='sip_tea')r.bookTarget=0;if(action==='read_pages')r.bookTarget=1;if(action==='close_book')r.bookTarget=0;
  if(RESIDENT_ACTIONS[action].propAction)r.umbrellaTarget=RESIDENT_ACTIONS[action].propAction==='open'?1:0;
  const a=s.actors.find(a=>a.id===id);if(a&&RESIDENT_ACTIONS[action].navTask){a.manual=false;a.manualActivity=RESIDENT_ACTIONS[action].navTask;a.activityUntil=s.time+90;a.path=[];a.reservation=null;a.target=null;a.taskRevision=-1;a.wait=.1;a.localActionUntil=0;}else if(a){a.wait=Math.max(a.wait,RESIDENT_ACTIONS[action].duration+.4);a.localActionUntil=s.time+RESIDENT_ACTIONS[action].duration;}
- if(action==='feed_pond'){s.pondFeeding={owner:id,started:s.time+2.5,until:s.time+11,target:[8.7,-1.6,.62]};}
+ if(action==='feed_pond'){s.pondFeeding={owner:id,started:s.time+2.5,until:s.time+11,target:[8.7,-1.440846673,.62]};}
  }}
 export function validateResidentActions(s){if(!s.residentActions||Object.keys(s.residentActions).length!==Object.keys(PROFILES).length)throw Error('角色动作存档不完整');for(const[id,r]of Object.entries(s.residentActions)){if(!RESIDENT_CAPABILITIES[id]||r.action&&!RESIDENT_CAPABILITIES[id].includes(r.action)||r.queued&&!RESIDENT_CAPABILITIES[id].includes(r.queued)||!['clock','cycle','nextAt','completed','umbrella','umbrellaTarget','bookOpen','bookTarget'].every(k=>Number.isFinite(r[k]))||r.clock<0||r.umbrella<0||r.umbrella>1)throw Error('角色动作存档无效');}}
 

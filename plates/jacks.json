@@ -1,0 +1,81 @@
+{
+ "note": "middle tubes of the four jacks; a cylinder from base_three up by length, moving up by half the stage lift",
+ "jacks": [
+  {
+   "name": "FL",
+   "base_three": [
+    -5.6084,
+    -4.8,
+    8.246
+   ],
+   "radius": 0.36,
+   "collar_radius": 0.41,
+   "length": 3.58,
+   "rise": "y = base + lift * 0.5",
+   "colour_linear": [
+    0.86,
+    0.62,
+    0.26
+   ],
+   "metallic": 1.0,
+   "roughness": 0.28
+  },
+  {
+   "name": "FR",
+   "base_three": [
+    8.6727,
+    -4.8,
+    5.211
+   ],
+   "radius": 0.36,
+   "collar_radius": 0.41,
+   "length": 3.58,
+   "rise": "y = base + lift * 0.5",
+   "colour_linear": [
+    0.86,
+    0.62,
+    0.26
+   ],
+   "metallic": 1.0,
+   "roughness": 0.28
+  },
+  {
+   "name": "BL",
+   "base_three": [
+    -9.163,
+    -4.8,
+    -8.4805
+   ],
+   "radius": 0.36,
+   "collar_radius": 0.41,
+   "length": 3.58,
+   "rise": "y = base + lift * 0.5",
+   "colour_linear": [
+    0.86,
+    0.62,
+    0.26
+   ],
+   "metallic": 1.0,
+   "roughness": 0.28
+  },
+  {
+   "name": "BR",
+   "base_three": [
+    5.118,
+    -4.8,
+    -11.5154
+   ],
+   "radius": 0.36,
+   "collar_radius": 0.41,
+   "length": 3.58,
+   "rise": "y = base + lift * 0.5",
+   "colour_linear": [
+    0.86,
+    0.62,
+    0.26
+   ],
+   "metallic": 1.0,
+   "roughness": 0.28
+  }
+ ]
+}

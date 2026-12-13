@@ -1,34 +1,66 @@
-import {lanternDisplay} from './lantern-scene.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {actionAvailability} from './action-availability.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {requestSceneEvent,eventKind} from './scene-events.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {requestCloud} from './local-cloud.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {interactionStep} from './interaction-sequence.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {RESIDENT_ACTIONS} from './resident-actions.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {PROFILES} from './community.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {retractPiece} from './set-pieces.mjs';
+import {startCurtain,staggerStarts,startBow} from './ensemble.mjs';
+import {lanternDisplay} from './lantern-scene.mjs';
+import {actionAvailability} from './action-availability.mjs';
+import {closeRunningEvent,requestSceneEvent,eventKind} from './scene-events.mjs';
+import {requestCloud} from './local-cloud.mjs';
+import {interactionStep} from './interaction-sequence.mjs';
+import {RESIDENT_ACTIONS} from './resident-actions.mjs';
+import {PROFILES} from './community.mjs';
+import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs';
 const terminal=j=>['done','cancelled','failed'].includes(j.status);
 export const INPUT_IDLE_SECONDS=2.8;
-export const inputBusy=s=>['listening','running','closing'].includes(s.inputSession?.phase);
-export function beginInput(s,items=[],{source='menu',listening=false}={}){if(inputBusy(s))return{accepted:false,reason:'busy'};for(const item of items){const a=actionAvailability(s,item);if(!a.available)throw Error(a.reason);}for(const item of items)if(item.kind==='resident'&&RESIDENT_ACTIONS[item.action]?.pose){const a=s.actors.find(a=>a.id===item.target),r=s.residentActions[item.target];if(a?.mobile&&!s.eventGuests?.[item.target]?.active){a.path=[];a.speed=0;a.actualSpeed=0;a.wait=.2;a.mode='idle';a.reservation=a.node;a.localActionUntil=0;a.manualActivity=null;}if(r?.action&&!RESIDENT_ACTIONS[r.action]?.route&&!RESIDENT_ACTIONS[r.action]?.navTask)r.cancelRemaining=.45;}const id='input-'+s.tick+'-'+s.revision;s.inputSession={id,source,phase:listening?'listening':'running',started:s.time,activeAt:s.time,lastProgress:s.time,lastSample:s.time-.25,items:structuredClone(items),observed:{},tracked:{},progressSamples:0,requestIds:[],baseStops:s.movers?.['bicycle.street_bicycle']?.completedStops||0};return{accepted:true,id};}
-export function activateInput(s,items,requestId){const q=s.inputSession;if(!q)return;q.phase='running';q.activeAt=s.time;q.lastProgress=s.time;q.items=structuredClone(items);const kind=eventKind(Object.fromEntries(items.filter(i=>i.kind==='macro').map(i=>[i.target,i.action])));q.expectedSceneKind=kind;if(kind&&s.sceneEvent?.next?.kind===kind){q.sceneId=s.sceneEvent.next.id;q.transitionId=s.sceneEvent.id;}else if(kind&&s.sceneEvent?.kind===kind&&!['closing','release'].includes(s.sceneEvent.phase))q.sceneId=s.sceneEvent.id;if(requestId)q.requestIds.push(requestId);}
-export function abortInput(s,reason='not_applied'){if(s.inputSession){s.inputSession.phase='done';s.inputSession.ended=s.time;s.inputSession.outcome=reason;}}
-export function runInput(s,items,run,options={}){const opened=beginInput(s,items,options);if(!opened.accepted)throw Error('小镇还在回应上一句话，请等这一段结束。');try{const result=run();if(result?.accepted===false){abortInput(s,result.reason);return result;}activateInput(s,items,result?.receipt?.id);return result;}catch(error){abortInput(s,'not_applied');throw error;}}
-function stopOwned(s,q){
+export const scenePlaying=s=>['listening','running','closing'].includes(s.inputSession?.phase);
+export const inputBusy=s=>scenePlaying(s)&&s.inputSession.unlockedAt==null;
+export function beginInput(s,items=[],{source='menu',listening=false}={}){if(inputBusy(s))return{accepted:false,reason:'busy'};for(const item of items){const a=actionAvailability(s,item);if(!a.available)throw Error(a.reason);}const afterglow=s.inputSession?.unlockedAt!=null&&scenePlaying(s)?s.inputSession:null;
+ for(const item of items)if(item.kind==='resident'&&RESIDENT_ACTIONS[item.action]?.pose){const a=s.actors.find(a=>a.id===item.target),r=s.residentActions[item.target];if(a?.mobile&&!s.eventGuests?.[item.target]?.active){a.path=[];a.speed=0;a.actualSpeed=0;a.wait=.2;a.mode='idle';a.reservation=a.node;a.localActionUntil=0;a.manualActivity=null;}if(r?.action&&!RESIDENT_ACTIONS[r.action]?.route&&!RESIDENT_ACTIONS[r.action]?.navTask)r.cancelRemaining=.45;}const id='input-'+s.tick+'-'+s.revision;s.inputSession={id,source,weatherAtAcceptance:s.weather,...(afterglow?{afterglow}:{}),phase:listening?'listening':'running',started:s.time,activeAt:s.time,lastProgress:s.time,lastSample:s.time-.25,items:structuredClone(items),observed:{},tracked:{},progressSamples:0,requestIds:[],baseStops:s.movers?.['bicycle.street_bicycle']?.completedStops||0};if(listening)s.inputSession.listenStarts=staggerStarts(s,s.inputSession,true);return{accepted:true,id};}
+export function supersedeAfterglow(s){
+ const q=s.inputSession;
+ if(q?.afterglow){stopOwned(s,q.afterglow,true);delete q.afterglow;}
+}
+export function activateInput(s,items,requestId,options={}){const q=s.inputSession;if(!q)return;
+ // Keep the wet foreground alive until its successor is ready. stopOwned would
+ // issue a clear-weather cancellation before the protected request takes effect.
+ const keepWeather=options.plan?.staging?.guard.weatherUnchanged;
+ const only=options.plan?.staging?.guard.othersUnchanged;
+ if(only||keepWeather&&['rain','snow'].includes(s.sceneEvent?.kind))delete q.afterglow;
+ else supersedeAfterglow(s);
+ q.phase='running';q.activeAt=s.time;q.lastProgress=s.time;q.items=structuredClone(items);let kind=eventKind(Object.fromEntries(items.filter(i=>i.kind==='macro').map(i=>[i.target,i.action])));const plan=options.plan;
+ if(plan?.staging){
+  q.staging=plan.staging;q.replyLine=plan.summary;q.selectedPiece=plan.pieceKind;
+  if(!q.staging.precise.length)kind=plan.event;
+  s.wishMemory.listenHistory=[...(s.wishMemory.listenHistory||[]),q.staging.show].slice(-2);
+  if(q.staging.show==='stillness'&&s.sceneEvent)closeRunningEvent(s,q.staging.guard.weatherUnchanged);
+ }
+ q.expectedSceneKind=kind;
+ if(!only)retractPiece(s);q.fallback=!!options.fallback;q.moodHint=options.mood||null;q.weatherAtAcceptance??=s.weather;if(!only)delete s.cueSheet;q.sourceText=options.sourceText||'';
+ startCurtain(s,kind,items,{...options,preserveOthers:options.preserveOthers||s.intentRuntime.jobs.some(j=>j.requestId===requestId&&j.preserveOthers)});
+ if(q.staging?.reading==='greeting'&&q.staging.show&&!q.staging.guard.othersUnchanged){
+  q.mood='greeting';q.showStartsAt=s.time+1.2;
+ }
+ if(q.staging?.guard.othersUnchanged)q.scoped=true;
+ if(q.staging?.show==='stillness')q.mood='quiet';
+ if(options.scenery)q.scenery=options.scenery;
+ else if(kind==='market'&&!q.scoped&&!options.preserveOthers)q.scenery={style:'kitchen',lamps:true,tint:false};
+ if(kind&&s.sceneEvent?.next?.kind===kind){q.sceneId=s.sceneEvent.next.id;q.transitionId=s.sceneEvent.id;}else if(kind&&s.sceneEvent?.kind===kind&&!['closing','release'].includes(s.sceneEvent.phase))q.sceneId=s.sceneEvent.id;if(requestId)q.requestIds.push(requestId);}
+export function abortInput(s,reason='not_applied'){if(s.inputSession?.afterglow){s.inputSession=s.inputSession.afterglow;return;}if(s.inputSession){if(s.setPiece?.id===s.inputSession.id)retractPiece(s);s.inputSession.phase='done';s.inputSession.ended=s.time;s.inputSession.outcome=reason;}}
+export function runInput(s,items,run,options={}){const opened=beginInput(s,items,options);if(!opened.accepted)throw Error('小镇还在回应上一句话，请等这一段结束。');try{supersedeAfterglow(s);const result=run();if(result?.accepted===false){abortInput(s,result.reason);return result;}activateInput(s,items,result?.receipt?.id,options);return result;}catch(error){abortInput(s,'not_applied');throw error;}}
+function stopOwned(s,q,replacing=false){
  if(q.items.some(i=>['cloud','weather'].includes(i.target))&&s.craftWorld.background?.started>=q.started-.1)s.craftWorld.background.phase='closing';
  if(q.sceneId&&s.sceneEvent?.next?.id===q.sceneId)s.sceneEvent.next=null;
  for(const j of s.intentRuntime.jobs)if(q.requestIds.includes(j.requestId)&&!terminal(j)){j.status='cancelled';j.reason='这一段互动已经收束';j.updated=s.time;}
  for(const item of q.items){if(item.kind==='resident'){const r=s.residentActions[item.target];if(r){r.queued=null;r.queuedByUser=false;if(r.action)r.cancelRemaining=.45;r.requested=false;}const a=s.actors.find(a=>a.id===item.target);if(a){a.manualActivity=null;a.activityUntil=s.time;a.localActionUntil=s.time;a.wait=Math.min(a.wait,.4);}}}
- if(q.sceneId&&s.sceneEvent?.id===q.sceneId){const e=s.sceneEvent;delete e.paperRepeat;delete e.craftRepeat;delete e.neighborhoodNext;e.next=null;requestSceneEvent(s,{occasion:'ordinary',weather:'clear',festival:'quiet',craft:'rest',paper:'rest',neighborhood:'rest'},()=>{});e.until=Math.min(e.until,s.time+1.5);s.festivalAuto=false;}
+ if(q.sceneId&&s.sceneEvent?.id===q.sceneId&&s.sceneEvent.phase!=='release'){const e=s.sceneEvent;delete e.paperRepeat;delete e.craftRepeat;delete e.neighborhoodNext;e.next=null;requestSceneEvent(s,{occasion:'ordinary',weather:'clear',festival:'quiet',craft:'rest',paper:'rest',neighborhood:'rest'},()=>{});if(replacing)e.until=Math.min(e.until,s.time+2);s.festivalAuto=false;}
  for(const [name,w] of [['paper',s.paperWorld],['neighborhood',s.neighborhoodWorld],['craft',s.craftWorld]])if(w&&(w.eventId===q.sceneId||q.items.some(i=>i.kind==='macro'&&i.target===name)||name==='craft'&&q.items.some(i=>['weather','cloud'].includes(i.target))&&w.background?.started>=q.started-.1)){w.pending=null;for(const j of w.jobs||[])if(j.status==='running')j.cancelClock??=0;}
  if(q.items.some(i=>i.target==='cloud'))requestCloud(s,'rest');
  if(q.items.some(i=>i.target==='boat.pond_boat')&&s.boatJourney.phase!=='moored'&&s.objectControls['boat.pond_boat'])s.objectControls['boat.pond_boat']={...s.objectControls['boat.pond_boat'],action:'rest',target:0,started:s.time};
  if(q.items.some(i=>i.target==='animal.garden_fox')){const f=s.foxBehavior;if(f){f.command=null;f.completedControl=f.seenControl;if(f.phase==='walk'){f.route=null;f.phase='look';f.clock=0;f.duration=3;}}}
  if(q.items.some(i=>i.target==='journey')){s.trainJourney.stationHold=false;const d=s.craftWorld.delivery;if(d&&!['delivered','cancelled'].includes(d.phase))d.cancel=true;}
 }
-function close(s,q,outcome){if(q.phase==='closing')return;q.phase='closing';q.closingAt=s.time;q.outcome=outcome;stopOwned(s,q);}
+function close(s,q,outcome){if(q.phase==='closing')return;startBow(s,q);q.phase='closing';q.closingAt=s.time;q.outcome=outcome;stopOwned(s,q);}
 function sample(s,q){const values={},ids=new Set(q.items.filter(i=>i.kind==='resident').map(i=>i.target)),macro=new Set(q.items.filter(i=>i.kind==='macro').map(i=>i.target));
  const put=(key,value)=>{if(Number.isFinite(value))values[key]=value;},point=(key,p)=>p?.slice(0,3).forEach((v,k)=>put(key+k,v));
- const e=s.sceneEvent;if(e&&e.started>=q.started-.1&&!q.sceneId)q.sceneId=e.id;
+ const e=s.sceneEvent;if(e&&q.expectedSceneKind===e.kind&&e.started>=q.started-.1&&!q.sceneId)q.sceneId=e.id;
  const ownScene=!!e&&e.id===q.sceneId,transition=!!e&&e.id===q.transitionId;if(ownScene||transition){if(transition&&s.time-e.phaseAt<2.6)put('transition.props',s.time-e.phaseAt);for(const id of Object.keys({...e.slots,...e.returnSlots}))ids.add(id);for(const[id,g]of Object.entries(s.eventGuests||{}))if(g.active)ids.add(id);
   if(e.kind==='festival'&&s.festivalUntil>s.time){const age=s.time-s.festivalStarted,stop=s.festivalStop===null?Infinity:s.festivalStop-s.festivalStarted;if(FIREWORK_BURSTS.some(at=>at-FIREWORK_FLIGHT<=stop&&age>=at-FIREWORK_FLIGHT&&age<at+5.8))put('firework',Math.floor(age*4));}
   for(const kind of['rain','snow','cover'])put('weather.'+kind,s.eventWeather[kind]);
@@ -79,14 +111,25 @@ function hasWork(s,q){
  if(macro.has('cycling')&&s.movers['bicycle.street_bicycle'].tripState!=='parked'&&s.movers['bicycle.street_bicycle'].completedStops<=q.baseStops)return true;
  return false;
 }
-export function advanceInput(s,nav){const q=s.inputSession;if(!inputBusy(s)||q.phase==='listening')return;
+export function advanceInput(s,nav){const q=s.inputSession;if(!scenePlaying(s)||q.phase==='listening')return;
+ if(q.ripple&&q.unlockedAt==null){
+  const age=s.time-q.activeAt;
+  const direct=q.items.length===1&&q.items[0].kind==='resident'&&s.intentRuntime.jobs.some(j=>q.requestIds.includes(j.requestId)&&j.status==='done');
+  const lead=[s.paperWorld,s.craftWorld].find(w=>w?.eventId&&w.eventId===q.sceneId)?.jobs[0];
+  const keyStep={hang_note:'hang',share_note:'offer',tea_host:'offer',snack_host:'offer',give_parcel:'offer',keep_memory:'place',read_note:'read',collect_note:'stow'}[lead?.recipe];
+  if(age>=8-1e-8||!s.setPiece&&age>=3-1e-8&&(direct||lead?.history.includes(keyStep)))q.unlockedAt=s.time;
+ }
  if(q.phase==='running'&&!q.sceneId){const e=s.sceneEvent,kind=q.expectedSceneKind??eventKind(Object.fromEntries(q.items.filter(i=>i.kind==='macro').map(i=>[i.target,i.action])));if(kind&&e?.next?.kind===kind){q.sceneId=e.next.id;q.transitionId=e.id;}else if(kind&&e?.kind===kind&&!['closing','release'].includes(e.phase))q.sceneId=e.id;else if(e?.phase==='closing'&&q.items.some(i=>i.kind==='macro'&&['weather','festival','occasion'].includes(i.target)&&['clear','quiet','ordinary'].includes(i.action)))q.sceneId=e.id;}
 
- if(q.phase==='closing'){const packing=[s.paperWorld,s.neighborhoodWorld,s.craftWorld].some(w=>w?.jobs.some(j=>j.status==='running'&&j.cancelClock<2.5));const cloud=q.items.some(i=>i.target==='cloud')&&s.localCloud.phase!=='home',sky=q.sceneId&&s.festivalUntil>s.time,weather=q.sceneId&&Math.max(s.eventWeather.rain,s.eventWeather.snow)>.04,lantern=q.sceneId===s.sceneEvent?.id&&s.sceneEvent?.kind==='lantern'&&s.sceneEvent.phase==='closing';if(s.time-q.closingAt>2.6&&!packing&&!cloud&&!sky&&!weather&&!lantern){q.phase='done';q.ended=s.time;for(const a of s.actors)if(a.interactionLock&&!s.craftWorld.jobs.some(j=>j.id===a.interactionLock&&j.status==='running')){delete a.interactionLock;delete a.interactionDestination;}}return;}
+ if(q.phase==='closing'){const packing=[s.paperWorld,s.neighborhoodWorld,s.craftWorld].some(w=>w?.jobs.some(j=>j.status==='running'&&j.cancelClock<2.5));const cloud=q.items.some(i=>i.target==='cloud')&&s.localCloud.phase!=='home',sky=q.sceneId&&s.festivalUntil>s.time,weather=q.sceneId&&Math.max(s.eventWeather.rain,s.eventWeather.snow)>.04,lantern=q.sceneId===s.sceneEvent?.id&&s.sceneEvent?.kind==='lantern'&&s.sceneEvent.phase==='closing';if(s.time-q.closingAt>2.6&&!packing&&!cloud&&!sky&&!weather&&!lantern){q.phase='done';q.ended=s.time;for(const a of s.actors)if(a.interactionLock&&![s.craftWorld,s.paperWorld,s.neighborhoodWorld].some(w=>w.jobs.some(j=>j.id===a.interactionLock&&j.status==='running'))){delete a.interactionLock;delete a.interactionDestination;}}return;}
  if(s.time-q.lastSample<.2)return;q.lastSample=s.time;const values=sample(s,q);let changed=false;for(const[k,v]of Object.entries(values)){if(q.observed[k]!==undefined&&Math.abs(v-q.observed[k])>(k.includes('actor.')||['boat0','boat1','fox0','fox1'].includes(k)?.025:.015))changed=true;}q.observed=values;if(changed){q.lastProgress=s.time;q.progressSamples++;}
  const jobs=q.requestIds.flatMap(id=>s.intentRuntime.jobs.filter(j=>j.requestId===id));if(jobs.some(j=>j.status==='failed')){close(s,q,'stalled');return;}
  if(q.items.some(i=>i.target==='boat.pond_boat')&&s.boatJourney.blocked>1.8){close(s,q,'stalled');return;}
+ if(q.ripple&&q.unlockedAt==null)return;
+ if(q.sceneId&&s.sceneEvent?.id===q.sceneId&&s.sceneEvent.wish&&['festival','market','supper','rain','snow','quiet','music','reunion','lantern'].includes(s.sceneEvent.kind)&&['gather','active','closing'].includes(s.sceneEvent.phase))return;
  if(!hasWork(s,q)&&s.time-q.activeAt>2.0){close(s,q,q.progressSamples?'completed':'unchanged');return;}
+ if(q.unlockedAt!=null&&s.neighborhoodWorld.jobs.some(j=>j.status==='running'&&j.context.returningLantern))return;
+ if(q.unlockedAt!=null&&q.sceneId===s.sceneEvent?.id&&['active','gather'].includes(s.sceneEvent?.phase))return;
  if(s.time-q.lastProgress>INPUT_IDLE_SECONDS){close(s,q,q.progressSamples?'settled':'no_response');}
 }
 

@@ -1,5 +1,7 @@
-import {explicitWeather} from './explicit-intents.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {explicitScene} from './explicit-scenes.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {localStaging,compileStaging} from './sheet-v2.mjs';
+export function listenMode(query,stored){return (new URLSearchParams(query).get('listen')||stored)==='old'?'old':'v2';}
+import {explicitWeather} from './explicit-intents.mjs';
+import {explicitScene} from './explicit-scenes.mjs';
 
 // When the service is unreachable, acknowledge locally and identify that
 // fact in the receipt. An exact built-in scene can still execute as authored.
@@ -21,11 +23,31 @@ export function localWishReceipt(words,selected=null) {
   return {id:crypto.randomUUID(),model:null,ms:null,plan:{status:'change',summary,items,skipped:[],resolution:{source:'local-connection-response',choice}}};
 }
 
-export async function fetchSpokenDecision(url,words,original,current,{fetcher=fetch,offline=false}={}) {
+async function listenForSheet(url,original,current,{fetcher,offline,onLate}){
+ const local=()=>({id:crypto.randomUUID(),model:null,ms:null,plan:compileStaging(localStaging(original,current),current)});
+ if(offline)return local();
+ let timer,expired=false;
+ async function request(){
+  const response=await fetcher(url,{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({poem:original,state:current,listen:'v2'}),signal:AbortSignal.timeout(21000)});
+  if(!response.ok)throw Error('Sheet unavailable');
+  const data=await response.json();
+  if(!data.plan?.staging)throw Error('Invalid sheet');
+  if(expired&&data.plan.staging.source==='model')onLate(data.id);
+  return data;
+ }
+ const timeout=new Promise(resolve=>{timer=setTimeout(()=>{expired=true;resolve(null);},4000);});
+ try{return await Promise.race([request(),timeout])??local();}
+ catch{return local();}
+ finally{clearTimeout(timer);}
+}
+
+export async function fetchSpokenDecision(url,words,original,current,{fetcher=fetch,offline=false,listen='v2',onLate=()=>{}}={}) {
+  if(listen==='v2')return listenForSheet(url,original,current,{fetcher,offline,onLate});
   try {
     if(offline)throw new TypeError('Offline');
     const response=await fetcher(url,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({poem:words,state:current}),signal:AbortSignal.timeout(4500)});
+      body:JSON.stringify({poem:words,state:current,listen}),signal:AbortSignal.timeout(4500)});
     const data=await response.json();
     if(response.ok)return data;
     const error=new Error(data.error||'心愿暂时没有送到');

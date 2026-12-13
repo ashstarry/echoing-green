@@ -1,10 +1,10 @@
-import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {createDinerActionView} from './diner-action-view.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {makeArmSolver} from './arm-ik.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {handWorldPoint} from './prop-attachment.mjs';
+import {createDinerActionView} from './diner-action-view.mjs';
+import {makeArmSolver} from './arm-ik.mjs';
 import * as THREE from 'three';
-import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES} from './resident-actions.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {PROFILES} from './community.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {ease,legPose} from './motion.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES} from './resident-actions.mjs';
+import {PROFILES} from './community.mjs';
+import {ease,legPose} from './motion.mjs';
 const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,-1);
 const mix=(a,b,t)=>a+(b-a)*t;
 export function createResidentActionView({scene,entities,parts,sockets,localRoutes,support,dinerGestures,diningProps}){
@@ -140,7 +140,7 @@ export function createResidentActionView({scene,entities,parts,sockets,localRout
   }
  }
  dinerView.frame(s);
- const feeder=s.residentActions?.['resident.water_visitor'];crumb.visible=s.weather!=='rain'&&feeder?.action==='feed_pond'&&feeder.clock>1&&feeder.clock<7.5;if(crumb.visible){const start=handWorld('resident.water_visitor','right'),target=s.pondFeeding?.target||[8.7,-1.6,.62];for(let i=0;i<8;i++){const f=((feeder.clock-1)*.52+i*.08)%1,end=new THREE.Vector3(target[0]+Math.sin(i*2.4)*.20,target[2],-target[1]+Math.cos(i*1.8)*.13);dummy.position.copy(start).lerp(end,f);dummy.position.y+=Math.sin(f*Math.PI)*.36;dummy.scale.setScalar(f>.92?(1-f)/.08:1);dummy.updateMatrix();crumb.setMatrixAt(i,dummy.matrix);}crumb.instanceMatrix.needsUpdate=true;}
+ const feeder=s.residentActions?.['resident.water_visitor'];crumb.visible=s.weather!=='rain'&&feeder?.action==='feed_pond'&&feeder.clock>1&&feeder.clock<7.5;if(crumb.visible){const start=handWorld('resident.water_visitor','right'),target=s.pondFeeding?.target||[8.7,-1.440846673,.62];for(let i=0;i<8;i++){const f=((feeder.clock-1)*.52+i*.08)%1,end=new THREE.Vector3(target[0]+Math.sin(i*2.4)*.20,target[2],-target[1]+Math.cos(i*1.8)*.13);dummy.position.copy(start).lerp(end,f);dummy.position.y+=Math.sin(f*Math.PI)*.36;dummy.scale.setScalar(f>.92?(1-f)/.08:1);dummy.updateMatrix();crumb.setMatrixAt(i,dummy.matrix);}crumb.instanceMatrix.needsUpdate=true;}
  return active;
  }
  return{frame,props,observed:()=>Object.fromEntries(observed),handWorld};

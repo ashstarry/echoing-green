@@ -1,0 +1,100 @@
+{
+ "note": "the tin tram rebuilt (tram_build.py): replaces these batches of actors-hd.glb; same local frames; colours per vertex (paint x occlusion outside, ray-traced lamp light inside); material name = finish",
+ "finishes": {
+  "tram body": {
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "clearcoat": 0.8,
+   "tint": [
+    1.6,
+    1.3,
+    1.1
+   ]
+  },
+  "tram slit": {
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "clearcoat": 0.0,
+   "selfLit": 0.2
+  },
+  "tram roof": {
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "clearcoat": 0.2
+  },
+  "tram cream": {
+   "roughness": 0.5,
+   "metallic": 0.0,
+   "clearcoat": 0.3
+  },
+  "tram lit": {
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "clearcoat": 0.0,
+   "selfLit": 1.0
+  },
+  "tram lamp": {
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "clearcoat": 0.0,
+   "selfLit": 0.5
+  },
+  "tram glass": {
+   "roughness": 0.06,
+   "metallic": 0.0,
+   "clearcoat": 1.0,
+   "opacity": 0.1
+  },
+  "tram glint": {
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "clearcoat": 0.0,
+   "opacity": 0.2,
+   "selfLit": 0.08
+  }
+ },
+ "batches": {
+  "entity/tram.tram_car_front/body": {
+   "triangles": 25226,
+   "vertices": 50728,
+   "materials": [
+    "HD tram body",
+    "HD brass",
+    "HD tram cream",
+    "HD japanned black",
+    "HD tram roof",
+    "HD tram slit",
+    "HD tram lamp",
+    "HD tram lit",
+    "HD tram glass",
+    "HD tram glint"
+   ]
+  },
+  "entity/tram.tram_car_rear/body": {
+   "triangles": 26770,
+   "vertices": 53884,
+   "materials": [
+    "HD tram body",
+    "HD brass",
+    "HD tram cream",
+    "HD japanned black",
+    "HD tram roof",
+    "HD tram slit",
+    "HD tram lamp",
+    "HD tram lit",
+    "HD tram glass",
+    "HD tram glint"
+   ]
+  },
+  "part/tram.tram_car_front/passenger_door": {
+   "triangles": 1124,
+   "vertices": 2240,
+   "materials": [
+    "HD tram body",
+    "HD tram cream",
+    "HD brass",
+    "HD tram glass"
+   ]
+  }
+ }
+}

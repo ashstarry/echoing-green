@@ -1,11 +1,13 @@
-import {smallProps} from './small-props.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {smallProps} from './small-props.mjs';
 import * as THREE from 'three';
-import {makeArmSolver} from './arm-ik.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {interactionStep,INTERACTION_PRIMITIVES} from './interaction-sequence.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {HOME} from './neighborhood-world.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {makeArmSolver} from './arm-ik.mjs';
+import {handWorldPoint} from './prop-attachment.mjs';
+import {interactionStep,INTERACTION_PRIMITIVES} from './interaction-sequence.mjs';
+import {HOME} from './neighborhood-world.mjs';
+import {LANTERN_STATIONS} from './lantern-scene.mjs';
+import {lanternStickPose,lanternElbowPole,lanternStepProgress} from './lantern-carry.mjs';
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-export function createNeighborhoodView({scene,entities,parts,sockets}){
+export function createNeighborhoodView({shimmer=()=>1,scene,entities,parts,sockets}){
  const shared=smallProps(scene);
  const group=new THREE.Group();group.name='Neighborhood reusable props';group.userData.runtime_effect_id='effect.neighborhood_work';scene.add(group);
  const base=new Map([...parts].map(([id,o])=>[id,{p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()}])),solve=makeArmSolver({entities,parts,sockets,base}),objects=new Map(),cloths=new Map();
@@ -35,20 +37,35 @@ export function createNeighborhoodView({scene,entities,parts,sockets}){
  const doorway=new THREE.Group();doorway.name='postal_home_welcome_door';doorway.userData.runtime_effect_id='component.home_welcome_door';doorway.userData.entity_id='component.home_welcome_door';entities.set('component.home_welcome_door',doorway);doorway.position.set(HOME.door[0],HOME.door[2],-HOME.door[1]);doorway.rotation.y=HOME.yaw;scene.add(doorway);
  const recess=material('#473b31',{emissive:'#b56d2e',emissiveIntensity:.04});box(doorway,0,.59,-.015,.54,1.20,.045,recess);const leaves=[];
  for(const side of[-1,1]){const leaf=new THREE.Group();leaf.position.x=side*.135;doorway.add(leaf);box(leaf,0,.60,.018,.258,1.18,.035,mats.wood);box(leaf,0,.75,.040,.19,.70,.008,mats.cream);for(const y of[.46,.66,.86,1.06])box(leaf,0,y,.049,.21,.018,.012,mats.wood);box(leaf,0,.75,.05,.018,.70,.013,mats.wood);leaves.push({leaf,side});}for(const x of[-.285,.285])box(doorway,x,.60,.035,.035,1.26,.065,mats.wood);box(doorway,0,1.23,.035,.61,.04,.08,mats.wood);
- const windowMaterial=material('#d39d5a',{emissive:'#f2a142',emissiveIntensity:.1,transparent:true,opacity:.22,depthWrite:false});const window=new THREE.Mesh(new THREE.PlaneGeometry(.67,.85),windowMaterial);window.position.set(-5.415,1.465,1.435);window.rotation.y=25*Math.PI/180;scene.add(window);
+ const windowMaterial=material('#d39d5a',{emissive:'#f2a142',emissiveIntensity:.1,transparent:true,opacity:.22,depthWrite:false});const window=new THREE.Mesh(new THREE.PlaneGeometry(.67,.85),windowMaterial);window.position.set(-5.415,1.465,1.461291549);window.rotation.y=25*Math.PI/180;scene.add(window);
  const porchLamp=new THREE.Group();porchLamp.position.set(HOME.door[0]+.35,HOME.door[2]+1.12,-HOME.door[1]+.14);scene.add(porchLamp);round(porchLamp,0,0,0,.09,.21,mats.amber);round(porchLamp,0,.115,0,.105,.018,mats.wood);
- const borders=[];for(const [i,p]of [[-7.0,-2.75],[5.8,1.25],[6.6,2.7],[3.5,6.8]].entries())for(let j=0;j<3;j++)borders.push(...flower(group,p[0]+j*.16,.67,-p[1],i+j));
+ const borders=[];for(const [i,p]of [[-7,-2.776291549],[5.8,1.409153327],[6.6,2.859153327],[3.5,7.758281338]].entries())for(let j=0;j<3;j++)borders.push(...flower(group,p[0]+j*.16,.67,-p[1],i+j));
  const axis=new THREE.Vector3(1,0,0),temp=new THREE.Vector3(),q=new THREE.Quaternion();
  function head(id,pitch){const n=parts.get(id+'/anim_head'),b=base.get(id+'/anim_head');if(n&&b)n.quaternion.copy(b.q).multiply(q.setFromAxisAngle(axis,pitch));}
- function pose(j,s){const a=s.actors.find(a=>a.id===j.actor);if(!a)return;const step=interactionStep(j),action=j.cancelledPose||step?.action,c=j.cancelledPose?j.cancelClock:j.clock,p=s.neighborhoodWorld.props.find(p=>p.id===j.prop),id=j.actor;const duration=INTERACTION_PRIMITIVES[action]?.seconds||1,weight=['approach','carry','wait_for'].includes(action)?1:ease(c/.35);let left=null,right=null;
-  if(p?.location==='hand'&&p.owner===id){left=[-.19,.72,.28];right=[.19,.72,.28];}
-  if(['take','place','pack','stow','unfold'].includes(action)){const u=action==='take'?1-ease(c/duration):ease(c/duration);left=[-.18,.74-u*.25,.30+u*.12];right=[.18,.74-u*.25,.30+u*.12];head(id,.18*u);}
+ function pose(j,s){const a=s.actors.find(a=>a.id===j.actor);if(!a)return;const step=interactionStep(j),action=j.cancelledPose||step?.action,c=j.cancelledPose?j.cancelClock:j.clock,p=s.neighborhoodWorld.props.find(p=>p.id===j.prop),id=j.actor;const duration=(!j.cancelledPose&&step?.seconds)||INTERACTION_PRIMITIVES[action]?.seconds||1,weight=['approach','carry','wait_for'].includes(action)?1:ease(c/.35);let left=null,right=null;
+  const lantern=p?.mode==='lantern'&&LANTERN_STATIONS[p.stockSlot];
+  if(p?.location==='hand'&&p.owner===id&&!lantern){left=[-.19,.72,.28];right=[.19,.72,.28];}
+  if(['take','place','pack','stow','unfold'].includes(action)&&!lantern){const u=action==='take'?1-ease(c/duration):ease(c/duration);left=[-.18,.74-u*.25,.30+u*.12];right=[.18,.74-u*.25,.30+u*.12];head(id,.18*u);}
+  // A station lamp is a hand lantern on a short stick. The left hand goes to the stick and closes on it just below
+  // its eye, lifts it off the peg and holds it out (lantern-carry gives both the hand and the stick the same pose).
+  // The right hand (with its folded umbrella) stays free and makes the wave of welcome.
+  let lanternWeight=null,lanternPole=null;
+  const lanternTake=lantern&&step?.action==='take'&&p.location!=='hand';
+  if(lantern&&p.owner===id&&(p.location==='hand'||lanternTake)){
+   const e=entities.get(id),phase=lanternTake?'take':step?.action==='place'&&!j.cancelledPose?'place':'carry',pose=lanternStickPose(lantern,e,phase,lanternStepProgress(j,lanternTake?step.seconds||INTERACTION_PRIMITIVES.take.seconds:duration));
+   right=null;left=e.worldToLocal(pose.grip.clone()).toArray();lanternWeight=pose.reach;lanternPole=lanternElbowPole(pose.elbowOut);
+   // Reaching for the stick (and letting go of it after the place), the hand rises close in front of the body and
+   // then moves out to the stick above the lamp, so it never passes through the lamp that hangs below the stick.
+   if(pose.reach<1){const u=pose.reach,g=left,way=[[-.24,.49,.12],[-.15,.66,.10],[-.14,.86,.15],g],k=Math.min(2.999,u*3),i=Math.floor(k),t=ease(k-i);
+    left=way[i].map((v,n)=>v+(way[i+1][n]-v)*t);lanternWeight=Math.min(1,u*4);}
+   if(phase!=='carry')head(id,-.12*pose.reach);
+  }
   if(action==='wipe'){left=[-.18,.54,.35];right=[.10+Math.sin(c*5)*.16,.55,.42];head(id,.2);}
-  if(action==='open'){right=[.24,.79,.43];head(id,.10);}
-  if(action==='welcome'){left=[-.20,.74,.25];right=[.27,.95+Math.sin(c*4)*.05,.22];head(id,.10*Math.sin(c*1.3));}
+  if(action==='open'&&lanternWeight==null){right=[.24,.79,.43];head(id,.10);}
+  if(action==='welcome'){if(lanternWeight!=null)right=[.27,.95+Math.sin(c*4)*.05,.22];else{left=[-.20,.74,.25];right=[.27,.95+Math.sin(c*4)*.05,.22];}head(id,.10*Math.sin(c*1.3));}
   if(action==='offer'||action==='receive'){left=[-.17,.79,.40];right=[.17,.79,.40];head(id,.12);}
   if(action==='admire'){left=[-.17,.65,.25];right=[.20,.78,.25];head(id,-.1);}
-  if(left)solve(id,'left',left,weight);if(right)solve(id,'right',right,weight);
+  if(left)solve(id,'left',left,lanternWeight??weight,lanternPole);if(right)solve(id,'right',right,weight);
   let cloth=cloths.get(id);if(!cloth){cloth=new THREE.Mesh(cube,mats.blue);cloth.scale.set(.22,.01,.18);group.add(cloth);cloths.set(id,cloth);}cloth.visible=action==='wipe';if(cloth.visible){handWorldPoint({entities,parts,sockets},id,'right',cloth.position);cloth.quaternion.copy(entities.get(id).getWorldQuaternion(q));}
  }
  return{group,ids:['effect.neighborhood_work','component.home_welcome_door'],frame(s){const w=s.neighborhoodWorld;if(!w)return;for(const c of cloths.values())c.visible=false;for(const j of w.jobs.filter(j=>j.status==='running'))pose(j,s);
@@ -59,7 +76,7 @@ export function createNeighborhoodView({scene,entities,parts,sockets}){
    const open=action==='unfold'?ease(clock/3.2):p.unfold?1:.05;for(const petal of o.petals)petal.rotation.x=-1.22*(1-open)+Math.sin(s.time*1.2+petal.rotation.y)*.04*open;
   }
   for(const [id,o]of objects)if(!w.props.some(p=>p.id===id)){group.remove(o.root);entities.delete(o.root.userData.entity_id);objects.delete(id);}
-  for(const {leaf,side}of leaves)leaf.position.x=side*(.135+w.door*.23);recess.emissiveIntensity=.04+w.window*.32;windowMaterial.opacity=.10+w.window*.24;windowMaterial.emissiveIntensity=.10+w.window*.38;porchLamp.scale.setScalar(.85+w.window*.15);
+  for(const {leaf,side}of leaves)leaf.position.x=side*(.135+w.door*.23);recess.emissiveIntensity=.04+w.window*.32;windowMaterial.opacity=.10+w.window*.24;windowMaterial.emissiveIntensity=(.10+w.window*.38)*shimmer(s,window.position.x,window.position.z);porchLamp.scale.setScalar(.85+w.window*.15);
   for(const petal of borders){petal.parent.visible=w.bloom>.015;petal.rotation.x=-1.22*(1-w.bloom)+Math.sin(s.time*1.25+petal.rotation.y)*.06*w.bloom;}
  },snapshot:()=>({props:objects.size,doorway:true})};
 }

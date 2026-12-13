@@ -1,0 +1,9490 @@
+{
+ "variety": true,
+ "note": "geometry-only upgrade for the batches of town.glb with the same batch_key; same local frames; colours per vertex; material name = finish",
+ "finishes": {
+  "figure paint": {
+   "roughness": 0.42,
+   "metallic": 0.0,
+   "clearcoat": 0.3
+  },
+  "figure felt": {
+   "roughness": 0.95,
+   "metallic": 0.0,
+   "clearcoat": 0.0
+  },
+  "enamel": {
+   "roughness": 0.24,
+   "metallic": 0.0,
+   "clearcoat": 1.0
+  },
+  "painted tin": {
+   "roughness": 0.35,
+   "metallic": 0.0,
+   "clearcoat": 0.6
+  },
+  "brass": {
+   "roughness": 0.3,
+   "metallic": 1.0,
+   "clearcoat": 0.0
+  },
+  "japanned black": {
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "clearcoat": 0.8
+  },
+  "steel": {
+   "roughness": 0.3,
+   "metallic": 1.0,
+   "clearcoat": 0.0
+  },
+  "glass": {
+   "roughness": 0.08,
+   "metallic": 0.0,
+   "clearcoat": 0.0
+  },
+  "wood": {
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "clearcoat": 0.1
+  },
+  "paper": {
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "clearcoat": 0.0
+  }
+ },
+ "batches": {
+  "entity/kite.plaza_kite/body": {
+   "entity": "kite.plaza_kite",
+   "triangles": 32,
+   "materials": [
+    "paper"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.2889653742313385,
+     -0.08101337403059006,
+     -0.9000000953674316
+    ],
+    [
+     0.2842365801334381,
+     0.09629874676465988,
+     0.42999976873397827
+    ]
+   ]
+  },
+  "part/kite.plaza_kite/tether": {
+   "entity": "kite.plaza_kite",
+   "triangles": 24,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2330324649810791,
+     0.00264585018157959,
+     -1.8108857870101929
+    ],
+    [
+     0.0020170211791992188,
+     0.023865073919296265,
+     -0.3695211410522461
+    ]
+   ]
+  },
+  "entity/weather.cp02_paper_cloud/body": {
+   "entity": "weather.cp02_paper_cloud",
+   "triangles": 660,
+   "materials": [
+    "glow Cloud | softly filled paper"
+   ],
+   "sources": 15,
+   "local_bounds": [
+    [
+     -1.4200003147125244,
+     -0.43000054359436035,
+     -0.0174998939037323
+    ],
+    [
+     1.4300000667572021,
+     1.0199992656707764,
+     0.087500661611557
+    ]
+   ]
+  },
+  "part/umbrella.carried_umbrella/fold_canopy": {
+   "entity": "umbrella.carried_umbrella",
+   "triangles": 8,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.5600004196166992,
+     -0.5600000023841858,
+     -0.15000009536743164
+    ],
+    [
+     0.5600004196166992,
+     0.5600000023841858,
+     0.11999988555908203
+    ]
+   ]
+  },
+  "entity/umbrella.carried_umbrella/body": {
+   "entity": "umbrella.carried_umbrella",
+   "triangles": 64,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.0852423906326294,
+     -0.12069729715585709,
+     -1.242113471031189
+    ],
+    [
+     0.014000000432133675,
+     0.014000000432133675,
+     0.09999960660934448
+    ]
+   ]
+  },
+  "part/weather.cp02_paper_cloud/rain": {
+   "entity": "weather.cp02_paper_cloud",
+   "triangles": 1100,
+   "materials": [
+    "paper"
+   ],
+   "sources": 25,
+   "local_bounds": [
+    [
+     -0.9605765342712402,
+     -0.45350781083106995,
+     -4.7899980545043945
+    ],
+    [
+     1.1204774379730225,
+     -0.004078614991158247,
+     -0.2404160499572754
+    ]
+   ]
+  },
+  "entity/bicycle.cp07_parked_bicycle/body": {
+   "entity": "bicycle.cp07_parked_bicycle",
+   "triangles": 392,
+   "materials": [
+    "japanned black",
+    "wood"
+   ],
+   "sources": 10,
+   "local_bounds": [
+    [
+     -0.4636665880680084,
+     -0.19000005722045898,
+     0.28200000524520874
+    ],
+    [
+     0.6299998164176941,
+     0.18999993801116943,
+     0.8670000433921814
+    ]
+   ]
+  },
+  "part/bicycle.cp07_parked_bicycle/wheel_0": {
+   "entity": "bicycle.cp07_parked_bicycle",
+   "triangles": 688,
+   "materials": [
+    "steel",
+    "japanned black"
+   ],
+   "sources": 9,
+   "local_bounds": [
+    [
+     -0.3107839822769165,
+     -0.024000003933906555,
+     -0.31078457832336426
+    ],
+    [
+     0.3107852637767792,
+     0.024000003933906555,
+     0.31078463792800903
+    ]
+   ]
+  },
+  "part/bicycle.cp07_parked_bicycle/wheel_1": {
+   "entity": "bicycle.cp07_parked_bicycle",
+   "triangles": 688,
+   "materials": [
+    "steel",
+    "japanned black"
+   ],
+   "sources": 9,
+   "local_bounds": [
+    [
+     -0.31078454852104187,
+     -0.024000128731131554,
+     -0.31078457832336426
+    ],
+    [
+     0.3107846975326538,
+     0.023999888449907303,
+     0.31078463792800903
+    ]
+   ]
+  },
+  "entity/instrument.musician_guitar/body": {
+   "entity": "instrument.musician_guitar",
+   "triangles": 412,
+   "materials": [
+    "paper"
+   ],
+   "sources": 6,
+   "local_bounds": [
+    [
+     -0.5598920583724976,
+     -0.11146242916584015,
+     -0.38879984617233276
+    ],
+    [
+     0.23407071828842163,
+     0.13552328944206238,
+     0.09588849544525146
+    ]
+   ]
+  },
+  "entity/tram.tram_car_front/body": {
+   "entity": "tram.tram_car_front",
+   "triangles": 15154,
+   "materials": [
+    "enamel",
+    "wood",
+    "glow Lantern",
+    "painted tin",
+    "paper",
+    "glass",
+    "glow CP22 carriage amber paper lining",
+    "brass",
+    "glow LK tram bulb 2300K",
+    "japanned black"
+   ],
+   "sources": 75,
+   "local_bounds": [
+    [
+     -1.4143203496932983,
+     -0.5428204536437988,
+     0.0799999013543129
+    ],
+    [
+     1.4700000286102295,
+     0.5428199768066406,
+     1.648499846458435
+    ]
+   ]
+  },
+  "entity/tram.tram_car_rear/body": {
+   "entity": "tram.tram_car_rear",
+   "triangles": 13942,
+   "materials": [
+    "enamel",
+    "wood",
+    "glow Lantern",
+    "painted tin",
+    "brass",
+    "glow LK tram bulb 2300K",
+    "japanned black",
+    "paper",
+    "glass"
+   ],
+   "sources": 71,
+   "local_bounds": [
+    [
+     -1.4143201112747192,
+     -0.5428197979927063,
+     0.0889999270439148
+    ],
+    [
+     1.4699997901916504,
+     0.5428202748298645,
+     1.648499846458435
+    ]
+   ]
+  },
+  "entity/bicycle.street_bicycle/body": {
+   "entity": "bicycle.street_bicycle",
+   "triangles": 1032,
+   "materials": [
+    "wood",
+    "japanned black",
+    "paper"
+   ],
+   "sources": 26,
+   "local_bounds": [
+    [
+     -0.4919999837875366,
+     -0.3349999785423279,
+     0.22449998557567596
+    ],
+    [
+     0.7000000476837158,
+     0.3349999487400055,
+     0.9269999861717224
+    ]
+   ]
+  },
+  "part/bicycle.street_bicycle/bicycle_wheel_rear": {
+   "entity": "bicycle.street_bicycle",
+   "triangles": 1288,
+   "materials": [
+    "japanned black",
+    "steel"
+   ],
+   "sources": 12,
+   "local_bounds": [
+    [
+     -0.3181867003440857,
+     -0.03666675090789795,
+     -0.31818655133247375
+    ],
+    [
+     0.31818634271621704,
+     0.036666594445705414,
+     0.31818655133247375
+    ]
+   ]
+  },
+  "part/bicycle.street_bicycle/bicycle_wheel_front": {
+   "entity": "bicycle.street_bicycle",
+   "triangles": 1288,
+   "materials": [
+    "japanned black",
+    "steel"
+   ],
+   "sources": 12,
+   "local_bounds": [
+    [
+     -0.3181867003440857,
+     -0.03666660562157631,
+     -0.31818655133247375
+    ],
+    [
+     0.31818634271621704,
+     0.036666739732027054,
+     0.31818655133247375
+    ]
+   ]
+  },
+  "entity/fish.pond_fish_0/body": {
+   "entity": "fish.pond_fish_0",
+   "triangles": 20,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.21466203033924103,
+     -0.07230403274297714,
+     -0.04500000178813934
+    ],
+    [
+     0.21466194093227386,
+     0.07230476289987564,
+     0.04500000178813934
+    ]
+   ]
+  },
+  "entity/fish.pond_fish_1/body": {
+   "entity": "fish.pond_fish_1",
+   "triangles": 20,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.21466194093227386,
+     -0.07230477780103683,
+     -0.04500000178813934
+    ],
+    [
+     0.21466203033924103,
+     0.07230401784181595,
+     0.04500000178813934
+    ]
+   ]
+  },
+  "part/fish.pond_fish_0/tail": {
+   "entity": "fish.pond_fish_0",
+   "triangles": 2,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.26000040769577026,
+     -0.1099996343255043,
+     0.0
+    ],
+    [
+     -0.0800003856420517,
+     0.1100003644824028,
+     0.03500000014901161
+    ]
+   ]
+  },
+  "part/fish.pond_fish_1/tail": {
+   "entity": "fish.pond_fish_1",
+   "triangles": 2,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2600002884864807,
+     -0.110000379383564,
+     0.0
+    ],
+    [
+     -0.08000029623508453,
+     0.10999961942434311,
+     0.03500000014901161
+    ]
+   ]
+  },
+  "part/resident.musician/anim_arm_left": {
+   "entity": "resident.musician",
+   "triangles": 1176,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.13165394961833954,
+     -0.4192585349082947,
+     -0.2556900084018707
+    ],
+    [
+     0.18836137652397156,
+     0.05744466185569763,
+     0.08504435420036316
+    ]
+   ]
+  },
+  "part/resident.musician/anim_arm_right": {
+   "entity": "resident.musician",
+   "triangles": 1176,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.09763655066490173,
+     -0.3692585527896881,
+     -0.07902688533067703
+    ],
+    [
+     0.3483615219593048,
+     0.05030584707856178,
+     0.0990263894200325
+    ]
+   ]
+  },
+  "entity/boat.pond_boat/body": {
+   "entity": "boat.pond_boat",
+   "triangles": 1227,
+   "materials": [
+    "wood",
+    "brass",
+    "paper"
+   ],
+   "sources": 13,
+   "local_bounds": [
+    [
+     -0.9249944090843201,
+     -0.3646334409713745,
+     -0.11000005900859833
+    ],
+    [
+     0.9549903273582458,
+     0.3646332025527954,
+     0.3819907307624817
+    ]
+   ]
+  },
+  "part/tram.tram_car_front/coupler": {
+   "entity": "tram.tram_car_front",
+   "triangles": 44,
+   "materials": [
+    "japanned black"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.077423095703125,
+     -0.023024307563900948,
+     -0.012000012211501598
+    ],
+    [
+     0.07742476463317871,
+     0.02302454598248005,
+     0.012000012211501598
+    ]
+   ]
+  },
+  "part/resident.cyclist/anim_arm_left": {
+   "entity": "resident.cyclist",
+   "triangles": 1160,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.12493541836738586,
+     -0.3816192150115967,
+     -0.3616200089454651
+    ],
+    [
+     0.054936278611421585,
+     0.12618423998355865,
+     0.07005824148654938
+    ]
+   ]
+  },
+  "part/resident.cyclist/anim_arm_right": {
+   "entity": "resident.cyclist",
+   "triangles": 1160,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.05493661016225815,
+     -0.3816191852092743,
+     -0.3616200089454651
+    ],
+    [
+     0.12493495643138885,
+     0.12618416547775269,
+     0.07005827128887177
+    ]
+   ]
+  },
+  "entity/resident.cyclist/body": {
+   "entity": "resident.cyclist",
+   "triangles": 2124,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.3138243854045868,
+     -0.3311809301376343,
+     0.10765455663204193
+    ],
+    [
+     0.189345121383667,
+     0.18934552371501923,
+     1.0397313833236694
+    ]
+   ]
+  },
+  "part/resident.cyclist/stop_shin": {
+   "entity": "resident.cyclist",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.205455020070076,
+     -0.3191772401332855,
+     -0.09456736594438553
+    ],
+    [
+     0.31454551219940186,
+     -0.03082224354147911,
+     0.15456753969192505
+    ]
+   ]
+  },
+  "part/resident.cyclist/anim_leg_left": {
+   "entity": "resident.cyclist",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.23000004887580872,
+     -0.3299998342990875,
+     -0.4424998462200165
+    ],
+    [
+     -0.11000004410743713,
+     -0.10999982059001923,
+     -0.36749985814094543
+    ]
+   ]
+  },
+  "part/resident.cyclist/stop_shoe": {
+   "entity": "resident.cyclist",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.21000048518180847,
+     -0.1599995195865631,
+     -0.1525000035762787
+    ],
+    [
+     0.33000048995018005,
+     0.06000048667192459,
+     -0.07750000804662704
+    ]
+   ]
+  },
+  "part/resident.cyclist/stop_thigh": {
+   "entity": "resident.cyclist",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.07069183140993118,
+     -0.33327627182006836,
+     0.09454643726348877
+    ],
+    [
+     0.2993086278438568,
+     0.03327696770429611,
+     0.4754534959793091
+    ]
+   ]
+  },
+  "part/boat.pond_boat/oar_left": {
+   "entity": "boat.pond_boat",
+   "triangles": 627,
+   "materials": [
+    "wood",
+    "japanned black",
+    "paper"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -1.0200003385543823,
+     -0.4899999499320984,
+     -0.09794502705335617
+    ],
+    [
+     0.2574082911014557,
+     0.13640476763248444,
+     0.07182198762893677
+    ]
+   ]
+  },
+  "part/boat.pond_boat/oar_right": {
+   "entity": "boat.pond_boat",
+   "triangles": 49,
+   "materials": [
+    "wood"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -1.0200002193450928,
+     -0.1364048719406128,
+     -0.09794502705335617
+    ],
+    [
+     0.2574082016944885,
+     0.48999977111816406,
+     0.017944863066077232
+    ]
+   ]
+  },
+  "part/resident.kite_child/anim_arm_left": {
+   "entity": "resident.kite_child",
+   "triangles": 108,
+   "materials": [
+    "paper"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.13500040769577026,
+     -0.15882031619548798,
+     -0.015030823647975922
+    ],
+    [
+     0.1002516895532608,
+     0.07796585559844971,
+     0.4100000262260437
+    ]
+   ]
+  },
+  "entity/water_lantern.pond_paper_lantern_0/body": {
+   "entity": "water_lantern.pond_paper_lantern_0",
+   "triangles": 564,
+   "materials": [
+    "glow CP12 glowing water-lantern paper 0",
+    "paper",
+    "glow CP13 gilded paper edge",
+    "wood"
+   ],
+   "sources": 19,
+   "local_bounds": [
+    [
+     -0.2472284585237503,
+     -0.24722841382026672,
+     -0.01600000075995922
+    ],
+    [
+     0.2472282499074936,
+     0.24722829461097717,
+     0.2639999985694885
+    ]
+   ]
+  },
+  "entity/water_lantern.pond_paper_lantern_1/body": {
+   "entity": "water_lantern.pond_paper_lantern_1",
+   "triangles": 564,
+   "materials": [
+    "glow CP12 glowing water-lantern paper 1",
+    "paper",
+    "glow CP13 gilded paper edge",
+    "wood"
+   ],
+   "sources": 19,
+   "local_bounds": [
+    [
+     -0.24722820520401,
+     -0.24722835421562195,
+     -0.016000060364603996
+    ],
+    [
+     0.2472285032272339,
+     0.24722835421562195,
+     0.26399993896484375
+    ]
+   ]
+  },
+  "entity/bird.paper_bird_0/body": {
+   "entity": "bird.paper_bird_0",
+   "triangles": 31,
+   "materials": [
+    "glow CP13 bird folded ivory",
+    "paper"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.48478344082832336,
+     -0.1599999964237213,
+     -0.0600009523332119
+    ],
+    [
+     0.30000191926956177,
+     0.1635378748178482,
+     0.1599990427494049
+    ]
+   ]
+  },
+  "entity/bird.paper_bird_1/body": {
+   "entity": "bird.paper_bird_1",
+   "triangles": 31,
+   "materials": [
+    "glow CP13 bird folded ivory",
+    "paper"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.4847863018512726,
+     -0.1599997580051422,
+     -0.05999999865889549
+    ],
+    [
+     0.29999905824661255,
+     0.1635381132364273,
+     0.1599999964237213
+    ]
+   ]
+  },
+  "entity/bird.paper_bird_2/body": {
+   "entity": "bird.paper_bird_2",
+   "triangles": 31,
+   "materials": [
+    "glow CP13 bird folded ivory",
+    "paper"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.4847853481769562,
+     -0.1599995195865631,
+     -0.05999999865889549
+    ],
+    [
+     0.30000001192092896,
+     0.1635383516550064,
+     0.1599999964237213
+    ]
+   ]
+  },
+  "part/bird.paper_bird_0/wing_left": {
+   "entity": "bird.paper_bird_0",
+   "triangles": 16,
+   "materials": [
+    "paper",
+    "glow CP13 bird folded ivory"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2503897547721863,
+     -0.6824818849563599,
+     0.05991637706756592
+    ],
+    [
+     0.23000191152095795,
+     0.0,
+     0.32999905943870544
+    ]
+   ]
+  },
+  "part/bird.paper_bird_0/wing_right": {
+   "entity": "bird.paper_bird_0",
+   "triangles": 16,
+   "materials": [
+    "paper",
+    "glow CP13 bird folded ivory"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2499980926513672,
+     -0.005944510456174612,
+     0.06999904662370682
+    ],
+    [
+     0.23418109118938446,
+     0.6800000071525574,
+     0.34173306822776794
+    ]
+   ]
+  },
+  "part/bird.paper_bird_1/wing_left": {
+   "entity": "bird.paper_bird_1",
+   "triangles": 16,
+   "materials": [
+    "paper",
+    "glow CP13 bird folded ivory"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2503926157951355,
+     -0.6824816465377808,
+     0.059917330741882324
+    ],
+    [
+     0.22999905049800873,
+     2.384185791015625e-07,
+     0.33000001311302185
+    ]
+   ]
+  },
+  "part/bird.paper_bird_1/wing_right": {
+   "entity": "bird.paper_bird_1",
+   "triangles": 16,
+   "materials": [
+    "paper",
+    "glow CP13 bird folded ivory"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2500009536743164,
+     -0.0059442720375955105,
+     0.07000000029802322
+    ],
+    [
+     0.23417823016643524,
+     0.6800002455711365,
+     0.34173402190208435
+    ]
+   ]
+  },
+  "part/bird.paper_bird_2/wing_left": {
+   "entity": "bird.paper_bird_2",
+   "triangles": 16,
+   "materials": [
+    "paper",
+    "glow CP13 bird folded ivory"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2503916621208191,
+     -0.6824814081192017,
+     0.059917330741882324
+    ],
+    [
+     0.23000000417232513,
+     4.76837158203125e-07,
+     0.33000001311302185
+    ]
+   ]
+  },
+  "part/bird.paper_bird_2/wing_right": {
+   "entity": "bird.paper_bird_2",
+   "triangles": 16,
+   "materials": [
+    "paper",
+    "glow CP13 bird folded ivory"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.25,
+     -0.005944033619016409,
+     0.07000000029802322
+    ],
+    [
+     0.23417918384075165,
+     0.6800004839897156,
+     0.34173402190208435
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_12": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.053548671305179596,
+     -0.16069911420345306,
+     1.108203649520874
+    ],
+    [
+     -0.03645052760839462,
+     -0.14930035173892975,
+     1.1317975521087646
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_13": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.036451004445552826,
+     -0.16069911420345306,
+     1.108203649520874
+    ],
+    [
+     0.0535491481423378,
+     -0.14930035173892975,
+     1.1317975521087646
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_12": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.05354941636323929,
+     -0.16069869697093964,
+     1.108203649520874
+    ],
+    [
+     -0.036451272666454315,
+     -0.14929993450641632,
+     1.1317975521087646
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_13": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.036450378596782684,
+     -0.1606987863779068,
+     1.108203649520874
+    ],
+    [
+     0.05354852229356766,
+     -0.14930002391338348,
+     1.1317975521087646
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_14": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 224,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.14999952912330627,
+     -0.1239997148513794,
+     1.0950005054473877
+    ],
+    [
+     0.15000049769878387,
+     0.13600027561187744,
+     1.265000581741333
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_14": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 224,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.15000081062316895,
+     -0.12399917840957642,
+     1.0950005054473877
+    ],
+    [
+     0.1499992161989212,
+     0.13600081205368042,
+     1.265000581741333
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_06": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.23224464058876038,
+     -0.18174317479133606,
+     0.6857617497444153
+    ],
+    [
+     -0.12775596976280212,
+     -0.058256588876247406,
+     0.7742392420768738
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_09": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.107756108045578,
+     -0.5967431664466858,
+     0.8557615876197815
+    ],
+    [
+     0.21224477887153625,
+     -0.47325655817985535,
+     0.94423907995224
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_06": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2122446894645691,
+     -0.5967427492141724,
+     0.8557615876197815
+    ],
+    [
+     -0.10775601863861084,
+     -0.4732561409473419,
+     0.94423907995224
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_09": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.1277550458908081,
+     -0.18174251914024353,
+     0.6857617497444153
+    ],
+    [
+     0.23224371671676636,
+     -0.05825593322515488,
+     0.7742392420768738
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_07": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2687946557998657,
+     -0.1637241095304489,
+     0.6950749158859253
+    ],
+    [
+     -0.1312044858932495,
+     -0.016275718808174133,
+     0.814926266670227
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_10": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.1164923757314682,
+     -0.508641242980957,
+     0.7985357046127319
+    ],
+    [
+     0.26350870728492737,
+     -0.21135829389095306,
+     0.9414650201797485
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_07": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.26350903511047363,
+     -0.5086408257484436,
+     0.7985357046127319
+    ],
+    [
+     -0.11649274080991745,
+     -0.21135787665843964,
+     0.9414650201797485
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_10": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.13120462000370026,
+     -0.1637233942747116,
+     0.6950749158859253
+    ],
+    [
+     0.26879480481147766,
+     -0.01627500168979168,
+     0.814926266670227
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_00": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06174258515238762,
+     -0.07174304872751236,
+     0.9210999608039856
+    ],
+    [
+     0.06174401938915253,
+     0.05174354463815689,
+     1.048900842666626
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_00": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06174300238490105,
+     -0.07174313813447952,
+     0.9210999608039856
+    ],
+    [
+     0.0617436021566391,
+     0.05174345523118973,
+     1.048900842666626
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_01": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.14499953389167786,
+     -0.11499964445829391,
+     0.5700004696846008
+    ],
+    [
+     0.14500048756599426,
+     0.11500035971403122,
+     0.7000004649162292
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_01": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.14500027894973755,
+     -0.1149994358420372,
+     0.5700004696846008
+    ],
+    [
+     0.14499974250793457,
+     0.11500056833028793,
+     0.7000004649162292
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_02": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.04499928653240204,
+     -0.14899975061416626,
+     0.8200002908706665
+    ],
+    [
+     0.04500071704387665,
+     -0.13099974393844604,
+     1.0000003576278687
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_02": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 12,
+   "materials": [
+    "glow CP13 gilded paper edge"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.04499988257884979,
+     -0.14899957180023193,
+     0.8200002908706665
+    ],
+    [
+     0.045000120997428894,
+     -0.13099956512451172,
+     1.0000003576278687
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_03": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.15249943733215332,
+     -0.37245213985443115,
+     0.12776847183704376
+    ],
+    [
+     -0.04749942570924759,
+     -0.24754726886749268,
+     0.6022325158119202
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_04": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.047500379383563995,
+     -0.3724522590637207,
+     0.12776847183704376
+    ],
+    [
+     0.15250039100646973,
+     -0.24754738807678223,
+     0.6022325158119202
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_03": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1524999737739563,
+     -0.3724521994590759,
+     0.12776847183704376
+    ],
+    [
+     -0.04749996215105057,
+     -0.24754732847213745,
+     0.6022325158119202
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_04": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.04749984294176102,
+     -0.372452050447464,
+     0.12776847183704376
+    ],
+    [
+     0.15249985456466675,
+     -0.2475471794605255,
+     0.6022325158119202
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_08": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2904166877269745,
+     -0.1295730024576187,
+     0.7568029761314392
+    ],
+    [
+     -0.10958294570446014,
+     0.05957306921482086,
+     0.9331980347633362
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_11": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.12554185092449188,
+     -0.2548230290412903,
+     0.7898980975151062
+    ],
+    [
+     0.2744596600532532,
+     0.01482301950454712,
+     0.9601028561592102
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_08": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2744595408439636,
+     -0.25482240319252014,
+     0.7898980975151062
+    ],
+    [
+     -0.12554168701171875,
+     0.01482364535331726,
+     0.9601028561592102
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_11": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.10958252102136612,
+     -0.12957210838794708,
+     0.7568029761314392
+    ],
+    [
+     0.29041627049446106,
+     0.05957396700978279,
+     0.9331980347633362
+    ]
+   ]
+  },
+  "entity/cup.upper_table_0/body": {
+   "entity": "cup.upper_table_0",
+   "triangles": 92,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.04799966141581535,
+     -0.048001065850257874,
+     0.0
+    ],
+    [
+     0.04800032451748848,
+     0.04799892008304596,
+     0.07099999487400055
+    ]
+   ]
+  },
+  "entity/cup.upper_table_1/body": {
+   "entity": "cup.upper_table_1",
+   "triangles": 92,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.047999851405620575,
+     -0.04800037294626236,
+     0.0
+    ],
+    [
+     0.04800013452768326,
+     0.04799961298704147,
+     0.07099999487400055
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_05": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 12,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1899995505809784,
+     -0.12999962270259857,
+     0.6700005531311035
+    ],
+    [
+     0.1900005042552948,
+     0.12000035494565964,
+     0.9600005745887756
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_05": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 12,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.19000029563903809,
+     -0.12999941408634186,
+     0.6700005531311035
+    ],
+    [
+     0.1899997591972351,
+     0.12000056356191635,
+     0.9600005745887756
+    ]
+   ]
+  },
+  "entity/food.upper_table_0/body": {
+   "entity": "food.upper_table_0",
+   "triangles": 962,
+   "materials": [
+    "figure paint",
+    "paper"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06499984115362167,
+     -0.06000024080276489,
+     0.0005921646952629089
+    ],
+    [
+     0.06500015407800674,
+     0.05999976396560669,
+     0.06940800696611404
+    ]
+   ]
+  },
+  "entity/food.upper_table_1/body": {
+   "entity": "food.upper_table_1",
+   "triangles": 962,
+   "materials": [
+    "figure paint",
+    "paper"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06499963998794556,
+     -0.06000041216611862,
+     0.0005921646952629089
+    ],
+    [
+     0.06500035524368286,
+     0.05999959260225296,
+     0.06940800696611404
+    ]
+   ]
+  },
+  "part/animal.doorstep_cat/leg_0": {
+   "entity": "animal.doorstep_cat",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.025000059977173805,
+     -0.025000199675559998,
+     -0.12000000476837158
+    ],
+    [
+     0.024999940767884254,
+     0.024999801069498062,
+     -3.725290298461914e-09
+    ]
+   ]
+  },
+  "part/animal.doorstep_cat/leg_1": {
+   "entity": "animal.doorstep_cat",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.025000032037496567,
+     -0.025000199675559998,
+     -0.12000000476837158
+    ],
+    [
+     0.024999968707561493,
+     0.024999801069498062,
+     -3.725290298461914e-09
+    ]
+   ]
+  },
+  "part/animal.doorstep_cat/leg_2": {
+   "entity": "animal.doorstep_cat",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.025000059977173805,
+     -0.025000235065817833,
+     -0.12000000476837158
+    ],
+    [
+     0.024999940767884254,
+     0.024999765679240227,
+     -3.725290298461914e-09
+    ]
+   ]
+  },
+  "part/animal.doorstep_cat/leg_3": {
+   "entity": "animal.doorstep_cat",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.025000032037496567,
+     -0.025000235065817833,
+     -0.12000000476837158
+    ],
+    [
+     0.024999968707561493,
+     0.024999765679240227,
+     -3.725290298461914e-09
+    ]
+   ]
+  },
+  "part/animal.doorstep_cat/tail": {
+   "entity": "animal.doorstep_cat",
+   "triangles": 29,
+   "materials": [
+    "paper"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     0.009999573230743408,
+     -0.03500021994113922,
+     -0.024442851543426514
+    ],
+    [
+     0.23031048476696014,
+     0.0349997878074646,
+     0.3100000023841858
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_knee_left": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000009715557098,
+     -0.07000000774860382,
+     -0.18000003695487976
+    ],
+    [
+     0.06999991834163666,
+     0.07000000774860382,
+     -2.9802322387695312e-08
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_knee_right": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000021636486053,
+     -0.07000000774860382,
+     -0.18000003695487976
+    ],
+    [
+     0.0699997991323471,
+     0.07000000774860382,
+     -2.9802322387695312e-08
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_knee_left": {
+   "entity": "resident.child_listener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999997794628143,
+     -0.07000000774860382,
+     -0.1799999177455902
+    ],
+    [
+     0.07000003755092621,
+     0.07000000774860382,
+     8.940696716308594e-08
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_knee_right": {
+   "entity": "resident.child_listener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999988853931427,
+     -0.06999953091144562,
+     -0.1799999177455902
+    ],
+    [
+     0.07000012695789337,
+     0.07000048458576202,
+     8.940696716308594e-08
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_knee_left": {
+   "entity": "resident.child_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700000524520874,
+     -0.07000023126602173,
+     -0.17999973893165588
+    ],
+    [
+     0.06999993324279785,
+     0.06999975442886353,
+     2.60770320892334e-07
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_knee_right": {
+   "entity": "resident.child_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000023126602173,
+     -0.06999975442886353,
+     -0.17999973893165588
+    ],
+    [
+     0.06999975442886353,
+     0.07000023126602173,
+     2.60770320892334e-07
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_knee_left": {
+   "entity": "resident.child_runner",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000001519918442,
+     -0.06999989598989487,
+     -0.18000006675720215
+    ],
+    [
+     0.07000001519918442,
+     0.07000013440847397,
+     0.0
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_knee_right": {
+   "entity": "resident.child_runner",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999959796667099,
+     -0.07000013440847397,
+     -0.18000006675720215
+    ],
+    [
+     0.07000043243169785,
+     0.06999989598989487,
+     0.0
+    ]
+   ]
+  },
+  "part/resident.courier/anim_knee_left": {
+   "entity": "resident.courier",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700002983212471,
+     -0.06999994069337845,
+     -0.17999985814094543
+    ],
+    [
+     0.06999970227479935,
+     0.070000059902668,
+     1.4156103134155273e-07
+    ]
+   ]
+  },
+  "part/resident.courier/anim_knee_right": {
+   "entity": "resident.courier",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000056654214859,
+     -0.06999928504228592,
+     -0.17999985814094543
+    ],
+    [
+     0.06999943405389786,
+     0.07000071555376053,
+     1.4156103134155273e-07
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_knee_left": {
+   "entity": "resident.customer_one",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999987363815308,
+     -0.07000017166137695,
+     -0.1800001561641693
+    ],
+    [
+     0.07000011205673218,
+     0.0699998140335083,
+     -1.4901161193847656e-07
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_knee_right": {
+   "entity": "resident.customer_one",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000019401311874,
+     -0.07000011205673218,
+     -0.1800001561641693
+    ],
+    [
+     0.06999979168176651,
+     0.06999987363815308,
+     -1.4901161193847656e-07
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_knee_left": {
+   "entity": "resident.customer_three",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999970972537994,
+     -0.06999947130680084,
+     -0.17999997735023499
+    ],
+    [
+     0.0700003057718277,
+     0.0700005441904068,
+     3.725290298461914e-08
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_knee_right": {
+   "entity": "resident.customer_three",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000024616718292,
+     -0.07000000774860382,
+     -0.17999997735023499
+    ],
+    [
+     0.06999976933002472,
+     0.07000000774860382,
+     3.725290298461914e-08
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_knee_left": {
+   "entity": "resident.customer_two",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000024616718292,
+     -0.07000033557415009,
+     -0.18000003695487976
+    ],
+    [
+     0.06999973952770233,
+     0.06999965012073517,
+     -2.2351741790771484e-08
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_knee_right": {
+   "entity": "resident.customer_two",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000023126602173,
+     -0.07000045478343964,
+     -0.18000003695487976
+    ],
+    [
+     0.06999975442886353,
+     0.06999953091144562,
+     -2.2351741790771484e-08
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_knee_left": {
+   "entity": "resident.garden_child",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999893486499786,
+     -0.07000026106834412,
+     -0.18000005185604095
+    ],
+    [
+     0.07000105082988739,
+     0.06999972462654114,
+     -1.4901161193847656e-08
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_knee_right": {
+   "entity": "resident.garden_child",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000148296356201,
+     -0.0699998140335083,
+     -0.18000005185604095
+    ],
+    [
+     0.06999850273132324,
+     0.07000017166137695,
+     -1.4901161193847656e-08
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_knee_left": {
+   "entity": "resident.gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000087946653366,
+     -0.0699997991323471,
+     -0.17999985814094543
+    ],
+    [
+     0.06999912112951279,
+     0.07000018656253815,
+     1.4901161193847656e-07
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_knee_right": {
+   "entity": "resident.gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000040262937546,
+     -0.06999960541725159,
+     -0.17999985814094543
+    ],
+    [
+     0.06999959796667099,
+     0.07000038027763367,
+     1.4901161193847656e-07
+    ]
+   ]
+  },
+  "part/resident.kite_child/anim_knee_left": {
+   "entity": "resident.kite_child",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999976933002472,
+     -0.0700000673532486,
+     -0.17999979853630066
+    ],
+    [
+     0.07000024616718292,
+     0.06999994814395905,
+     2.086162567138672e-07
+    ]
+   ]
+  },
+  "part/resident.kite_child/anim_knee_right": {
+   "entity": "resident.kite_child",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999905407428741,
+     -0.0700000673532486,
+     -0.17999979853630066
+    ],
+    [
+     0.07000096142292023,
+     0.06999994814395905,
+     2.086162567138672e-07
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_knee_left": {
+   "entity": "resident.market_browser",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000029802322,
+     -0.07000000029802322,
+     -0.1799999177455902
+    ],
+    [
+     0.07000000029802322,
+     0.07000000029802322,
+     8.940696716308594e-08
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_knee_right": {
+   "entity": "resident.market_browser",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000029802322,
+     -0.06999994069337845,
+     -0.1799999177455902
+    ],
+    [
+     0.07000000029802322,
+     0.070000059902668,
+     8.940696716308594e-08
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_knee_left": {
+   "entity": "resident.porch_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999976187944412,
+     -0.06999988108873367,
+     -0.1800001561641693
+    ],
+    [
+     0.07000023871660233,
+     0.07000011950731277,
+     -1.564621925354004e-07
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_knee_right": {
+   "entity": "resident.porch_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000041753053665,
+     -0.07000032812356949,
+     -0.1800001561641693
+    ],
+    [
+     0.0699995830655098,
+     0.06999967247247696,
+     -1.564621925354004e-07
+    ]
+   ]
+  },
+  "part/resident.postman/anim_knee_left": {
+   "entity": "resident.postman",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999988853931427,
+     -0.07000024616718292,
+     -0.1799999177455902
+    ],
+    [
+     0.07000012695789337,
+     0.06999976933002472,
+     8.940696716308594e-08
+    ]
+   ]
+  },
+  "part/resident.postman/anim_knee_right": {
+   "entity": "resident.postman",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700005441904068,
+     -0.07000036537647247,
+     -0.1799999177455902
+    ],
+    [
+     0.06999947130680084,
+     0.06999965012073517,
+     8.940696716308594e-08
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_knee_left": {
+   "entity": "resident.returning_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999929249286652,
+     -0.06999988853931427,
+     -0.18000003695487976
+    ],
+    [
+     0.07000072300434113,
+     0.07000012695789337,
+     -3.725290298461914e-08
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_knee_right": {
+   "entity": "resident.returning_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0699995905160904,
+     -0.07000000774860382,
+     -0.18000003695487976
+    ],
+    [
+     0.07000042498111725,
+     0.07000000774860382,
+     -3.725290298461914e-08
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_knee_left": {
+   "entity": "resident.station_attendant",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999797374010086,
+     -0.06999988108873367,
+     -0.18000003695487976
+    ],
+    [
+     0.07000202685594559,
+     0.07000011950731277,
+     -2.2351741790771484e-08
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_knee_right": {
+   "entity": "resident.station_attendant",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000029802322,
+     -0.07000023871660233,
+     -0.18000003695487976
+    ],
+    [
+     0.07000000029802322,
+     0.06999976187944412,
+     -2.2351741790771484e-08
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_knee_left": {
+   "entity": "resident.station_traveler",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999928504228592,
+     -0.06999937444925308,
+     -0.18000003695487976
+    ],
+    [
+     0.07000071555376053,
+     0.07000062614679337,
+     -2.2351741790771484e-08
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_knee_right": {
+   "entity": "resident.station_traveler",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999988108873367,
+     -0.07000008970499039,
+     -0.18000003695487976
+    ],
+    [
+     0.07000011950731277,
+     0.06999991089105606,
+     -2.2351741790771484e-08
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_knee_left": {
+   "entity": "resident.strolling_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.070000059902668,
+     -0.070000059902668,
+     -0.18000003695487976
+    ],
+    [
+     0.06999994069337845,
+     0.06999994069337845,
+     -3.725290298461914e-08
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_knee_right": {
+   "entity": "resident.strolling_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999997049570084,
+     -0.06999994069337845,
+     -0.18000003695487976
+    ],
+    [
+     0.07000003010034561,
+     0.070000059902668,
+     -3.725290298461914e-08
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_knee_left": {
+   "entity": "resident.vendor_bread",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000027596950531,
+     -0.07000012695789337,
+     -0.18000003695487976
+    ],
+    [
+     0.06999973952770233,
+     0.06999988853931427,
+     -2.2351741790771484e-08
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_knee_right": {
+   "entity": "resident.vendor_bread",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999997794628143,
+     -0.07000000774860382,
+     -0.18000003695487976
+    ],
+    [
+     0.07000003755092621,
+     0.07000000774860382,
+     -2.2351741790771484e-08
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_knee_left": {
+   "entity": "resident.vendor_flower",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000012695789337,
+     -0.0700000673532486,
+     -0.18000003695487976
+    ],
+    [
+     0.06999988853931427,
+     0.06999994814395905,
+     -2.2351741790771484e-08
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_knee_right": {
+   "entity": "resident.vendor_flower",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999988853931427,
+     -0.06999988853931427,
+     -0.18000003695487976
+    ],
+    [
+     0.07000012695789337,
+     0.07000012695789337,
+     -2.2351741790771484e-08
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_knee_left": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000043988227844,
+     -0.06999991834163666,
+     -0.1799999177455902
+    ],
+    [
+     0.0699995756149292,
+     0.07000009715557098,
+     9.685754776000977e-08
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_knee_right": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999997794628143,
+     -0.07000014185905457,
+     -0.1799999177455902
+    ],
+    [
+     0.07000003755092621,
+     0.06999987363815308,
+     9.685754776000977e-08
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_knee_left": {
+   "entity": "resident.water_companion",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000096142292023,
+     -0.0700000673532486,
+     -0.18000003695487976
+    ],
+    [
+     0.06999905407428741,
+     0.06999994814395905,
+     -2.9802322387695312e-08
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_knee_right": {
+   "entity": "resident.water_companion",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000774860382,
+     -0.0700000673532486,
+     -0.18000003695487976
+    ],
+    [
+     0.07000000774860382,
+     0.06999994814395905,
+     -2.9802322387695312e-08
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_knee_left": {
+   "entity": "resident.water_visitor",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000072300434113,
+     -0.06999839842319489,
+     -0.18000003695487976
+    ],
+    [
+     0.06999929249286652,
+     0.07000161707401276,
+     -2.9802322387695312e-08
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_knee_right": {
+   "entity": "resident.water_visitor",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999938189983368,
+     -0.06999827921390533,
+     -0.18000003695487976
+    ],
+    [
+     0.07000063359737396,
+     0.07000173628330231,
+     -2.9802322387695312e-08
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_leg_left": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000009715557098,
+     -0.07000000774860382,
+     -0.20000013709068298
+    ],
+    [
+     0.06999991834163666,
+     0.07000000774860382,
+     0.009999848902225494
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_leg_right": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000021636486053,
+     -0.07000000774860382,
+     -0.20000013709068298
+    ],
+    [
+     0.0699997991323471,
+     0.07000000774860382,
+     0.009999848902225494
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_leg_left": {
+   "entity": "resident.child_listener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000003755092621,
+     -0.07000000774860382,
+     -0.20000004768371582
+    ],
+    [
+     0.06999997794628143,
+     0.07000000774860382,
+     0.009999990463256836
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_leg_right": {
+   "entity": "resident.child_listener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000774860382,
+     -0.07000000774860382,
+     -0.20000004768371582
+    ],
+    [
+     0.07000000774860382,
+     0.07000000774860382,
+     0.009999990463256836
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_leg_left": {
+   "entity": "resident.child_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999994814395905,
+     -0.06999965012073517,
+     -0.20000004768371582
+    ],
+    [
+     0.0700000673532486,
+     0.07000036537647247,
+     0.009999983012676239
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_leg_right": {
+   "entity": "resident.child_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000024616718292,
+     -0.06999988853931427,
+     -0.20000004768371582
+    ],
+    [
+     0.06999976933002472,
+     0.07000012695789337,
+     0.009999983012676239
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_leg_left": {
+   "entity": "resident.child_runner",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999987363815308,
+     -0.07000011205673218,
+     -0.20000013709068298
+    ],
+    [
+     0.07000011205673218,
+     0.06999987363815308,
+     0.009999841451644897
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_leg_right": {
+   "entity": "resident.child_runner",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700002908706665,
+     -0.07000023126602173,
+     -0.20000013709068298
+    ],
+    [
+     0.06999969482421875,
+     0.06999975442886353,
+     0.009999841451644897
+    ]
+   ]
+  },
+  "part/resident.courier/anim_leg_left": {
+   "entity": "resident.courier",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999988108873367,
+     -0.06999985128641129,
+     -0.2000000923871994
+    ],
+    [
+     0.07000011950731277,
+     0.07000014930963516,
+     0.009999915957450867
+    ]
+   ]
+  },
+  "part/resident.courier/anim_leg_right": {
+   "entity": "resident.courier",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999937444925308,
+     -0.0700002983212471,
+     -0.2000000923871994
+    ],
+    [
+     0.07000062614679337,
+     0.06999970227479935,
+     0.009999915957450867
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_leg_left": {
+   "entity": "resident.customer_one",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000018656253815,
+     -0.06999945640563965,
+     -0.20000001788139343
+    ],
+    [
+     0.0699997991323471,
+     0.0700005292892456,
+     0.009999968111515045
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_leg_right": {
+   "entity": "resident.customer_one",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700000748038292,
+     -0.06999975442886353,
+     -0.20000001788139343
+    ],
+    [
+     0.06999991089105606,
+     0.07000023126602173,
+     0.009999968111515045
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_leg_left": {
+   "entity": "resident.customer_three",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999970972537994,
+     -0.06999994814395905,
+     -0.19999997317790985
+    ],
+    [
+     0.0700003057718277,
+     0.0700000673532486,
+     0.010000035166740417
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_leg_right": {
+   "entity": "resident.customer_three",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000024616718292,
+     -0.07000000774860382,
+     -0.19999997317790985
+    ],
+    [
+     0.06999976933002472,
+     0.07000000774860382,
+     0.010000035166740417
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_leg_left": {
+   "entity": "resident.customer_two",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700000673532486,
+     -0.07000011205673218,
+     -0.20000001788139343
+    ],
+    [
+     0.06999994814395905,
+     0.06999990344047546,
+     0.009999968111515045
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_leg_right": {
+   "entity": "resident.customer_two",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000024616718292,
+     -0.07000020146369934,
+     -0.20000001788139343
+    ],
+    [
+     0.06999976933002472,
+     0.0699998140335083,
+     0.009999968111515045
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_leg_left": {
+   "entity": "resident.garden_child",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000094652175903,
+     -0.0700000524520874,
+     -0.20000001788139343
+    ],
+    [
+     0.06999903917312622,
+     0.06999993324279785,
+     0.009999968111515045
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_leg_right": {
+   "entity": "resident.garden_child",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999996304512024,
+     -0.07000002264976501,
+     -0.20000001788139343
+    ],
+    [
+     0.07000002264976501,
+     0.06999996304512024,
+     0.009999968111515045
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_leg_left": {
+   "entity": "resident.gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999947130680084,
+     -0.06999976933002472,
+     -0.20000013709068298
+    ],
+    [
+     0.0700005441904068,
+     0.07000021636486053,
+     0.009999848902225494
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_leg_right": {
+   "entity": "resident.gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999947130680084,
+     -0.069999560713768,
+     -0.20000013709068298
+    ],
+    [
+     0.0700005441904068,
+     0.07000042498111725,
+     0.009999848902225494
+    ]
+   ]
+  },
+  "part/resident.kite_child/anim_leg_left": {
+   "entity": "resident.kite_child",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999977678060532,
+     -0.06999995559453964,
+     -0.20000004768371582
+    ],
+    [
+     0.07000025361776352,
+     0.0700000748038292,
+     0.009999983012676239
+    ]
+   ]
+  },
+  "part/resident.kite_child/anim_leg_right": {
+   "entity": "resident.kite_child",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999977678060532,
+     -0.06999995559453964,
+     -0.20000004768371582
+    ],
+    [
+     0.07000025361776352,
+     0.0700000748038292,
+     0.009999983012676239
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_leg_left": {
+   "entity": "resident.market_browser",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000029802322,
+     -0.07000000029802322,
+     -0.20000001788139343
+    ],
+    [
+     0.07000000029802322,
+     0.07000000029802322,
+     0.009999968111515045
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_leg_right": {
+   "entity": "resident.market_browser",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000029802322,
+     -0.06999994069337845,
+     -0.20000001788139343
+    ],
+    [
+     0.07000000029802322,
+     0.070000059902668,
+     0.009999968111515045
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_leg_left": {
+   "entity": "resident.porch_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000107318162918,
+     -0.07000056654214859,
+     -0.19999977946281433
+    ],
+    [
+     0.06999892741441727,
+     0.06999943405389786,
+     0.01000019907951355
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_leg_right": {
+   "entity": "resident.porch_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000017911195755,
+     -0.07000065594911575,
+     -0.19999977946281433
+    ],
+    [
+     0.0699998214840889,
+     0.0699993446469307,
+     0.01000019907951355
+    ]
+   ]
+  },
+  "part/resident.postman/anim_leg_left": {
+   "entity": "resident.postman",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000042498111725,
+     -0.07000036537647247,
+     -0.19999989867210388
+    ],
+    [
+     0.0699995905160904,
+     0.06999965012073517,
+     0.010000079870223999
+    ]
+   ]
+  },
+  "part/resident.postman/anim_leg_right": {
+   "entity": "resident.postman",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700007826089859,
+     -0.07000000774860382,
+     -0.19999989867210388
+    ],
+    [
+     0.06999923288822174,
+     0.07000000774860382,
+     0.010000079870223999
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_leg_left": {
+   "entity": "resident.returning_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000017911195755,
+     -0.07000047713518143,
+     -0.19999969005584717
+    ],
+    [
+     0.0699998214840889,
+     0.06999952346086502,
+     0.010000340640544891
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_leg_right": {
+   "entity": "resident.returning_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999946385622025,
+     -0.07000083476305008,
+     -0.19999969005584717
+    ],
+    [
+     0.0700005367398262,
+     0.06999916583299637,
+     0.010000340640544891
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_leg_left": {
+   "entity": "resident.station_attendant",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000084966421127,
+     -0.07000013440847397,
+     -0.19999989867210388
+    ],
+    [
+     0.06999918073415756,
+     0.06999989598989487,
+     0.010000087320804596
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_leg_right": {
+   "entity": "resident.station_attendant",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000001519918442,
+     -0.07000013440847397,
+     -0.19999989867210388
+    ],
+    [
+     0.07000001519918442,
+     0.06999989598989487,
+     0.010000087320804596
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_leg_left": {
+   "entity": "resident.station_traveler",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000013440847397,
+     -0.07000022381544113,
+     -0.19999989867210388
+    ],
+    [
+     0.06999989598989487,
+     0.0699998065829277,
+     0.010000087320804596
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_leg_right": {
+   "entity": "resident.station_traveler",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000037282705307,
+     -0.0699990913271904,
+     -0.19999989867210388
+    ],
+    [
+     0.06999965757131577,
+     0.07000093907117844,
+     0.010000087320804596
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_leg_left": {
+   "entity": "resident.strolling_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700000673532486,
+     -0.07000012695789337,
+     -0.20000013709068298
+    ],
+    [
+     0.06999994814395905,
+     0.06999988853931427,
+     0.009999848902225494
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_leg_right": {
+   "entity": "resident.strolling_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999997794628143,
+     -0.06999994814395905,
+     -0.20000013709068298
+    ],
+    [
+     0.07000003755092621,
+     0.0700000673532486,
+     0.009999848902225494
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_leg_left": {
+   "entity": "resident.vendor_bread",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999970972537994,
+     -0.07000012695789337,
+     -0.19999991357326508
+    ],
+    [
+     0.0700003057718277,
+     0.06999988853931427,
+     0.010000094771385193
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_leg_right": {
+   "entity": "resident.vendor_bread",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999997794628143,
+     -0.07000000774860382,
+     -0.19999991357326508
+    ],
+    [
+     0.07000003755092621,
+     0.07000000774860382,
+     0.010000094771385193
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_leg_left": {
+   "entity": "resident.vendor_flower",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000012695789337,
+     -0.0700000673532486,
+     -0.20000003278255463
+    ],
+    [
+     0.06999988853931427,
+     0.06999994814395905,
+     0.009999975562095642
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_leg_right": {
+   "entity": "resident.vendor_flower",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999988853931427,
+     -0.06999988853931427,
+     -0.20000003278255463
+    ],
+    [
+     0.07000012695789337,
+     0.07000012695789337,
+     0.009999975562095642
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_leg_left": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000008225440979,
+     -0.07000000774860382,
+     -0.20000015199184418
+    ],
+    [
+     0.06999993324279785,
+     0.07000000774860382,
+     0.009999856352806091
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_leg_right": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000009715557098,
+     -0.070000059902668,
+     -0.20000015199184418
+    ],
+    [
+     0.06999991834163666,
+     0.06999995559453964,
+     0.009999856352806091
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_leg_left": {
+   "entity": "resident.water_companion",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000191509723663,
+     -0.06999994814395905,
+     -0.20000013709068298
+    ],
+    [
+     0.06999810039997101,
+     0.0700000673532486,
+     0.009999848902225494
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_leg_right": {
+   "entity": "resident.water_companion",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000774860382,
+     -0.06999994814395905,
+     -0.20000013709068298
+    ],
+    [
+     0.07000000774860382,
+     0.0700000673532486,
+     0.009999848902225494
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_leg_left": {
+   "entity": "resident.water_visitor",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999988108873367,
+     -0.069998599588871,
+     -0.20000001788139343
+    ],
+    [
+     0.07000011950731277,
+     0.07000140100717545,
+     0.009999968111515045
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_leg_right": {
+   "entity": "resident.water_visitor",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000035792589188,
+     -0.07000113278627396,
+     -0.20000001788139343
+    ],
+    [
+     0.06999964267015457,
+     0.06999886780977249,
+     0.009999968111515045
+    ]
+   ]
+  },
+  "entity/book.terrace_reader_book/body": {
+   "entity": "book.terrace_reader_book",
+   "triangles": 60,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.1447434276342392,
+     -0.08999965339899063,
+     -0.010493868961930275
+    ],
+    [
+     -0.0012564820935949683,
+     0.09000036865472794,
+     0.04203315079212189
+    ]
+   ]
+  },
+  "part/book.terrace_reader_book/close_cover": {
+   "entity": "book.terrace_reader_book",
+   "triangles": 60,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     0.0012567290104925632,
+     -0.08999863266944885,
+     -0.041493527591228485
+    ],
+    [
+     0.1447436511516571,
+     0.09000137448310852,
+     0.01103301253169775
+    ]
+   ]
+  },
+  "entity/watering_can.garden_can/body": {
+   "entity": "watering_can.garden_can",
+   "triangles": 940,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.09499997645616531,
+     -0.3143197000026703,
+     -0.24999985098838806
+    ],
+    [
+     0.0950000211596489,
+     0.03999980539083481,
+     0.06900006532669067
+    ]
+   ]
+  },
+  "part/tram.tram_car_front/boarding_ramp": {
+   "entity": "tram.tram_car_front",
+   "triangles": 12,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.8750001192092896,
+     0.4499998986721039,
+     0.10799994319677353
+    ],
+    [
+     -0.2450002133846283,
+     0.47999992966651917,
+     0.1319999396800995
+    ]
+   ]
+  },
+  "part/book.terrace_reader_book/turn_page": {
+   "entity": "book.terrace_reader_book",
+   "triangles": 48,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.013994188979268074,
+     -0.07555623352527618,
+     0.014193326234817505
+    ],
+    [
+     0.1290065497159958,
+     0.07555492222309113,
+     0.01520073413848877
+    ]
+   ]
+  },
+  "part/tram.tram_car_front/passenger_door": {
+   "entity": "tram.tram_car_front",
+   "triangles": 60,
+   "materials": [
+    "enamel",
+    "glow Shoji | transmitted honey"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.31499961018562317,
+     -0.011000027880072594,
+     0.1300000101327896
+    ],
+    [
+     0.31500044465065,
+     0.011000237427651882,
+     1.249999761581421
+    ]
+   ]
+  },
+  "part/resident.postman/anim_head": {
+   "entity": "resident.postman",
+   "triangles": 4816,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.18997909128665924,
+     -0.2614826261997223,
+     -0.07695497572422028
+    ],
+    [
+     0.1899797022342682,
+     0.15276461839675903,
+     0.30733200907707214
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_head": {
+   "entity": "resident.vendor_bread",
+   "triangles": 4816,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.18997952342033386,
+     -0.26148274540901184,
+     -0.07695488631725311
+    ],
+    [
+     0.18997924029827118,
+     0.15276460349559784,
+     0.3073321282863617
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_head": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 4816,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.18997958302497864,
+     -0.261482834815979,
+     -0.07695476710796356
+    ],
+    [
+     0.1899791806936264,
+     0.152764230966568,
+     0.30733224749565125
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_head": {
+   "entity": "resident.customer_two",
+   "triangles": 4816,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.1899796575307846,
+     -0.26148247718811035,
+     -0.07695512473583221
+    ],
+    [
+     0.18997913599014282,
+     0.15276482701301575,
+     0.3073318898677826
+    ]
+   ]
+  },
+  "part/resident.courier/anim_head": {
+   "entity": "resident.courier",
+   "triangles": 4816,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.18997956812381744,
+     -0.261482298374176,
+     -0.07695499062538147
+    ],
+    [
+     0.1899791657924652,
+     0.15276473760604858,
+     0.30733200907707214
+    ]
+   ]
+  },
+  "part/resident.musician/anim_head": {
+   "entity": "resident.musician",
+   "triangles": 4816,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.18997980654239655,
+     -0.26148247718811035,
+     -0.10695494711399078
+    ],
+    [
+     0.1899789273738861,
+     0.15276466310024261,
+     0.27733203768730164
+    ]
+   ]
+  },
+  "part/resident.kite_child/anim_head": {
+   "entity": "resident.kite_child",
+   "triangles": 4816,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.18997937440872192,
+     -0.2614825665950775,
+     -0.07695512473583221
+    ],
+    [
+     0.18997938930988312,
+     0.15276466310024261,
+     0.3073318898677826
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_head": {
+   "entity": "resident.gardener",
+   "triangles": 5008,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 8,
+   "local_bounds": [
+    [
+     -0.2697705924510956,
+     -0.2697710692882538,
+     -0.07695508003234863
+    ],
+    [
+     0.2697708010673523,
+     0.26977020502090454,
+     0.3073318898677826
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_head": {
+   "entity": "resident.station_attendant",
+   "triangles": 4816,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.18997973203659058,
+     -0.2614826261997223,
+     -0.07695522904396057
+    ],
+    [
+     0.18997903168201447,
+     0.15276414155960083,
+     0.30733177065849304
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_head": {
+   "entity": "resident.station_traveler",
+   "triangles": 5008,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 8,
+   "local_bounds": [
+    [
+     -0.26977095007896423,
+     -0.2697713077068329,
+     -0.07695510983467102
+    ],
+    [
+     0.2697705030441284,
+     0.26977017521858215,
+     0.3073318898677826
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/anim_head": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 4816,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.18997925519943237,
+     -0.2614828050136566,
+     -0.10695531964302063
+    ],
+    [
+     0.18997950851917267,
+     0.15276449918746948,
+     0.27733156085014343
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_head": {
+   "entity": "resident.garden_child",
+   "triangles": 5008,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 8,
+   "local_bounds": [
+    [
+     -0.2697710394859314,
+     -0.2697708010673523,
+     -0.07695513963699341
+    ],
+    [
+     0.26977047324180603,
+     0.26977068185806274,
+     0.3073318898677826
+    ]
+   ]
+  },
+  "part/resident.cyclist/anim_head": {
+   "entity": "resident.cyclist",
+   "triangles": 4816,
+   "materials": [
+    "figure felt",
+    "paper",
+    "figure paint"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.18997956812381744,
+     -0.2614821791648865,
+     -0.10695509612560272
+    ],
+    [
+     0.1899791955947876,
+     0.1527649313211441,
+     0.27733203768730164
+    ]
+   ]
+  },
+  "entity/animal.doorstep_cat/body": {
+   "entity": "animal.doorstep_cat",
+   "triangles": 20,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.2057177871465683,
+     -0.10207701474428177,
+     0.02000001072883606
+    ],
+    [
+     0.20571769773960114,
+     0.10207658261060715,
+     0.3400000035762787
+    ]
+   ]
+  },
+  "part/animal.doorstep_cat/head": {
+   "entity": "animal.doorstep_cat",
+   "triangles": 226,
+   "materials": [
+    "paper"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.13999947905540466,
+     -0.10500018298625946,
+     -0.06000005453824997
+    ],
+    [
+     0.10000050812959671,
+     0.10499981045722961,
+     0.25999999046325684
+    ]
+   ]
+  },
+  "entity/resident.postman/body": {
+   "entity": "resident.postman",
+   "triangles": 1764,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 6,
+   "local_bounds": [
+    [
+     -0.18934501707553864,
+     -0.18934519588947296,
+     0.43140581250190735
+    ],
+    [
+     0.2560006082057953,
+     0.18934543430805206,
+     1.0397311449050903
+    ]
+   ]
+  },
+  "entity/resident.elder/body": {
+   "entity": "resident.elder",
+   "triangles": 1708,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -0.20852287113666534,
+     -0.2085205465555191,
+     0.3815522789955139
+    ],
+    [
+     0.20851822197437286,
+     0.2085205465555191,
+     1.0397313833236694
+    ]
+   ]
+  },
+  "entity/resident.porch_resident/body": {
+   "entity": "resident.porch_resident",
+   "triangles": 1904,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -0.19756171107292175,
+     -0.19255642592906952,
+     0.4314056932926178
+    ],
+    [
+     0.19756409525871277,
+     0.19695866107940674,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "entity/resident.vendor_bread/body": {
+   "entity": "resident.vendor_bread",
+   "triangles": 1960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.19060005247592926,
+     -0.20585860311985016,
+     0.43140584230422974
+    ],
+    [
+     0.1905999332666397,
+     0.19059975445270538,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "entity/resident.vendor_lamp/body": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 1960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.19060026109218597,
+     -0.20585821568965912,
+     0.43140584230422974
+    ],
+    [
+     0.190599724650383,
+     0.19060014188289642,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "entity/resident.customer_one/body": {
+   "entity": "resident.customer_one",
+   "triangles": 1736,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.18934530019760132,
+     -0.18934501707553864,
+     0.4314059019088745
+    ],
+    [
+     0.1893453299999237,
+     0.1893456131219864,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "entity/resident.customer_two/body": {
+   "entity": "resident.customer_two",
+   "triangles": 1904,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -0.19756340980529785,
+     -0.1925560086965561,
+     0.43140578269958496
+    ],
+    [
+     0.19756245613098145,
+     0.19695913791656494,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "entity/resident.courier/body": {
+   "entity": "resident.courier",
+   "triangles": 1764,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 6,
+   "local_bounds": [
+    [
+     -0.18934530019760132,
+     -0.18934544920921326,
+     0.43140581250190735
+    ],
+    [
+     0.25599998235702515,
+     0.18934515118598938,
+     1.0397311449050903
+    ]
+   ]
+  },
+  "entity/resident.musician/body": {
+   "entity": "resident.musician",
+   "triangles": 3848,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 9,
+   "local_bounds": [
+    [
+     -0.18934546411037445,
+     -0.29095157980918884,
+     0.1007390171289444
+    ],
+    [
+     0.18934516608715057,
+     0.18934522569179535,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "entity/resident.listener/body": {
+   "entity": "resident.listener",
+   "triangles": 1708,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -0.20852042734622955,
+     -0.20852060616016388,
+     0.38155224919319153
+    ],
+    [
+     0.20852060616016388,
+     0.20852042734622955,
+     1.0397311449050903
+    ]
+   ]
+  },
+  "entity/resident.child_listener/body": {
+   "entity": "resident.child_listener",
+   "triangles": 1736,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.18934546411037445,
+     -0.1893453449010849,
+     0.43140578269958496
+    ],
+    [
+     0.18934522569179535,
+     0.1893453449010849,
+     1.0397313833236694
+    ]
+   ]
+  },
+  "entity/resident.kite_child/body": {
+   "entity": "resident.kite_child",
+   "triangles": 1904,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -0.19756293296813965,
+     -0.19255609810352325,
+     0.4314059019088745
+    ],
+    [
+     0.19756293296813965,
+     0.19695904850959778,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "entity/resident.child_parent/body": {
+   "entity": "resident.child_parent",
+   "triangles": 1904,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -0.197562575340271,
+     -0.19255609810352325,
+     0.43140578269958496
+    ],
+    [
+     0.1975632905960083,
+     0.19695904850959778,
+     1.0397311449050903
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_torso": {
+   "entity": "resident.gardener",
+   "triangles": 1960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.19060084223747253,
+     -0.20585966110229492,
+     -0.1085943877696991
+    ],
+    [
+     0.19059911370277405,
+     0.19059866666793823,
+     0.4997310936450958
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_torso": {
+   "entity": "resident.water_visitor",
+   "triangles": 1708,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -0.20982560515403748,
+     -0.20982518792152405,
+     -0.10859404504299164
+    ],
+    [
+     0.20982524752616882,
+     0.20982566475868225,
+     0.4997312128543854
+    ]
+   ]
+  },
+  "entity/resident.station_attendant/body": {
+   "entity": "resident.station_attendant",
+   "triangles": 1904,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -0.19756340980529785,
+     -0.19255729019641876,
+     0.43140584230422974
+    ],
+    [
+     0.19756245613098145,
+     0.19695785641670227,
+     1.0397313833236694
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_torso": {
+   "entity": "resident.station_traveler",
+   "triangles": 1764,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 6,
+   "local_bounds": [
+    [
+     -0.18934504687786102,
+     -0.18934451043605804,
+     -0.10859419405460358
+    ],
+    [
+     0.25600025057792664,
+     0.1893460601568222,
+     0.4997312128543854
+    ]
+   ]
+  },
+  "entity/resident.waiting_passenger/body": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 1736,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.18934543430805206,
+     -0.18934549391269684,
+     0.3815522789955139
+    ],
+    [
+     0.18934519588947296,
+     0.18934513628482819,
+     1.0397313833236694
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/anim_torso": {
+   "entity": "resident.quiet_reader",
+   "triangles": 1736,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.18934540450572968,
+     -0.18934451043605804,
+     -0.15844795107841492
+    ],
+    [
+     0.18934516608715057,
+     0.1893460601568222,
+     0.49973130226135254
+    ]
+   ]
+  },
+  "entity/resident.returning_resident/body": {
+   "entity": "resident.returning_resident",
+   "triangles": 1736,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.18934495747089386,
+     -0.18934567272663116,
+     0.43140578269958496
+    ],
+    [
+     0.18934567272663116,
+     0.18934495747089386,
+     1.0397311449050903
+    ]
+   ]
+  },
+  "entity/resident.waiting_passenger_2/body": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 1904,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -0.19757048785686493,
+     -0.19256295263767242,
+     0.3815522789955139
+    ],
+    [
+     0.19757036864757538,
+     0.19696669280529022,
+     1.0397313833236694
+    ]
+   ]
+  },
+  "entity/resident.vendor_flower/body": {
+   "entity": "resident.vendor_flower",
+   "triangles": 1960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.19059999287128448,
+     -0.2058584839105606,
+     0.4314059019088745
+    ],
+    [
+     0.19059999287128448,
+     0.19059987366199493,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "entity/resident.customer_three/body": {
+   "entity": "resident.customer_three",
+   "triangles": 1736,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.18934543430805206,
+     -0.18934501707553864,
+     0.4314057230949402
+    ],
+    [
+     0.18934519588947296,
+     0.1893456131219864,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_torso": {
+   "entity": "resident.water_companion",
+   "triangles": 1736,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.1893453150987625,
+     -0.1893453150987625,
+     -0.10859416425228119
+    ],
+    [
+     0.1893453150987625,
+     0.1893453150987625,
+     0.4997314512729645
+    ]
+   ]
+  },
+  "entity/resident.child_runner/body": {
+   "entity": "resident.child_runner",
+   "triangles": 1736,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.18934540450572968,
+     -0.1893450766801834,
+     0.4314059317111969
+    ],
+    [
+     0.18934522569179535,
+     0.1893455535173416,
+     1.0397311449050903
+    ]
+   ]
+  },
+  "entity/resident.strolling_parent/body": {
+   "entity": "resident.strolling_parent",
+   "triangles": 1708,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 4,
+   "local_bounds": [
+    [
+     -0.20982542634010315,
+     -0.20982542634010315,
+     0.4314057230949402
+    ],
+    [
+     0.20982542634010315,
+     0.20982542634010315,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "entity/resident.garden_child/body": {
+   "entity": "resident.garden_child",
+   "triangles": 1736,
+   "materials": [
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.1893455535173416,
+     -0.18934525549411774,
+     0.4314059019088745
+    ],
+    [
+     0.1893450766801834,
+     0.1893453747034073,
+     1.0397312641143799
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_torso": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 1960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.1906004101037979,
+     -0.20585836470127106,
+     -0.10859404504299164
+    ],
+    [
+     0.19059957563877106,
+     0.19059999287128448,
+     0.49973130226135254
+    ]
+   ]
+  },
+  "entity/resident.market_browser/body": {
+   "entity": "resident.market_browser",
+   "triangles": 1764,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 6,
+   "local_bounds": [
+    [
+     -0.18934530019760132,
+     -0.1893453598022461,
+     0.43140584230422974
+    ],
+    [
+     0.25600001215934753,
+     0.18934524059295654,
+     1.0397313833236694
+    ]
+   ]
+  },
+  "part/animal.duck_0/head": {
+   "entity": "animal.duck_0",
+   "triangles": 2108,
+   "materials": [
+    "paper"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.20499980449676514,
+     -0.07124246656894684,
+     -0.1376315802335739
+    ],
+    [
+     0.06649238616228104,
+     0.07124210894107819,
+     0.1786467730998993
+    ]
+   ]
+  },
+  "part/animal.duck_1/head": {
+   "entity": "animal.duck_1",
+   "triangles": 2108,
+   "materials": [
+    "paper"
+   ],
+   "sources": 3,
+   "local_bounds": [
+    [
+     -0.2049994021654129,
+     -0.071242555975914,
+     -0.1376315802335739
+    ],
+    [
+     0.06649278849363327,
+     0.07124201953411102,
+     0.1786467730998993
+    ]
+   ]
+  },
+  "entity/animal.duck_0/body": {
+   "entity": "animal.duck_0",
+   "triangles": 960,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.22797535359859467,
+     -0.12348727136850357,
+     -0.007800862193107605
+    ],
+    [
+     0.22797515988349915,
+     0.12348590046167374,
+     0.24780087172985077
+    ]
+   ]
+  },
+  "entity/animal.duck_1/body": {
+   "entity": "animal.duck_1",
+   "triangles": 960,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.22797536849975586,
+     -0.12348688393831253,
+     -0.007800862193107605
+    ],
+    [
+     0.22797514498233795,
+     0.12348628789186478,
+     0.24780087172985077
+    ]
+   ]
+  },
+  "part/resident.elder/anim_head": {
+   "entity": "resident.elder",
+   "triangles": 3580,
+   "materials": [
+    "paper",
+    "figure paint"
+   ],
+   "sources": 6,
+   "local_bounds": [
+    [
+     -0.14676018059253693,
+     -0.17809627950191498,
+     -0.10695520043373108
+    ],
+    [
+     0.14675790071487427,
+     0.17223595082759857,
+     0.3050544559955597
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_head": {
+   "entity": "resident.porch_resident",
+   "triangles": 3328,
+   "materials": [
+    "paper",
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.14818215370178223,
+     -0.17809556424617767,
+     -0.07695485651493073
+    ],
+    [
+     0.1481856256723404,
+     0.14536485075950623,
+     0.28805476427078247
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_head": {
+   "entity": "resident.customer_one",
+   "triangles": 4024,
+   "materials": [
+    "paper",
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.15073435008525848,
+     -0.17873436212539673,
+     -0.07695476710796356
+    ],
+    [
+     0.20673508942127228,
+     0.17873507738113403,
+     0.33933237195014954
+    ]
+   ]
+  },
+  "part/resident.listener/anim_head": {
+   "entity": "resident.listener",
+   "triangles": 3328,
+   "materials": [
+    "paper",
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.15530818700790405,
+     -0.17809613049030304,
+     -0.10695542395114899
+    ],
+    [
+     0.15530814230442047,
+     0.14921267330646515,
+     0.25805428624153137
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_head": {
+   "entity": "resident.child_listener",
+   "triangles": 4364,
+   "materials": [
+    "paper",
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 8,
+   "local_bounds": [
+    [
+     -0.1660003513097763,
+     -0.17809592187404633,
+     -0.07695482671260834
+    ],
+    [
+     0.165999636054039,
+     0.1660001128911972,
+     0.4453304409980774
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_head": {
+   "entity": "resident.child_parent",
+   "triangles": 3328,
+   "materials": [
+    "paper",
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.14818468689918518,
+     -0.17809568345546722,
+     -0.07695500552654266
+    ],
+    [
+     0.14818315207958221,
+     0.14536596834659576,
+     0.2880541980266571
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_head": {
+   "entity": "resident.water_visitor",
+   "triangles": 4024,
+   "materials": [
+    "paper",
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.15073394775390625,
+     -0.17873235046863556,
+     -0.07695500552654266
+    ],
+    [
+     0.2067354917526245,
+     0.1787370890378952,
+     0.33933213353157043
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/anim_head": {
+   "entity": "resident.quiet_reader",
+   "triangles": 4024,
+   "materials": [
+    "paper",
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.15073493123054504,
+     -0.17873330414295197,
+     -0.10695530474185944
+    ],
+    [
+     0.20673444867134094,
+     0.17873604595661163,
+     0.3093317747116089
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_head": {
+   "entity": "resident.returning_resident",
+   "triangles": 3328,
+   "materials": [
+    "paper",
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.14818373322486877,
+     -0.17809663712978363,
+     -0.0769549161195755
+    ],
+    [
+     0.14818410575389862,
+     0.1453644335269928,
+     0.28805482387542725
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/anim_head": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 4024,
+   "materials": [
+    "paper",
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.15073472261428833,
+     -0.17873458564281464,
+     -0.10695531964302063
+    ],
+    [
+     0.20673474669456482,
+     0.1787348836660385,
+     0.3093315660953522
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_head": {
+   "entity": "resident.vendor_flower",
+   "triangles": 3328,
+   "materials": [
+    "paper",
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.14818356931209564,
+     -0.17809627950191498,
+     -0.07695500552654266
+    ],
+    [
+     0.14818429946899414,
+     0.14536556601524353,
+     0.28805479407310486
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_head": {
+   "entity": "resident.customer_three",
+   "triangles": 3328,
+   "materials": [
+    "paper",
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.14818327128887177,
+     -0.17809568345546722,
+     -0.07695500552654266
+    ],
+    [
+     0.14818459749221802,
+     0.14536622166633606,
+     0.28805503249168396
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_head": {
+   "entity": "resident.water_companion",
+   "triangles": 4364,
+   "materials": [
+    "paper",
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 8,
+   "local_bounds": [
+    [
+     -0.16599999368190765,
+     -0.17809610068798065,
+     -0.07695524394512177
+    ],
+    [
+     0.16599999368190765,
+     0.16599999368190765,
+     0.4453297257423401
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_head": {
+   "entity": "resident.child_runner",
+   "triangles": 4364,
+   "materials": [
+    "paper",
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 8,
+   "local_bounds": [
+    [
+     -0.16600017249584198,
+     -0.17809580266475677,
+     -0.07695522904396057
+    ],
+    [
+     0.16599981486797333,
+     0.16600047051906586,
+     0.4453296363353729
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_head": {
+   "entity": "resident.strolling_parent",
+   "triangles": 3328,
+   "materials": [
+    "paper",
+    "figure paint"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.15530811250209808,
+     -0.17809604108333588,
+     -0.07695488631725311
+    ],
+    [
+     0.15530821681022644,
+     0.14921264350414276,
+     0.28805476427078247
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_head": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 4024,
+   "materials": [
+    "paper",
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.15073473751544952,
+     -0.17873452603816986,
+     -0.07695500552654266
+    ],
+    [
+     0.2067347913980484,
+     0.17873500287532806,
+     0.3393320143222809
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_head": {
+   "entity": "resident.market_browser",
+   "triangles": 4024,
+   "materials": [
+    "paper",
+    "figure paint",
+    "figure felt"
+   ],
+   "sources": 7,
+   "local_bounds": [
+    [
+     -0.15073496103286743,
+     -0.17873454093933105,
+     -0.07695476710796356
+    ],
+    [
+     0.20673447847366333,
+     0.1787348985671997,
+     0.33933237195014954
+    ]
+   ]
+  },
+  "entity/animal.garden_fox/body": {
+   "entity": "animal.garden_fox",
+   "triangles": 40,
+   "materials": [
+    "paper"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.37205207347869873,
+     -0.13610249757766724,
+     0.05999991297721863
+    ],
+    [
+     0.33988168835639954,
+     0.13610225915908813,
+     0.6499998569488525
+    ]
+   ]
+  },
+  "part/animal.garden_fox/head": {
+   "entity": "animal.garden_fox",
+   "triangles": 266,
+   "materials": [
+    "paper"
+   ],
+   "sources": 5,
+   "local_bounds": [
+    [
+     -0.4142524003982544,
+     -0.1320001631975174,
+     0.009999990463256836
+    ],
+    [
+     0.05677370727062225,
+     0.12499985843896866,
+     0.4499998688697815
+    ]
+   ]
+  },
+  "part/animal.garden_fox/leg_0": {
+   "entity": "animal.garden_fox",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.04982082173228264,
+     -0.039999864995479584,
+     -0.21379242837429047
+    ],
+    [
+     0.049818821251392365,
+     0.04000016301870346,
+     0.00379226915538311
+    ]
+   ]
+  },
+  "part/animal.garden_fox/leg_1": {
+   "entity": "animal.garden_fox",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.04981962963938713,
+     -0.04000042751431465,
+     -0.21379242837429047
+    ],
+    [
+     0.04982001334428787,
+     0.03999961540102959,
+     0.00379226915538311
+    ]
+   ]
+  },
+  "part/animal.garden_fox/leg_2": {
+   "entity": "animal.garden_fox",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.04982078820466995,
+     -0.039999864995479584,
+     -0.21379242837429047
+    ],
+    [
+     0.04981885477900505,
+     0.04000016301870346,
+     0.00379226915538311
+    ]
+   ]
+  },
+  "part/animal.garden_fox/leg_3": {
+   "entity": "animal.garden_fox",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.049819715321063995,
+     -0.03999995067715645,
+     -0.21379242837429047
+    ],
+    [
+     0.04981992766261101,
+     0.04000009223818779,
+     0.00379226915538311
+    ]
+   ]
+  },
+  "part/animal.garden_fox/tail": {
+   "entity": "animal.garden_fox",
+   "triangles": 40,
+   "materials": [
+    "paper"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.15716665983200073,
+     -0.13703033328056335,
+     -0.12307311594486237
+    ],
+    [
+     0.4679335653781891,
+     0.15979380905628204,
+     0.26069045066833496
+    ]
+   ]
+  },
+  "part/resident.postman/anim_elbow_left": {
+   "entity": "resident.postman",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.0506589412689209,
+     -0.13559509813785553,
+     -0.21898473799228668
+    ],
+    [
+     0.06065976619720459,
+     0.04019773751497269,
+     0.0196734219789505
+    ]
+   ]
+  },
+  "part/resident.postman/anim_elbow_right": {
+   "entity": "resident.postman",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065977364778519,
+     -0.13559557497501373,
+     -0.21898473799228668
+    ],
+    [
+     0.050658948719501495,
+     0.04019714519381523,
+     0.01967342384159565
+    ]
+   ]
+  },
+  "part/resident.elder/anim_elbow_left": {
+   "entity": "resident.elder",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.04476257041096687,
+     -0.2355954796075821,
+     -0.17898501455783844
+    ],
+    [
+     0.1174917221069336,
+     0.023473232984542847,
+     0.03907766565680504
+    ]
+   ]
+  },
+  "part/resident.elder/anim_elbow_right": {
+   "entity": "resident.elder",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.11749624460935593,
+     -0.23559536039829254,
+     -0.17898501455783844
+    ],
+    [
+     0.04475921019911766,
+     0.023473337292671204,
+     0.03907765820622444
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_elbow_left": {
+   "entity": "resident.porch_resident",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.050658706575632095,
+     -0.13559609651565552,
+     -0.21898509562015533
+    ],
+    [
+     0.06066000834107399,
+     0.040196970105171204,
+     0.019673043861985207
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_elbow_right": {
+   "entity": "resident.porch_resident",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065883859992027,
+     -0.13559570908546448,
+     -0.21898509562015533
+    ],
+    [
+     0.05065986141562462,
+     0.04019702225923538,
+     0.019673045724630356
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_elbow_left": {
+   "entity": "resident.vendor_bread",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.05065954104065895,
+     -0.13559496402740479,
+     -0.21898485720157623
+    ],
+    [
+     0.060659173876047134,
+     0.040197618305683136,
+     0.019673284143209457
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_elbow_right": {
+   "entity": "resident.vendor_bread",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065941974520683,
+     -0.13559532165527344,
+     -0.21898485720157623
+    ],
+    [
+     0.05065928027033806,
+     0.040197260677814484,
+     0.019673284143209457
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_elbow_left": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.05065879598259926,
+     -0.13559454679489136,
+     -0.21898485720157623
+    ],
+    [
+     0.06065991893410683,
+     0.04019756615161896,
+     0.019673284143209457
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_elbow_right": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.060658808797597885,
+     -0.1355942338705063,
+     -0.21898485720157623
+    ],
+    [
+     0.050659891217947006,
+     0.04019830375909805,
+     0.019673284143209457
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_elbow_left": {
+   "entity": "resident.customer_one",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.050659313797950745,
+     -0.1355952024459839,
+     -0.21898497641086578
+    ],
+    [
+     0.060659393668174744,
+     0.040197499096393585,
+     0.019673282280564308
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_elbow_right": {
+   "entity": "resident.customer_one",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065943464636803,
+     -0.1355952024459839,
+     -0.21898497641086578
+    ],
+    [
+     0.050659261643886566,
+     0.040197379887104034,
+     0.019673287868499756
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_elbow_left": {
+   "entity": "resident.customer_two",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.05065936967730522,
+     -0.13559529185295105,
+     -0.21898473799228668
+    ],
+    [
+     0.06065936014056206,
+     0.040197283029556274,
+     0.019673405215144157
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_elbow_right": {
+   "entity": "resident.customer_two",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065913289785385,
+     -0.13559496402740479,
+     -0.21898473799228668
+    ],
+    [
+     0.05065955966711044,
+     0.04019758105278015,
+     0.01967339962720871
+    ]
+   ]
+  },
+  "part/resident.courier/anim_elbow_left": {
+   "entity": "resident.courier",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.0506589412689209,
+     -0.13559472560882568,
+     -0.21898497641086578
+    ],
+    [
+     0.06065976619720459,
+     0.04019784927368164,
+     0.01967330276966095
+    ]
+   ]
+  },
+  "part/resident.courier/anim_elbow_right": {
+   "entity": "resident.courier",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.060658928006887436,
+     -0.13559462130069733,
+     -0.21898497641086578
+    ],
+    [
+     0.050659772008657455,
+     0.0401977114379406,
+     0.01967330276966095
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_elbow_left": {
+   "entity": "resident.child_runner",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.05065912753343582,
+     -0.1355956792831421,
+     -0.21898461878299713
+    ],
+    [
+     0.06065959483385086,
+     0.04019691050052643,
+     0.019673539325594902
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_elbow_right": {
+   "entity": "resident.child_runner",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065953150391579,
+     -0.13559532165527344,
+     -0.21898461878299713
+    ],
+    [
+     0.0506591834127903,
+     0.040197256952524185,
+     0.019673528149724007
+    ]
+   ]
+  },
+  "part/resident.listener/anim_elbow_left": {
+   "entity": "resident.listener",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.04476001486182213,
+     -0.23559489846229553,
+     -0.17898523807525635
+    ],
+    [
+     0.11749498546123505,
+     0.02347402274608612,
+     0.0390775203704834
+    ]
+   ]
+  },
+  "part/resident.listener/anim_elbow_right": {
+   "entity": "resident.listener",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.11749507486820221,
+     -0.23559488356113434,
+     -0.17898523807525635
+    ],
+    [
+     0.044759877026081085,
+     0.023473866283893585,
+     0.0390775129199028
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_elbow_left": {
+   "entity": "resident.child_listener",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.050659436732530594,
+     -0.13559496402740479,
+     -0.21898521482944489
+    ],
+    [
+     0.060659248381853104,
+     0.04019757732748985,
+     0.019673053175210953
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_elbow_right": {
+   "entity": "resident.child_listener",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065940484404564,
+     -0.13559460639953613,
+     -0.21898521482944489
+    ],
+    [
+     0.050659291446208954,
+     0.04019786790013313,
+     0.019673053175210953
+    ]
+   ]
+  },
+  "part/resident.kite_child/anim_elbow_right": {
+   "entity": "resident.kite_child",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065923348069191,
+     -0.13559502363204956,
+     -0.21898473799228668
+    ],
+    [
+     0.050659481436014175,
+     0.04019750654697418,
+     0.019673412665724754
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_elbow_left": {
+   "entity": "resident.child_parent",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.0506594181060791,
+     -0.13559472560882568,
+     -0.21898485720157623
+    ],
+    [
+     0.06065928936004639,
+     0.040197622030973434,
+     0.019673291593790054
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_elbow_right": {
+   "entity": "resident.child_parent",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.060658879578113556,
+     -0.13559484481811523,
+     -0.21898485720157623
+    ],
+    [
+     0.050659842789173126,
+     0.04019763320684433,
+     0.01967329904437065
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_elbow_left": {
+   "entity": "resident.gardener",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.050659384578466415,
+     -0.13559511303901672,
+     -0.21898485720157623
+    ],
+    [
+     0.06065933033823967,
+     0.04019750654697418,
+     0.0196733009070158
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_elbow_right": {
+   "entity": "resident.gardener",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.060659315437078476,
+     -0.13559462130069733,
+     -0.21898485720157623
+    ],
+    [
+     0.05065939947962761,
+     0.04019775986671448,
+     0.0196733009070158
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_elbow_left": {
+   "entity": "resident.water_visitor",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.0506591834127903,
+     -0.13559415936470032,
+     -0.21898485720157623
+    ],
+    [
+     0.06065953150391579,
+     0.0401979498565197,
+     0.019673410803079605
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_elbow_right": {
+   "entity": "resident.water_visitor",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.060659199953079224,
+     -0.13559295237064362,
+     -0.21898485720157623
+    ],
+    [
+     0.050659507513046265,
+     0.040199313312768936,
+     0.019673412665724754
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_elbow_left": {
+   "entity": "resident.station_attendant",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.050659116357564926,
+     -0.13559603691101074,
+     -0.21898461878299713
+    ],
+    [
+     0.060659583657979965,
+     0.04019654914736748,
+     0.01967366226017475
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_elbow_right": {
+   "entity": "resident.station_attendant",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065875291824341,
+     -0.1355956792831421,
+     -0.21898461878299713
+    ],
+    [
+     0.05065995454788208,
+     0.04019690677523613,
+     0.01967366226017475
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_elbow_left": {
+   "entity": "resident.station_traveler",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.050658997148275375,
+     -0.13559472560882568,
+     -0.21898449957370758
+    ],
+    [
+     0.060659702867269516,
+     0.04019783064723015,
+     0.01967366226017475
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_elbow_right": {
+   "entity": "resident.station_traveler",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065946817398071,
+     -0.13559487462043762,
+     -0.21898449957370758
+    ],
+    [
+     0.050659239292144775,
+     0.0401977114379406,
+     0.01967366226017475
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/anim_elbow_left": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.04476027935743332,
+     -0.23559421300888062,
+     -0.1789848953485489
+    ],
+    [
+     0.11749490350484848,
+     0.023474648594856262,
+     0.039077915251255035
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/anim_elbow_right": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.11749584972858429,
+     -0.23559558391571045,
+     -0.1789848953485489
+    ],
+    [
+     0.04475944861769676,
+     0.02347332052886486,
+     0.039077915251255035
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/anim_elbow_left": {
+   "entity": "resident.quiet_reader",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.04475993663072586,
+     -0.23559558391571045,
+     -0.1789846569299698
+    ],
+    [
+     0.11749502271413803,
+     0.02347412146627903,
+     0.039078015834093094
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/anim_elbow_right": {
+   "entity": "resident.quiet_reader",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.11749371141195297,
+     -0.2355937957763672,
+     -0.1789846569299698
+    ],
+    [
+     0.04476076364517212,
+     0.023475060239434242,
+     0.03907802700996399
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_elbow_left": {
+   "entity": "resident.returning_resident",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.05065876245498657,
+     -0.13559496402740479,
+     -0.21898509562015533
+    ],
+    [
+     0.060659945011138916,
+     0.04019762575626373,
+     0.019673185423016548
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_elbow_right": {
+   "entity": "resident.returning_resident",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06066012382507324,
+     -0.1355956792831421,
+     -0.21898509562015533
+    ],
+    [
+     0.050658583641052246,
+     0.04019714519381523,
+     0.019673185423016548
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/anim_elbow_left": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.0447600856423378,
+     -0.23559454083442688,
+     -0.1789848953485489
+    ],
+    [
+     0.11749491095542908,
+     0.02347423881292343,
+     0.039077915251255035
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/anim_elbow_right": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.11749507486820221,
+     -0.2355959564447403,
+     -0.1789848953485489
+    ],
+    [
+     0.04475995525717735,
+     0.023472992703318596,
+     0.039077915251255035
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_elbow_left": {
+   "entity": "resident.vendor_flower",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.050659481436014175,
+     -0.13559478521347046,
+     -0.21898497641086578
+    ],
+    [
+     0.06065923348069191,
+     0.04019773751497269,
+     0.019673164933919907
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_elbow_right": {
+   "entity": "resident.vendor_flower",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.060659464448690414,
+     -0.1355951428413391,
+     -0.21898497641086578
+    ],
+    [
+     0.05065923556685448,
+     0.04019720107316971,
+     0.019673164933919907
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_elbow_left": {
+   "entity": "resident.customer_three",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.0506594218313694,
+     -0.13559508323669434,
+     -0.21898509562015533
+    ],
+    [
+     0.060659293085336685,
+     0.040197499096393585,
+     0.019673164933919907
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_elbow_right": {
+   "entity": "resident.customer_three",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065898761153221,
+     -0.13559484481811523,
+     -0.21898509562015533
+    ],
+    [
+     0.05065971240401268,
+     0.040197499096393585,
+     0.019673164933919907
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_elbow_left": {
+   "entity": "resident.water_companion",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.05066019669175148,
+     -0.13559508323669434,
+     -0.21898497641086578
+    ],
+    [
+     0.060658518224954605,
+     0.04019744694232941,
+     0.019673172384500504
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_elbow_right": {
+   "entity": "resident.water_companion",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.060658518224954605,
+     -0.13559508323669434,
+     -0.21898497641086578
+    ],
+    [
+     0.05066019669175148,
+     0.04019744694232941,
+     0.019673172384500504
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_elbow_left": {
+   "entity": "resident.strolling_parent",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.05065980181097984,
+     -0.1355952024459839,
+     -0.21898509562015533
+    ],
+    [
+     0.06065889820456505,
+     0.04019715264439583,
+     0.019673172384500504
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_elbow_right": {
+   "entity": "resident.strolling_parent",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065932661294937,
+     -0.13559484481811523,
+     -0.21898509562015533
+    ],
+    [
+     0.05065939575433731,
+     0.04019751027226448,
+     0.019673170521855354
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_elbow_left": {
+   "entity": "resident.garden_child",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.05065876245498657,
+     -0.13559511303901672,
+     -0.21898497641086578
+    ],
+    [
+     0.060659974813461304,
+     0.040197428315877914,
+     0.019673284143209457
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_elbow_right": {
+   "entity": "resident.garden_child",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.060659147799015045,
+     -0.13559497892856598,
+     -0.21898497641086578
+    ],
+    [
+     0.05065957456827164,
+     0.040197573602199554,
+     0.019673284143209457
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_elbow_left": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.050659362226724625,
+     -0.13559485971927643,
+     -0.21898497641086578
+    ],
+    [
+     0.06065935268998146,
+     0.04019738361239433,
+     0.019673172384500504
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_elbow_right": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065896525979042,
+     -0.13559474050998688,
+     -0.21898497641086578
+    ],
+    [
+     0.050659749656915665,
+     0.04019797965884209,
+     0.019673174247145653
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_elbow_left": {
+   "entity": "resident.market_browser",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.05065910518169403,
+     -0.1355951428413391,
+     -0.21898509562015533
+    ],
+    [
+     0.06065957248210907,
+     0.04019743949174881,
+     0.019673174247145653
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_elbow_right": {
+   "entity": "resident.market_browser",
+   "triangles": 1488,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.06065957248210907,
+     -0.13559502363204956,
+     -0.21898509562015533
+    ],
+    [
+     0.05065910518169403,
+     0.040197502821683884,
+     0.019673174247145653
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_15": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.137735053896904,
+     -0.1532358080148697,
+     0.9624531269073486
+    ],
+    [
+     0.13773506879806519,
+     0.10323633253574371,
+     1.2475473880767822
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_15": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 960,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1377350240945816,
+     -0.1532355397939682,
+     0.9624531269073486
+    ],
+    [
+     0.13773509860038757,
+     0.1032366007566452,
+     1.2475473880767822
+    ]
+   ]
+  },
+  "entity/letter.postman_letter/body": {
+   "entity": "letter.postman_letter",
+   "triangles": 236,
+   "materials": [
+    "paper"
+   ],
+   "sources": 2,
+   "local_bounds": [
+    [
+     -0.15559828281402588,
+     -0.04538226127624512,
+     -0.11262934654951096
+    ],
+    [
+     0.14597901701927185,
+     0.08305385708808899,
+     0.11262958496809006
+    ]
+   ]
+  },
+  "entity/moon.paper_crescent/body": {
+   "entity": "moon.paper_crescent",
+   "triangles": 392,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.7000006437301636,
+     -0.6997605562210083,
+     -0.03999845311045647
+    ],
+    [
+     0.3709428608417511,
+     0.6997596025466919,
+     0.08000154048204422
+    ]
+   ]
+  },
+  "entity/star.sky_star_00/body": {
+   "entity": "star.sky_star_00",
+   "triangles": 20,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1426580399274826,
+     -0.12135277688503265,
+     -0.030000237748026848
+    ],
+    [
+     0.14265890419483185,
+     0.14999975264072418,
+     0.06299975514411926
+    ]
+   ]
+  },
+  "entity/star.sky_star_01/body": {
+   "entity": "star.sky_star_01",
+   "triangles": 20,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10461603105068207,
+     -0.08899234235286713,
+     -0.022000713273882866
+    ],
+    [
+     0.10461640357971191,
+     0.10999951511621475,
+     0.04619928449392319
+    ]
+   ]
+  },
+  "entity/star.sky_star_02/body": {
+   "entity": "star.sky_star_02",
+   "triangles": 20,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.14265817403793335,
+     -0.12135198712348938,
+     -0.029999619349837303
+    ],
+    [
+     0.1426587700843811,
+     0.15000054240226746,
+     0.06300037354230881
+    ]
+   ]
+  },
+  "entity/star.sky_star_03/body": {
+   "entity": "star.sky_star_03",
+   "triangles": 20,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10461615025997162,
+     -0.08899150788784027,
+     -0.0219984482973814
+    ],
+    [
+     0.10461628437042236,
+     0.11000034958124161,
+     0.04620154947042465
+    ]
+   ]
+  },
+  "entity/star.sky_star_04/body": {
+   "entity": "star.sky_star_04",
+   "triangles": 20,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.14265970885753632,
+     -0.12135253846645355,
+     -0.029999999329447746
+    ],
+    [
+     0.14265723526477814,
+     0.14999999105930328,
+     0.06299999356269836
+    ]
+   ]
+  },
+  "part/resident.elder/event_knee_left": {
+   "entity": "resident.elder",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.052513498812913895,
+     -0.05595151707530022,
+     -0.32926100492477417
+    ],
+    [
+     0.052512276917696,
+     0.05595151707530022,
+     -0.0007390229147858918
+    ]
+   ]
+  },
+  "part/resident.elder/event_knee_right": {
+   "entity": "resident.elder",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.05251336470246315,
+     -0.05595163628458977,
+     -0.32926100492477417
+    ],
+    [
+     0.052512411028146744,
+     0.055951397866010666,
+     -0.0007390229147858918
+    ]
+   ]
+  },
+  "part/resident.listener/event_knee_left": {
+   "entity": "resident.listener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.052512720227241516,
+     -0.055951591581106186,
+     -0.3292611837387085
+    ],
+    [
+     0.052513062953948975,
+     0.055951427668333054,
+     -0.0007392166298814118
+    ]
+   ]
+  },
+  "part/resident.listener/event_knee_right": {
+   "entity": "resident.listener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.05251279100775719,
+     -0.0559515543282032,
+     -0.3292611837387085
+    ],
+    [
+     0.052512992173433304,
+     0.05595146492123604,
+     -0.0007392166298814118
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/event_knee_left": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.05251217633485794,
+     -0.055951155722141266,
+     -0.3292609751224518
+    ],
+    [
+     0.05251360684633255,
+     0.05595187097787857,
+     -0.0007389484089799225
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/event_knee_right": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.052512772381305695,
+     -0.05595109611749649,
+     -0.3292609751224518
+    ],
+    [
+     0.052513010799884796,
+     0.055951930582523346,
+     -0.0007389484089799225
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/event_knee_left": {
+   "entity": "resident.quiet_reader",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0525127574801445,
+     -0.05595060810446739,
+     -0.32926082611083984
+    ],
+    [
+     0.0525129958987236,
+     0.055952396243810654,
+     -0.0007388590020127594
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/event_knee_right": {
+   "entity": "resident.quiet_reader",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.052513472735881805,
+     -0.05595126375555992,
+     -0.32926082611083984
+    ],
+    [
+     0.0525122806429863,
+     0.055951740592718124,
+     -0.0007388590020127594
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/event_knee_left": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.05251277983188629,
+     -0.0559515543282032,
+     -0.3292609751224518
+    ],
+    [
+     0.0525130033493042,
+     0.05595146864652634,
+     -0.0007389484089799225
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/event_knee_right": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.052512891590595245,
+     -0.05595150589942932,
+     -0.3292609751224518
+    ],
+    [
+     0.052512891590595245,
+     0.055951520800590515,
+     -0.0007389484089799225
+    ]
+   ]
+  },
+  "part/resident.elder/event_hip_left": {
+   "entity": "resident.elder",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06683433800935745,
+     -0.22948482632637024,
+     -0.06683480739593506
+    ],
+    [
+     0.06683484464883804,
+     -0.0005149617791175842,
+     0.06683433055877686
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_16": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.16499918699264526,
+     -0.29999974370002747,
+     0.5670004487037659
+    ],
+    [
+     -0.03499918431043625,
+     0.030000241473317146,
+     0.6770004630088806
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_17": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.03500061482191086,
+     -0.299999862909317,
+     0.5670004487037659
+    ],
+    [
+     0.16500061750411987,
+     0.030000122264027596,
+     0.6770004630088806
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_16": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.16500043869018555,
+     -0.29999956488609314,
+     0.5670004487037659
+    ],
+    [
+     -0.03500043600797653,
+     0.030000420287251472,
+     0.6770004630088806
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_17": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.03499981015920639,
+     -0.2999996840953827,
+     0.5670004487037659
+    ],
+    [
+     0.1649998128414154,
+     0.03000030107796192,
+     0.6770004630088806
+    ]
+   ]
+  },
+  "part/resident.elder/event_hip_right": {
+   "entity": "resident.elder",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06683503836393356,
+     -0.2294849455356598,
+     -0.06683480739593506
+    ],
+    [
+     0.06683414429426193,
+     -0.000515080988407135,
+     0.06683433055877686
+    ]
+   ]
+  },
+  "part/resident.listener/event_hip_left": {
+   "entity": "resident.listener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06683448702096939,
+     -0.22948496043682098,
+     -0.06683480739593506
+    ],
+    [
+     0.06683468073606491,
+     -0.0005150660872459412,
+     0.06683433055877686
+    ]
+   ]
+  },
+  "part/resident.listener/event_hip_right": {
+   "entity": "resident.listener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06683444231748581,
+     -0.2294851541519165,
+     -0.06683480739593506
+    ],
+    [
+     0.06683472543954849,
+     -0.0005152598023414612,
+     0.06683433055877686
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/event_hip_left": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0668347030878067,
+     -0.2294849455356598,
+     -0.0668346956372261
+    ],
+    [
+     0.0668344646692276,
+     -0.000515080988407135,
+     0.066834457218647
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/event_hip_right": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06683434545993805,
+     -0.22948428988456726,
+     -0.0668346956372261
+    ],
+    [
+     0.06683482229709625,
+     -0.0005144253373146057,
+     0.066834457218647
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/event_hip_left": {
+   "entity": "resident.quiet_reader",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0668337419629097,
+     -0.2294849306344986,
+     -0.06683433800935745
+    ],
+    [
+     0.06683541089296341,
+     -0.0005150958895683289,
+     0.06683481484651566
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/event_hip_right": {
+   "entity": "resident.quiet_reader",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06683409959077835,
+     -0.22948487102985382,
+     -0.06683433800935745
+    ],
+    [
+     0.06683505326509476,
+     -0.0005150362849235535,
+     0.06683481484651566
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/event_hip_left": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06683461368083954,
+     -0.22948451340198517,
+     -0.0668346956372261
+    ],
+    [
+     0.06683455407619476,
+     -0.0005146488547325134,
+     0.066834457218647
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/event_hip_right": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06683456897735596,
+     -0.2294849455356598,
+     -0.0668346956372261
+    ],
+    [
+     0.06683459877967834,
+     -0.000515080988407135,
+     0.066834457218647
+    ]
+   ]
+  },
+  "part/resident.postman/anim_ankle_left": {
+   "entity": "resident.postman",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0699993446469307,
+     -0.18999992311000824,
+     -0.09000007063150406
+    ],
+    [
+     0.07000065594911575,
+     0.06000005081295967,
+     0.00999990850687027
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_18": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.16499954462051392,
+     -0.5149997472763062,
+     0.0030005574226379395
+    ],
+    [
+     -0.0349995419383049,
+     -0.26499974727630615,
+     0.11300057172775269
+    ]
+   ]
+  },
+  "part/resident.upper_diner_0/pose_19": {
+   "entity": "resident.upper_diner_0",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.03500037640333176,
+     -0.5149996280670166,
+     0.0030005574226379395
+    ],
+    [
+     0.16500037908554077,
+     -0.2649996280670166,
+     0.11300057172775269
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_18": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.16500073671340942,
+     -0.5149996876716614,
+     0.0030005574226379395
+    ],
+    [
+     -0.03500073403120041,
+     -0.2649996876716614,
+     0.11300057172775269
+    ]
+   ]
+  },
+  "part/resident.upper_diner_1/pose_19": {
+   "entity": "resident.upper_diner_1",
+   "triangles": 44,
+   "materials": [
+    "paper"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     0.03499957174062729,
+     -0.5149997472763062,
+     0.0030005574226379395
+    ],
+    [
+     0.1649995744228363,
+     -0.26499974727630615,
+     0.11300057172775269
+    ]
+   ]
+  },
+  "part/resident.postman/anim_ankle_right": {
+   "entity": "resident.postman",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0699995830655098,
+     -0.19000063836574554,
+     -0.09000007063150406
+    ],
+    [
+     0.07000041753053665,
+     0.059999335557222366,
+     0.00999990850687027
+    ]
+   ]
+  },
+  "part/resident.elder/event_ankle_left": {
+   "entity": "resident.elder",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06499980390071869,
+     -0.18999992311000824,
+     -0.08000008761882782
+    ],
+    [
+     0.06500022113323212,
+     0.06000004708766937,
+     0.019999902695417404
+    ]
+   ]
+  },
+  "part/resident.elder/event_ankle_right": {
+   "entity": "resident.elder",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06499965488910675,
+     -0.18999992311000824,
+     -0.08000008761882782
+    ],
+    [
+     0.06500037014484406,
+     0.06000004708766937,
+     0.019999902695417404
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_ankle_left": {
+   "entity": "resident.porch_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999844312667847,
+     -0.19000059366226196,
+     -0.0899999588727951
+    ],
+    [
+     0.07000154256820679,
+     0.05999935045838356,
+     0.010000031441450119
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_ankle_right": {
+   "entity": "resident.porch_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000017166137695,
+     -0.18999940156936646,
+     -0.0899999588727951
+    ],
+    [
+     0.0699998140335083,
+     0.06000054255127907,
+     0.010000031441450119
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_ankle_left": {
+   "entity": "resident.vendor_bread",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000060379505157,
+     -0.18999993801116943,
+     -0.09000008553266525
+    ],
+    [
+     0.06999941170215607,
+     0.060000061988830566,
+     0.009999923408031464
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_ankle_right": {
+   "entity": "resident.vendor_bread",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999914348125458,
+     -0.18999993801116943,
+     -0.09000008553266525
+    ],
+    [
+     0.07000087201595306,
+     0.060000061988830566,
+     0.009999923408031464
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_ankle_left": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000043243169785,
+     -0.18999996781349182,
+     -0.09000014513731003
+    ],
+    [
+     0.0699995905160904,
+     0.060000039637088776,
+     0.009999863803386688
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_ankle_right": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000070810317993,
+     -0.19000029563903809,
+     -0.09000014513731003
+    ],
+    [
+     0.06999930739402771,
+     0.05999971181154251,
+     0.009999863803386688
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_ankle_left": {
+   "entity": "resident.customer_one",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999968737363815,
+     -0.19000041484832764,
+     -0.08999989926815033
+    ],
+    [
+     0.0700002983212471,
+     0.05999958515167236,
+     0.010000098496675491
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_ankle_right": {
+   "entity": "resident.customer_one",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000019401311874,
+     -0.1900002360343933,
+     -0.08999989926815033
+    ],
+    [
+     0.06999979168176651,
+     0.05999976396560669,
+     0.010000098496675491
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_ankle_left": {
+   "entity": "resident.customer_two",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000061124563217,
+     -0.19000022113323212,
+     -0.09000002592802048
+    ],
+    [
+     0.06999938935041428,
+     0.05999977886676788,
+     0.009999983012676239
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_ankle_right": {
+   "entity": "resident.customer_two",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700002983212471,
+     -0.1900000274181366,
+     -0.09000002592802048
+    ],
+    [
+     0.06999970227479935,
+     0.0599999725818634,
+     0.009999983012676239
+    ]
+   ]
+  },
+  "part/resident.courier/anim_ankle_left": {
+   "entity": "resident.courier",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0699995830655098,
+     -0.18999986350536346,
+     -0.08999976515769958
+    ],
+    [
+     0.07000041753053665,
+     0.06000010669231415,
+     0.010000202804803848
+    ]
+   ]
+  },
+  "part/resident.courier/anim_ankle_right": {
+   "entity": "resident.courier",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999991089105606,
+     -0.18999798595905304,
+     -0.08999976515769958
+    ],
+    [
+     0.07000008970499039,
+     0.06000198423862457,
+     0.010000202804803848
+    ]
+   ]
+  },
+  "part/resident.musician/tap_foot_left": {
+   "entity": "resident.musician",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0650002732872963,
+     -0.25000035762786865,
+     -0.0009999163448810577
+    ],
+    [
+     0.06499973684549332,
+     -3.427267074584961e-07,
+     0.09900008141994476
+    ]
+   ]
+  },
+  "part/resident.musician/tap_foot_right": {
+   "entity": "resident.musician",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06499982625246048,
+     -0.25000059604644775,
+     -0.0009999163448810577
+    ],
+    [
+     0.06500018388032913,
+     -5.811452865600586e-07,
+     0.09900008141994476
+    ]
+   ]
+  },
+  "part/resident.listener/event_ankle_left": {
+   "entity": "resident.listener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06499985605478287,
+     -0.19000005722045898,
+     -0.08000002056360245
+    ],
+    [
+     0.06500016897916794,
+     0.059999946504831314,
+     0.01999995857477188
+    ]
+   ]
+  },
+  "part/resident.listener/event_ankle_right": {
+   "entity": "resident.listener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.065000519156456,
+     -0.1900002658367157,
+     -0.08000002056360245
+    ],
+    [
+     0.06499949842691422,
+     0.0599997378885746,
+     0.01999995857477188
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_ankle_left": {
+   "entity": "resident.child_listener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000029802322,
+     -0.19000041484832764,
+     -0.08999978005886078
+    ],
+    [
+     0.07000000029802322,
+     0.05999958887696266,
+     0.010000213980674744
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_ankle_right": {
+   "entity": "resident.child_listener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000023871660233,
+     -0.18999993801116943,
+     -0.08999978005886078
+    ],
+    [
+     0.06999976187944412,
+     0.060000065714120865,
+     0.010000213980674744
+    ]
+   ]
+  },
+  "part/resident.kite_child/anim_ankle_left": {
+   "entity": "resident.kite_child",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000046223402023,
+     -0.18999983370304108,
+     -0.08999988436698914
+    ],
+    [
+     0.06999950855970383,
+     0.06000007688999176,
+     0.010000083595514297
+    ]
+   ]
+  },
+  "part/resident.kite_child/anim_ankle_right": {
+   "entity": "resident.kite_child",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000046223402023,
+     -0.18999983370304108,
+     -0.08999988436698914
+    ],
+    [
+     0.06999950855970383,
+     0.06000007688999176,
+     0.010000083595514297
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_ankle_left": {
+   "entity": "resident.child_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0699998065829277,
+     -0.1900000125169754,
+     -0.08999994397163391
+    ],
+    [
+     0.07000016421079636,
+     0.05999990180134773,
+     0.010000023990869522
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_ankle_right": {
+   "entity": "resident.child_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999962776899338,
+     -0.1899995356798172,
+     -0.08999994397163391
+    ],
+    [
+     0.07000034302473068,
+     0.060000378638505936,
+     0.010000023990869522
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_ankle_left": {
+   "entity": "resident.gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000204175710678,
+     -0.18999946117401123,
+     -0.08999983966350555
+    ],
+    [
+     0.0699978843331337,
+     0.060000479221343994,
+     0.010000154376029968
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_ankle_right": {
+   "entity": "resident.gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000061124563217,
+     -0.18999996781349182,
+     -0.08999983966350555
+    ],
+    [
+     0.0699993148446083,
+     0.0599999725818634,
+     0.010000154376029968
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_ankle_left": {
+   "entity": "resident.water_visitor",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999976187944412,
+     -0.18999959528446198,
+     -0.089999720454216
+    ],
+    [
+     0.07000023871660233,
+     0.0600004643201828,
+     0.010000273585319519
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_ankle_right": {
+   "entity": "resident.water_visitor",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999991089105606,
+     -0.1899959295988083,
+     -0.089999720454216
+    ],
+    [
+     0.07000008970499039,
+     0.06000413000583649,
+     0.010000273585319519
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_ankle_left": {
+   "entity": "resident.station_attendant",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999783962965012,
+     -0.1899993121623993,
+     -0.0899999588727951
+    ],
+    [
+     0.07000213116407394,
+     0.060000620782375336,
+     0.010000038892030716
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_ankle_right": {
+   "entity": "resident.station_attendant",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999986618757248,
+     -0.18999966979026794,
+     -0.0899999588727951
+    ],
+    [
+     0.07000010460615158,
+     0.06000026315450668,
+     0.010000038892030716
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_ankle_left": {
+   "entity": "resident.station_traveler",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999915093183517,
+     -0.18999868631362915,
+     -0.0899999588727951
+    ],
+    [
+     0.07000081986188889,
+     0.06000124663114548,
+     0.010000038892030716
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_ankle_right": {
+   "entity": "resident.station_traveler",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999903172254562,
+     -0.18999996781349182,
+     -0.0899999588727951
+    ],
+    [
+     0.07000093907117844,
+     0.059999965131282806,
+     0.010000038892030716
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/event_ankle_left": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0650002509355545,
+     -0.18999949097633362,
+     -0.07999997586011887
+    ],
+    [
+     0.0649997740983963,
+     0.06000056862831116,
+     0.02000003308057785
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/event_ankle_right": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06500072777271271,
+     -0.1899987757205963,
+     -0.07999997586011887
+    ],
+    [
+     0.0649992972612381,
+     0.06000128388404846,
+     0.02000003308057785
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/event_ankle_left": {
+   "entity": "resident.quiet_reader",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06499915570020676,
+     -0.18999867141246796,
+     -0.07999996840953827
+    ],
+    [
+     0.06500082463026047,
+     0.060001298785209656,
+     0.020000025629997253
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/event_ankle_right": {
+   "entity": "resident.quiet_reader",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06500022858381271,
+     -0.1899997442960739,
+     -0.07999996840953827
+    ],
+    [
+     0.06499975174665451,
+     0.0600002259016037,
+     0.020000025629997253
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_ankle_left": {
+   "entity": "resident.returning_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000032067298889,
+     -0.18999984860420227,
+     -0.0899999588727951
+    ],
+    [
+     0.06999972462654114,
+     0.0600002147257328,
+     0.010000038892030716
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_ankle_right": {
+   "entity": "resident.returning_resident",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700010359287262,
+     -0.18999949097633362,
+     -0.0899999588727951
+    ],
+    [
+     0.06999900937080383,
+     0.060000572353601456,
+     0.010000038892030716
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/event_ankle_left": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06499996036291122,
+     -0.19000042974948883,
+     -0.07999997586011887
+    ],
+    [
+     0.06500006467103958,
+     0.059999629855155945,
+     0.02000003308057785
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/event_ankle_right": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06499990820884705,
+     -0.19000039994716644,
+     -0.07999997586011887
+    ],
+    [
+     0.06500011682510376,
+     0.05999965965747833,
+     0.02000003308057785
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_ankle_left": {
+   "entity": "resident.vendor_flower",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000774860382,
+     -0.18999993801116943,
+     -0.0899999663233757
+    ],
+    [
+     0.07000000774860382,
+     0.060000061988830566,
+     0.010000042617321014
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_ankle_right": {
+   "entity": "resident.vendor_flower",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000012695789337,
+     -0.19000005722045898,
+     -0.0899999663233757
+    ],
+    [
+     0.06999988853931427,
+     0.059999942779541016,
+     0.010000042617321014
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_ankle_left": {
+   "entity": "resident.customer_three",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999970972537994,
+     -0.18999934196472168,
+     -0.08999990671873093
+    ],
+    [
+     0.0700003057718277,
+     0.06000065803527832,
+     0.01000010222196579
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_ankle_right": {
+   "entity": "resident.customer_three",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000036537647247,
+     -0.18999969959259033,
+     -0.08999990671873093
+    ],
+    [
+     0.06999965012073517,
+     0.06000030040740967,
+     0.01000010222196579
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_ankle_left": {
+   "entity": "resident.water_companion",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000000774860382,
+     -0.19000011682510376,
+     -0.09000007808208466
+    ],
+    [
+     0.07000000774860382,
+     0.05999988317489624,
+     0.009999919682741165
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_ankle_right": {
+   "entity": "resident.water_companion",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000096142292023,
+     -0.19000011682510376,
+     -0.09000007808208466
+    ],
+    [
+     0.06999905407428741,
+     0.05999988317489624,
+     0.009999919682741165
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_ankle_left": {
+   "entity": "resident.child_runner",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700000524520874,
+     -0.18999961018562317,
+     -0.09000003337860107
+    ],
+    [
+     0.06999999284744263,
+     0.060000449419021606,
+     0.009999986737966537
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_ankle_right": {
+   "entity": "resident.child_runner",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999972462654114,
+     -0.18999996781349182,
+     -0.09000003337860107
+    ],
+    [
+     0.07000032067298889,
+     0.060000091791152954,
+     0.009999986737966537
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_ankle_left": {
+   "entity": "resident.strolling_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.0700000450015068,
+     -0.18999971449375153,
+     -0.09000001847743988
+    ],
+    [
+     0.06999998539686203,
+     0.06000031530857086,
+     0.00999997928738594
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_ankle_right": {
+   "entity": "resident.strolling_parent",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000026851892471,
+     -0.1899997740983963,
+     -0.09000001847743988
+    ],
+    [
+     0.06999976187944412,
+     0.060000255703926086,
+     0.00999997928738594
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_ankle_left": {
+   "entity": "resident.garden_child",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999854743480682,
+     -0.18999963998794556,
+     -0.0900001972913742
+    ],
+    [
+     0.0700014978647232,
+     0.06000041961669922,
+     0.009999800473451614
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_ankle_right": {
+   "entity": "resident.garden_child",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000088691711426,
+     -0.19000056385993958,
+     -0.0900001972913742
+    ],
+    [
+     0.06999915838241577,
+     0.0599994957447052,
+     0.009999800473451614
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_ankle_left": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.06999994814395905,
+     -0.18999993801116943,
+     -0.09000013768672943
+    ],
+    [
+     0.0700000673532486,
+     0.060000061988830566,
+     0.00999986007809639
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_ankle_right": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000012695789337,
+     -0.19000017642974854,
+     -0.09000013768672943
+    ],
+    [
+     0.06999988853931427,
+     0.059999823570251465,
+     0.00999986007809639
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_ankle_left": {
+   "entity": "resident.market_browser",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000023871660233,
+     -0.19000011682510376,
+     -0.09000001847743988
+    ],
+    [
+     0.06999976187944412,
+     0.05999988317489624,
+     0.00999997928738594
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_ankle_right": {
+   "entity": "resident.market_browser",
+   "triangles": 188,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.07000023871660233,
+     -0.18999969959259033,
+     -0.09000001847743988
+    ],
+    [
+     0.06999976187944412,
+     0.06000030040740967,
+     0.00999997928738594
+    ]
+   ]
+  },
+  "part/tram.tram_car_front/wheel_0": {
+   "entity": "tram.tram_car_front",
+   "triangles": 528,
+   "materials": [
+    "steel"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1814086139202118,
+     -0.04977629333734512,
+     -0.18140800297260284
+    ],
+    [
+     0.18140766024589539,
+     0.04977581650018692,
+     0.18140824139118195
+    ]
+   ]
+  },
+  "part/tram.tram_car_front/wheel_1": {
+   "entity": "tram.tram_car_front",
+   "triangles": 528,
+   "materials": [
+    "steel"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1814088523387909,
+     -0.04977569729089737,
+     -0.18140800297260284
+    ],
+    [
+     0.18140742182731628,
+     0.049776412546634674,
+     0.18140824139118195
+    ]
+   ]
+  },
+  "part/tram.tram_car_front/wheel_2": {
+   "entity": "tram.tram_car_front",
+   "triangles": 528,
+   "materials": [
+    "steel"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1814078986644745,
+     -0.049776531755924225,
+     -0.18140800297260284
+    ],
+    [
+     0.1814083755016327,
+     0.04977557808160782,
+     0.18140824139118195
+    ]
+   ]
+  },
+  "part/tram.tram_car_front/wheel_3": {
+   "entity": "tram.tram_car_front",
+   "triangles": 528,
+   "materials": [
+    "steel"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.18140873312950134,
+     -0.04977605491876602,
+     -0.18140800297260284
+    ],
+    [
+     0.18140754103660583,
+     0.04977605491876602,
+     0.18140824139118195
+    ]
+   ]
+  },
+  "part/tram.tram_car_rear/wheel_0": {
+   "entity": "tram.tram_car_rear",
+   "triangles": 528,
+   "materials": [
+    "steel"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.18140819668769836,
+     -0.049775660037994385,
+     -0.1814078837633133
+    ],
+    [
+     0.18140804767608643,
+     0.049776434898376465,
+     0.1814083606004715
+    ]
+   ]
+  },
+  "part/tram.tram_car_rear/wheel_1": {
+   "entity": "tram.tram_car_rear",
+   "triangles": 528,
+   "materials": [
+    "steel"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.18140843510627747,
+     -0.049776285886764526,
+     -0.1814078837633133
+    ],
+    [
+     0.18140780925750732,
+     0.04977580904960632,
+     0.1814083606004715
+    ]
+   ]
+  },
+  "part/tram.tram_car_rear/wheel_2": {
+   "entity": "tram.tram_car_rear",
+   "triangles": 528,
+   "materials": [
+    "steel"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1814083606004715,
+     -0.04977580904960632,
+     -0.1814078837633133
+    ],
+    [
+     0.1814078837633133,
+     0.049776285886764526,
+     0.1814083606004715
+    ]
+   ]
+  },
+  "part/tram.tram_car_rear/wheel_3": {
+   "entity": "tram.tram_car_rear",
+   "triangles": 528,
+   "materials": [
+    "steel"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.18140824139118195,
+     -0.04977640509605408,
+     -0.1814078837633133
+    ],
+    [
+     0.18140800297260284,
+     0.04977568984031677,
+     0.1814083606004715
+    ]
+   ]
+  },
+  "part/resident.postman/anim_arm_left": {
+   "entity": "resident.postman",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357160121202469,
+     -0.07819867134094238,
+     -0.1918630748987198
+    ],
+    [
+     0.10357075929641724,
+     0.07819867134094238,
+     0.06186272203922272
+    ]
+   ]
+  },
+  "part/resident.postman/anim_arm_right": {
+   "entity": "resident.postman",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357107222080231,
+     -0.07819890230894089,
+     -0.1918630748987198
+    ],
+    [
+     0.10357130318880081,
+     0.07819843292236328,
+     0.06186272203922272
+    ]
+   ]
+  },
+  "part/resident.elder/anim_arm_left": {
+   "entity": "resident.elder",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357120633125305,
+     -0.07819866389036179,
+     -0.19186297059059143
+    ],
+    [
+     0.10357113927602768,
+     0.07819865643978119,
+     0.061862848699092865
+    ]
+   ]
+  },
+  "part/resident.elder/anim_arm_right": {
+   "entity": "resident.elder",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357154905796051,
+     -0.07819878309965134,
+     -0.19186297059059143
+    ],
+    [
+     0.10357079654932022,
+     0.07819855213165283,
+     0.061862848699092865
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_arm_left": {
+   "entity": "resident.porch_resident",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357163846492767,
+     -0.07819874584674835,
+     -0.19186247885227203
+    ],
+    [
+     0.10357068479061127,
+     0.07819856703281403,
+     0.06186331808567047
+    ]
+   ]
+  },
+  "part/resident.porch_resident/anim_arm_right": {
+   "entity": "resident.porch_resident",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1035708338022232,
+     -0.07819823175668716,
+     -0.19186247885227203
+    ],
+    [
+     0.10357148200273514,
+     0.07819907367229462,
+     0.06186331808567047
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_arm_left": {
+   "entity": "resident.vendor_bread",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357141494750977,
+     -0.07819843292236328,
+     -0.19186273217201233
+    ],
+    [
+     0.10357093811035156,
+     0.07819890975952148,
+     0.061863094568252563
+    ]
+   ]
+  },
+  "part/resident.vendor_bread/anim_arm_right": {
+   "entity": "resident.vendor_bread",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357113182544708,
+     -0.07819866389036179,
+     -0.19186273217201233
+    ],
+    [
+     0.10357122123241425,
+     0.07819867134094238,
+     0.061863094568252563
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_arm_left": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357154905796051,
+     -0.07819899171590805,
+     -0.19186297059059143
+    ],
+    [
+     0.10357080399990082,
+     0.07819835096597672,
+     0.06186285614967346
+    ]
+   ]
+  },
+  "part/resident.vendor_lamp/anim_arm_right": {
+   "entity": "resident.vendor_lamp",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357145965099335,
+     -0.07819918543100357,
+     -0.19186297059059143
+    ],
+    [
+     0.10357089340686798,
+     0.0781981498003006,
+     0.06186285614967346
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_arm_left": {
+   "entity": "resident.customer_one",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357106477022171,
+     -0.07819867134094238,
+     -0.19186320900917053
+    ],
+    [
+     0.10357129573822021,
+     0.07819866389036179,
+     0.06186261773109436
+    ]
+   ]
+  },
+  "part/resident.customer_one/anim_arm_right": {
+   "entity": "resident.customer_one",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357107222080231,
+     -0.07819854468107224,
+     -0.19186320900917053
+    ],
+    [
+     0.10357127338647842,
+     0.07819879055023193,
+     0.06186261773109436
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_arm_left": {
+   "entity": "resident.customer_two",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357141494750977,
+     -0.07819835096597672,
+     -0.19186320900917053
+    ],
+    [
+     0.10357096046209335,
+     0.07819899171590805,
+     0.06186261773109436
+    ]
+   ]
+  },
+  "part/resident.customer_two/anim_arm_right": {
+   "entity": "resident.customer_two",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357145220041275,
+     -0.07819880545139313,
+     -0.19186320900917053
+    ],
+    [
+     0.10357091575860977,
+     0.07819856703281403,
+     0.06186261773109436
+    ]
+   ]
+  },
+  "part/resident.courier/anim_arm_left": {
+   "entity": "resident.courier",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357146710157394,
+     -0.07819893211126328,
+     -0.19186308979988098
+    ],
+    [
+     0.10357087105512619,
+     0.0781983956694603,
+     0.06186273694038391
+    ]
+   ]
+  },
+  "part/resident.courier/anim_arm_right": {
+   "entity": "resident.courier",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357063263654709,
+     -0.07819836586713791,
+     -0.19186308979988098
+    ],
+    [
+     0.10357170552015305,
+     0.07819896191358566,
+     0.06186273694038391
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_arm_left": {
+   "entity": "resident.child_runner",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357137024402618,
+     -0.07819890975952148,
+     -0.19186344742774963
+    ],
+    [
+     0.10357097536325455,
+     0.07819843292236328,
+     0.06186237186193466
+    ]
+   ]
+  },
+  "part/resident.child_runner/anim_arm_right": {
+   "entity": "resident.child_runner",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357141494750977,
+     -0.07819914072751999,
+     -0.19186344742774963
+    ],
+    [
+     0.10357093811035156,
+     0.07819819450378418,
+     0.06186237186193466
+    ]
+   ]
+  },
+  "part/resident.listener/anim_arm_left": {
+   "entity": "resident.listener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357105731964111,
+     -0.07819890230894089,
+     -0.19186294078826904
+    ],
+    [
+     0.10357128828763962,
+     0.07819843292236328,
+     0.06186283379793167
+    ]
+   ]
+  },
+  "part/resident.listener/anim_arm_right": {
+   "entity": "resident.listener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357121378183365,
+     -0.0781988874077797,
+     -0.19186294078826904
+    ],
+    [
+     0.10357113927602768,
+     0.07819846272468567,
+     0.06186283379793167
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_arm_left": {
+   "entity": "resident.child_listener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1035713329911232,
+     -0.07819855213165283,
+     -0.19186252355575562
+    ],
+    [
+     0.10357102751731873,
+     0.07819879055023193,
+     0.06186336278915405
+    ]
+   ]
+  },
+  "part/resident.child_listener/anim_arm_right": {
+   "entity": "resident.child_listener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357100516557693,
+     -0.07819879055023193,
+     -0.19186252355575562
+    ],
+    [
+     0.10357135534286499,
+     0.07819855213165283,
+     0.06186336278915405
+    ]
+   ]
+  },
+  "part/resident.kite_child/anim_arm_right": {
+   "entity": "resident.kite_child",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357070714235306,
+     -0.07819861173629761,
+     -0.19186297059059143
+    ],
+    [
+     0.10357165336608887,
+     0.07819873094558716,
+     0.06186285614967346
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_arm_left": {
+   "entity": "resident.child_parent",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357112437486649,
+     -0.07819843292236328,
+     -0.19186285138130188
+    ],
+    [
+     0.10357123613357544,
+     0.07819890230894089,
+     0.06186297535896301
+    ]
+   ]
+  },
+  "part/resident.child_parent/anim_arm_right": {
+   "entity": "resident.child_parent",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357129573822021,
+     -0.07819855213165283,
+     -0.19186285138130188
+    ],
+    [
+     0.10357105731964111,
+     0.07819879055023193,
+     0.06186297535896301
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_arm_left": {
+   "entity": "resident.gardener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357121378183365,
+     -0.07819830626249313,
+     -0.1918628215789795
+    ],
+    [
+     0.10357111692428589,
+     0.07819902151823044,
+     0.06186295300722122
+    ]
+   ]
+  },
+  "part/resident.gardener/anim_arm_right": {
+   "entity": "resident.gardener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357118397951126,
+     -0.07819908857345581,
+     -0.1918628215789795
+    ],
+    [
+     0.10357115417718887,
+     0.07819822430610657,
+     0.06186295300722122
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_arm_left": {
+   "entity": "resident.water_visitor",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357124358415604,
+     -0.07819882035255432,
+     -0.19186310470104218
+    ],
+    [
+     0.10357111692428589,
+     0.07819851487874985,
+     0.061862748116254807
+    ]
+   ]
+  },
+  "part/resident.water_visitor/anim_arm_right": {
+   "entity": "resident.water_visitor",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357162356376648,
+     -0.07819899171590805,
+     -0.19186310470104218
+    ],
+    [
+     0.10357072204351425,
+     0.07819834351539612,
+     0.061862748116254807
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_arm_left": {
+   "entity": "resident.station_attendant",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357058793306351,
+     -0.07819986343383789,
+     -0.19186308979988098
+    ],
+    [
+     0.10357177257537842,
+     0.07819747924804688,
+     0.061862729489803314
+    ]
+   ]
+  },
+  "part/resident.station_attendant/anim_arm_right": {
+   "entity": "resident.station_attendant",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357178002595901,
+     -0.07819867134094238,
+     -0.19186308979988098
+    ],
+    [
+     0.10357058793306351,
+     0.07819867134094238,
+     0.061862729489803314
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_arm_left": {
+   "entity": "resident.station_traveler",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357130318880081,
+     -0.07819876074790955,
+     -0.19186297059059143
+    ],
+    [
+     0.10357105731964111,
+     0.07819858193397522,
+     0.06186285614967346
+    ]
+   ]
+  },
+  "part/resident.station_traveler/anim_arm_right": {
+   "entity": "resident.station_traveler",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357106477022171,
+     -0.07819864153862,
+     -0.19186297059059143
+    ],
+    [
+     0.10357130318880081,
+     0.07819870114326477,
+     0.06186285614967346
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/anim_arm_left": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357046872377396,
+     -0.07819890975952148,
+     -0.19186308979988098
+    ],
+    [
+     0.10357189178466797,
+     0.07819843292236328,
+     0.061862729489803314
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger/anim_arm_right": {
+   "entity": "resident.waiting_passenger",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357118397951126,
+     -0.07819873094558716,
+     -0.19186308979988098
+    ],
+    [
+     0.10357118397951126,
+     0.07819861173629761,
+     0.061862729489803314
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/anim_arm_left": {
+   "entity": "resident.quiet_reader",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357152670621872,
+     -0.07819990813732147,
+     -0.19186319410800934
+    ],
+    [
+     0.10357081145048141,
+     0.0781974047422409,
+     0.061862602829933167
+    ]
+   ]
+  },
+  "part/resident.quiet_reader/anim_arm_right": {
+   "entity": "resident.quiet_reader",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357057303190231,
+     -0.0781996101140976,
+     -0.19186319410800934
+    ],
+    [
+     0.10357176512479782,
+     0.07819771021604538,
+     0.061862602829933167
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_arm_left": {
+   "entity": "resident.returning_resident",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357004404067993,
+     -0.07819878309965134,
+     -0.19186298549175262
+    ],
+    [
+     0.1035723090171814,
+     0.07819854468107224,
+     0.061862871050834656
+    ]
+   ]
+  },
+  "part/resident.returning_resident/anim_arm_right": {
+   "entity": "resident.returning_resident",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357046872377396,
+     -0.07819866389036179,
+     -0.19186298549175262
+    ],
+    [
+     0.10357189178466797,
+     0.07819867134094238,
+     0.061862871050834656
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/anim_arm_left": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357104986906052,
+     -0.07819905132055283,
+     -0.19186308979988098
+    ],
+    [
+     0.10357131063938141,
+     0.07819829136133194,
+     0.061862729489803314
+    ]
+   ]
+  },
+  "part/resident.waiting_passenger_2/anim_arm_right": {
+   "entity": "resident.waiting_passenger_2",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1035710796713829,
+     -0.07819797098636627,
+     -0.19186308979988098
+    ],
+    [
+     0.10357128828763962,
+     0.0781993642449379,
+     0.061862729489803314
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_arm_left": {
+   "entity": "resident.vendor_flower",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357117652893066,
+     -0.07819855213165283,
+     -0.19186285138130188
+    ],
+    [
+     0.10357117652893066,
+     0.07819879055023193,
+     0.06186297535896301
+    ]
+   ]
+  },
+  "part/resident.vendor_flower/anim_arm_right": {
+   "entity": "resident.vendor_flower",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357147455215454,
+     -0.07819866389036179,
+     -0.19186285138130188
+    ],
+    [
+     0.10357087850570679,
+     0.07819867134094238,
+     0.06186297535896301
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_arm_left": {
+   "entity": "resident.customer_three",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357147455215454,
+     -0.07819831371307373,
+     -0.19186297059059143
+    ],
+    [
+     0.10357087850570679,
+     0.07819902896881104,
+     0.06186285614967346
+    ]
+   ]
+  },
+  "part/resident.customer_three/anim_arm_right": {
+   "entity": "resident.customer_three",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357141494750977,
+     -0.07819812744855881,
+     -0.19186297059059143
+    ],
+    [
+     0.10357093811035156,
+     0.07819920778274536,
+     0.06186285614967346
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_arm_left": {
+   "entity": "resident.water_companion",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357118397951126,
+     -0.07819855213165283,
+     -0.19186298549175262
+    ],
+    [
+     0.10357117652893066,
+     0.07819878309965134,
+     0.06186286732554436
+    ]
+   ]
+  },
+  "part/resident.water_companion/anim_arm_right": {
+   "entity": "resident.water_companion",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357309132814407,
+     -0.07819854468107224,
+     -0.19186298549175262
+    ],
+    [
+     0.10356926918029785,
+     0.07819879055023193,
+     0.06186286732554436
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_arm_left": {
+   "entity": "resident.strolling_parent",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357126593589783,
+     -0.07819872349500656,
+     -0.19186308979988098
+    ],
+    [
+     0.1035710796713829,
+     0.07819859683513641,
+     0.06186273694038391
+    ]
+   ]
+  },
+  "part/resident.strolling_parent/anim_arm_right": {
+   "entity": "resident.strolling_parent",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357123613357544,
+     -0.07819871604442596,
+     -0.19186308979988098
+    ],
+    [
+     0.10357110947370529,
+     0.07819860428571701,
+     0.06186273694038391
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_arm_left": {
+   "entity": "resident.garden_child",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357112437486649,
+     -0.0781986191868782,
+     -0.19186285138130188
+    ],
+    [
+     0.10357124358415604,
+     0.07819873094558716,
+     0.06186297535896301
+    ]
+   ]
+  },
+  "part/resident.garden_child/anim_arm_right": {
+   "entity": "resident.garden_child",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357058793306351,
+     -0.07819885015487671,
+     -0.19186285138130188
+    ],
+    [
+     0.10357177257537842,
+     0.07819849252700806,
+     0.06186297535896301
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_arm_left": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357075929641724,
+     -0.07819855213165283,
+     -0.19186285138130188
+    ],
+    [
+     0.10357159376144409,
+     0.07819878309965134,
+     0.06186297535896301
+    ]
+   ]
+  },
+  "part/resident.assistant_gardener/anim_arm_right": {
+   "entity": "resident.assistant_gardener",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.1035710945725441,
+     -0.07819867134094238,
+     -0.19186285138130188
+    ],
+    [
+     0.10357127338647842,
+     0.07819867879152298,
+     0.06186297535896301
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_arm_left": {
+   "entity": "resident.market_browser",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357117652893066,
+     -0.07819861173629761,
+     -0.19186297059059143
+    ],
+    [
+     0.10357117652893066,
+     0.07819872349500656,
+     0.06186285614967346
+    ]
+   ]
+  },
+  "part/resident.market_browser/anim_arm_right": {
+   "entity": "resident.market_browser",
+   "triangles": 528,
+   "materials": [
+    "figure paint"
+   ],
+   "sources": 1,
+   "local_bounds": [
+    [
+     -0.10357141494750977,
+     -0.07819865643978119,
+     -0.19186297059059143
+    ],
+    [
+     0.10357093065977097,
+     0.07819866389036179,
+     0.06186285614967346
+    ]
+   ]
+  }
+ }
+}

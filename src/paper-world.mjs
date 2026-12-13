@@ -1,16 +1,16 @@
-import {recentParticipationPenalty,returnKindness} from './wish-memory.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {moverBlocks} from './motion.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {createInteraction,advanceInteraction,interactionStep,INTERACTION_RECIPES} from './interaction-sequence.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {navigationGraph,pathTo} from './navigation.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {recentParticipationPenalty,returnKindness} from './wish-memory.mjs';
+import {moverBlocks} from './motion.mjs';
+import {createInteraction,advanceInteraction,interactionStep,INTERACTION_RECIPES} from './interaction-sequence.mjs';
+import {navigationGraph,pathTo} from './navigation.mjs';
 export const PAPER_MODES=new Set(['paper_hang','paper_share','paper_read','paper_collect']);
 export const PAPER_LIMIT=6;
-const STATIONS=[{write:[-2.88,-.56],hang:[-2.72,.24],receive:[-2.4,.88]},{write:[1.92,2],hang:[2.24,.24],receive:[2.88,.72]},{write:[3.04,-.08],hang:[1.44,-1.68],receive:[2.08,-1.68]}];
+const STATIONS=[{write:[-2.88,-0.539658493],hang:[-2.72,0.380341507],receive:[-2.24,1.04]},{write:[1.92,2.404341507],hang:[2.24,0.380341507],receive:[2.88,0.932341507]},{write:[3.04,0.012341507],hang:[1.44,-1.68],receive:[2.08,-1.827658493]}];
 const ELIGIBLE=['resident.customer_one','resident.customer_two','resident.customer_three','resident.market_browser','resident.strolling_parent','resident.courier'];
 const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 export function ensurePaperWorld(s){s.paperWorld??={next:1,notes:[],jobs:[],eventId:null,pending:null};return s.paperWorld;}
 function nearest(nav,p){const graph=navigationGraph(nav),main=graph.components[nav.actors[0].entry.at(-1)];return nav.nodes.map((q,i)=>({i,d:D(q,p)})).filter(x=>graph.components[x.i]===main).sort((a,b)=>a.d-b.d)[0].i;}
 export function paperAnchor(nav,station,slot,scale=1.08){const p=nav.nodes[nearest(nav,STATIONS[station].hang)],dx=-.2347-p[0],dy=-.6956-p[1],d=Math.hypot(dx,dy),side=slot%2?1:-1;return[p[0]+dx/d*.23-dy/d*.14*side,p[1]+dy/d*.23+dx/d*.14*side,p[2]+1.06*scale];}
-function unlock(s,job,e){const a=s.actors.find(a=>a.id===job.actor);if(!a)return;delete a.interactionLock;delete a.interactionLook;delete a.interactionTask;delete a.interactionStand;if(e?.slots)delete e.slots[a.id];a.path=[];a.reservation=null;a.target=null;a.taskRevision=-1;a.wait=.4;if(s.residentActions[a.id])s.residentActions[a.id].nextAt=s.time+1;}
+function unlock(s,job,e){const a=s.actors.find(a=>a.id===job.actor);if(!a||a.interactionLock!==job.id)return;delete a.interactionLock;delete a.interactionLook;delete a.interactionTask;delete a.interactionStand;if(e?.id===job.context.eventId)delete e.slots[a.id];a.path=[];a.reservation=null;a.target=null;a.taskRevision=-1;a.wait=.4;if(s.residentActions[a.id])s.residentActions[a.id].nextAt=s.time+1;}
 function lock(s,job,e,targetName){const a=s.actors.find(a=>a.id===job.actor),node=job.context[targetName+'Node'];if(!a||node===undefined)return;a.interactionLock=job.id;a.interactionLook=(targetName==='destination'?job.context.look:job.context.writeLook).slice();a.interactionTask=interactionStep(job)?.action==='approach'?'stroll':'inspect';if(a.interactionTask==='stroll')delete a.interactionStand;e.slots[a.id]=node;a.reservation=node;a.localActionUntil=0;a.manualActivity=null;}
 function startPaper(s,nav,e){
  const w=ensurePaperWorld(s);w.eventId=e.id;w.jobs=[];e.slotsAssigned=true;e.slots={};e.paperStarted=true;e.openRideLane=true;
@@ -46,8 +46,9 @@ export function advancePaperWorld(s,nav,dt,startDeferred){
  for(const job of w.jobs){
   if(job.status==='done'||job.status==='cancelled')continue;const note=w.notes.find(n=>n.id===job.prop),a=s.actors.find(a=>a.id===job.actor);
   const active=e?.id===job.context.eventId&&['gather','active'].includes(e.phase)&&!e.protectedIds?.includes(job.actor);
-  if(!active){job.cancelClock=(job.cancelClock||0)+dt;job.cancelledPose='stow';if(job.cancelClock>=1.6){for(const n of w.notes)if(n.owner===job.actor&&['supply','hand'].includes(n.location)){n.location=n.location==='supply'?'archived':'pocket';n.stage='folded';n.placedAt=s.time;}job.status='cancelled';unlock(s,job,e);}continue;}
+  if(!active){job.cancelClock=(job.cancelClock||0)+dt;job.cancelledPose='stow';if(job.cancelClock>=(e?.next?.wish ? .40 : 1.6)){for(const n of w.notes)if(n.owner===job.actor&&['supply','hand'].includes(n.location)){n.location=n.location==='supply'?'archived':'pocket';n.stage='folded';n.placedAt=s.time;}job.status='cancelled';unlock(s,job,e);}continue;}
   advanceInteraction(job,dt,{
+   poseRate:s.inputSession?.phase==='running'&&s.inputSession.unlockedAt==null&&s.inputSession.sceneId===e?.id?1.3:1,
    condition(key){if(key==='occupied')return job.context.occupied;if(key==='received')return note.owner===job.actor&&note.location==='hand';if(key==='recipient'){const r=w.jobs.find(j=>j.actor===job.context.recipient);const b=s.actors.find(x=>x.id===job.context.recipient);return r&&b&&b.node===r.context.destinationNode&&!b.path.length&&D(a.p,b.p)<1.2;}return false;},
    enter(step){lock(s,job,e,step.target||((job.step<4&&job.recipe!=='receive_note')?'writing':'destination'));},
    move(target){lock(s,job,e,target);},

@@ -1,17 +1,18 @@
-import {wishFlight} from './wish-scenery.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {advanceMusicFox,musicRoaming} from './music-circle.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {avoidBoat} from './boat-world.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {advanceFox} from './fox-behavior.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {needsClearPromenade} from './event-design.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {CADENCE,varied} from './cadence.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {holdGroundAnimal,forbidden} from './stage-clearance.mjs';
+import {wishFlight} from './wish-scenery.mjs';
+import {advanceMusicFox,musicRoaming} from './music-circle.mjs';
+import {avoidBoat} from './boat-world.mjs';
+import {advanceFox} from './fox-behavior.mjs';
+import {needsClearPromenade} from './event-design.mjs';
+import {makeRoom} from './event-travel.mjs';
+import {CADENCE,varied} from './cadence.mjs';
 export const TAU=Math.PI*2;
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
-export function legPose(distance,scale,side,weight,groundOffset=0){
- const phase=((distance/(.56*scale)*TAU+(side==='right'?Math.PI:0))%TAU+TAU)%TAU;
+export function legPose(distance,scale,side,weight,groundOffset=0,stride=1){
+ const phase=((distance/(.56*scale*stride)*TAU+(side==='right'?Math.PI:0))%TAU+TAU)%TAU;
  const swing=phase>=Math.PI,u=swing?(phase-Math.PI)/Math.PI:phase/Math.PI;
- const footY=(swing?.14-.28*ease(u):-.14+.28*u)*weight;
+ const footY=(swing?.14-.28*ease(u):-.14+.28*u)*weight*stride;
  const drop=.026*weight,lift=(swing?Math.sin(Math.PI*u)*.105:0)*weight;
  const dy=footY,dz=.11+drop+lift+groundOffset-.49,L1=.20,L2=.18,d2=dy*dy+dz*dz;
  const knee=Math.acos(clamp((d2-L1*L1-L2*L2)/(2*L1*L2),-1,1));
@@ -22,7 +23,7 @@ export function sampleRail(path,distance){
  const d=((distance%path.length)+path.length)%path.length,ls=path.lengths,ps=path.points;let lo=0,hi=ps.length-1;while(lo<hi){const m=(lo+hi)>>1;if(ls[m+1]<d)lo=m+1;else hi=m;}const i=lo,j=(i+1)%ps.length,u=(d-ls[i])/(ls[i+1]-ls[i]);return ps[i].map((v,k)=>v+(ps[j][k]-v)*u);
 }
 export function railPose(path,d){const p=sampleRail(path,d),a=sampleRail(path,d-1.166),b=sampleRail(path,d+1.166);return {p:[p[0],p[1],p[2]+path.root_height_above_rail],yaw:Math.atan2(b[1]-a[1],b[0]-a[0])};}
-export function stationDistance(path){let best=0,score=Infinity;for(let i=0;i<path.points.length;i++){const p=path.points[i],d=(p[0]+.6)**2+(p[1]+6.9)**2;if(d<score){score=d;best=i;}}return path.lengths[best];}
+export function stationDistance(path){let best=0,score=Infinity;for(let i=0;i<path.points.length;i++){const p=path.points[i],d=(p[0]-(-0.6))**2+(p[1]-(-7.765203977))**2;if(d<score){score=d;best=i;}}return path.lengths[best];}
 export function createTrain(path){if(!path)return null;const stop=stationDistance(path);return {distance:stop-4.3,nextStop:stop,speed:.5,mode:'cruise',remaining:0,arrivals:0,departures:0,laps:0,hold:false,doorOpen:0,dwellDuration:16,arrivedAt:-1};}
 export function stepTrain(s,path,dt,emit){const tr=s.train;if(!tr||!path)return;
  if(tr.mode==='dwell'){tr.speed=0;tr.doorOpen+=clamp((tr.hold||(tr.passengerHold||s.trainJourney?.stationHold)||tr.remaining>2?1:0)-tr.doorOpen,-dt*.75,dt*.75);tr.remaining=Math.max(0,tr.remaining-dt);if(tr.remaining===0&&!tr.hold&&!(tr.passengerHold||s.trainJourney?.stationHold)){tr.mode='depart';tr.nextStop+=path.length;tr.departures++;emit('电车关上车门，继续绕镇行驶。');}return;}
@@ -33,9 +34,19 @@ export function stepTrain(s,path,dt,emit){const tr=s.train;if(!tr||!path)return;
  tr.laps=Math.floor(Math.max(0,tr.distance-stationDistance(path))/path.length);
 }
 export function sampleClip(clip,clock){const n=clip.samples.length-1,at=clamp(clock/clip.duration*n,0,n),i=Math.floor(at),j=Math.min(n,i+1),u=at-i,a=clip.samples[i],b=clip.samples[j],da=Math.atan2(Math.sin(b[3]-a[3]),Math.cos(b[3]-a[3]));return {p:a.slice(0,3).map((v,k)=>v+(b[k]-v)*u),yaw:a[3]+da*u,pitch:(a[4]||0)+((b[4]||0)-(a[4]||0))*u,bank:(a[5]||0)+((b[5]||0)-(a[5]||0))*u};}
+// The rider may back the bicycle into the closer authored bay. Keep clip
+// contact and wheel travel continuous, including when a wish is interrupted.
+export function cycleApproach(m,clip){
+ if(m.tripState==='parked')return {index:(m.stopIndex+clip.stops.length-1)%clip.stops.length,delta:0};
+ return clip.stops.map((stop,index)=>{
+  let delta=(stop.clock-m.clock+clip.duration)%clip.duration;
+  if(delta>clip.duration/2)delta-=clip.duration;
+  return {index,delta};
+ }).sort((a,b)=>Math.abs(a.delta)-Math.abs(b.delta))[0];
+}
 export function createMovers(activities){return Object.fromEntries(Object.entries(activities?.clips||{}).map(([id,c])=>[id,{clock:0,distance:0,footDown:0,stopWait:0,stopIndex:0,completedStops:0,tripState:'ride',blocked:false,wait:0,speed:1,strideWeight:1,clearTime:0,restUntil:0,nextPause:varied([3,7],id),pauses:0,intent:c.motion==='creature_walk'?'explore':c.motion,...sampleClip(c,0)}]));}
 export function advanceMovers(s,activities,dt,nav=null,requestGesture=()=>{}){for(const[id,m]of Object.entries(s.movers||{})){
- const clip=activities.clips[id];if(avoidBoat(s,id,m,clip,dt,activities.boatRoute))continue;if(id==='animal.garden_fox'){if(advanceMusicFox(s,nav,dt,requestGesture))continue;const clearing=needsClearPromenade(s.sceneEvent?.kind)&&['gather','active','closing'].includes(s.sceneEvent.phase)&&(!s.sceneEvent.kind.startsWith('laundry')||m.p[0]>2.5);const greeting=s.objectControls?.[id]?.action==='greet';if(greeting)s.foxBehavior.promenade=true;if(advanceFox(s,s.musicCircle||s.foxBehavior.promenade?musicRoaming(nav,activities.foxRoaming):activities.foxRoaming,dt,requestGesture,{clearing,nav}))continue;}const ground=['creature_walk','ride'].includes(clip.motion),policy=clip.motion==='fly'?s.birds:clip.motion==='ride'?s.cycling:clip.motion==='swim'?s.pond:s.animals;
+ const clip=activities.clips[id];if(clip.motion==='creature_walk'&&holdGroundAnimal(s,nav,id,m,dt))continue;if(avoidBoat(s,id,m,clip,dt,activities.boatRoute))continue;if(id==='animal.garden_fox'){if(advanceMusicFox(s,nav,dt,requestGesture))continue;const clearing=needsClearPromenade(s.sceneEvent?.kind)&&['gather','active','closing'].includes(s.sceneEvent.phase)&&(!s.sceneEvent.kind.startsWith('laundry')||m.p[0]>2.5);const greeting=s.objectControls?.[id]?.action==='greet';if(greeting)s.foxBehavior.promenade=true;if(advanceFox(s,s.musicCircle||s.foxBehavior.promenade?musicRoaming(nav,activities.foxRoaming):activities.foxRoaming,dt,requestGesture,{clearing,nav}))continue;}const ground=['creature_walk','ride'].includes(clip.motion),policy=clip.motion==='fly'?s.birds:clip.motion==='ride'?s.cycling:clip.motion==='swim'?s.pond:s.animals;
  if(clip.motion==='creature_walk'&&s.time>=m.nextPause&&s.time>=m.restUntil){m.pauses++;m.restUntil=s.time+varied([2.5,6],id,m.pauses);m.nextPause=m.restUntil+varied([3,7],id,m.pauses);}
  const eventRest=clip.motion==='creature_walk'&&needsClearPromenade(s.sceneEvent?.kind);
  const wantsRest=eventRest||policy==='rest'||s.time<m.restUntil||(clip.motion==='ride'&&(s.weather==='rain'||s.worldEvent?.kind==='festival'));
@@ -69,12 +80,33 @@ export function moverBlocks(p,m,clip,actorRadius=.43){if(clip.motion==='ride'){c
 function advanceCycle(s,id,m,clip,dt,nav){
  if(s.sceneEvent?.kind==='music'&&['gather','active','closing'].includes(s.sceneEvent.phase)){m.musicPause=true;m.speed=Math.max(0,m.speed-dt*1.8);if(m.speed>.01){const clock=(m.clock+dt*m.speed)%clip.duration,candidate=sampleClip(clip,clock);if(!s.actors.some(a=>moverBlocks(a.p,{...m,...candidate},clip))){m.clock=clock;Object.assign(m,candidate);}}m.footDown+=(Number(m.speed<.01)-m.footDown)*Math.min(1,dt*3);m.intent='waiting_for_young_listeners';return true;}if(m.musicPause){delete m.musicPause;m.tripState='depart';m.stopWait=0;}
 
+ const stageParking=['bon','shadow'].includes(s.setPiece?.kind);
+ if(!stageParking)delete m.stageBay;
+ if(stageParking&&m.stageBay?.id!==s.setPiece.id&&clip.stops?.length){
+  const near=cycleApproach(m,clip).index;
+  const safe=clip.stops.map((stop,index)=>({index,p:sampleClip(clip,stop.clock).p})).filter(b=>!forbidden(s.setPiece,b.p,nav.moverRadii?.[id]??.8));
+  const index=safe.some(b=>b.index===near)||!safe.length?near:safe[0].index;
+  m.stageBay={id:s.setPiece.id,index};
+  if(index!==near&&m.tripState==='parked'){m.stopWait=0;m.tripState='ride';}
+ }
+ if(stageParking&&m.tripState!=='parked'&&clip.stops?.length){
+  const index=m.stageBay.index,stop=clip.stops[index];
+  let delta=(stop.clock-m.clock+clip.duration)%clip.duration;if(delta>clip.duration/2)delta-=clip.duration;
+  const travel=Math.sign(delta)*Math.min(Math.abs(delta),dt*2.10);
+  const clock=(m.clock+travel+clip.duration)%clip.duration,pose=sampleClip(clip,clock);
+  const blocked=s.actors.some(a=>a.id!=='resident.cyclist'&&(!a.eventOnly||a.mobile||s.eventGuests?.[a.id]?.active)&&moverBlocks(a.p,pose,clip)&&!moverBlocks(a.p,m,clip));
+  if(blocked){m.blocked=true;m.speed=0;makeRoom(s,nav,{id:'resident.cyclist',p:m.p},pose.p);return true;}
+  m.blocked=false;m.speed=Math.abs(travel)/dt;m.distance+=Math.hypot(m.p[0]-pose.p[0],m.p[1]-pose.p[1]);m.clock=clock;Object.assign(m,pose);
+  m.footDown=travel<0?Math.min(1,m.footDown+dt*3):0;
+  if(Math.abs(delta)<=dt*2.10){m.clock=stop.clock;m.stopIndex=(index+1)%clip.stops.length;m.stopWait=1;m.tripState='parked';m.speed=0;m.completedStops++;}
+  return true;
+ }
  const eventParking=needsClearPromenade(s.sceneEvent?.kind)||Object.values(s.eventGuests||{}).some(g=>g.active);
- const held=s.cycling==='rest'||s.weather==='rain'||eventParking&&m.stopIndex===0;m.stopIndex??=0;m.stopWait??=0;m.footDown??=0;m.completedStops??=0;const stops=clip.stops||[];
+ const held=stageParking||s.cycling==='rest'||s.weather==='rain'||eventParking&&m.stopIndex===0;m.stopIndex??=0;m.stopWait??=0;m.footDown??=0;m.completedStops??=0;const stops=clip.stops||[];
  if(!stops.length)return false;
  if(m.stopWait>0||m.tripState==='parked'){
-  if(eventParking&&m.stopIndex===1)m.stopWait=Math.min(m.stopWait,1.2);m.stopWait=Math.max(0,m.stopWait-dt);m.speed=0;m.intent=stops[(m.stopIndex+stops.length-1)%stops.length].label;m.tripState='parked';m.footDown+=Math.min(1,dt*3)*(1-m.footDown);
-  if(m.stopWait<=0&&(!held||eventParking&&m.stopIndex===1)){m.tripState='depart';m.intent='准备去下一处';}return true;
+  if(!stageParking&&eventParking&&m.stopIndex===1)m.stopWait=Math.min(m.stopWait,1.2);m.stopWait=Math.max(0,m.stopWait-dt);m.speed=0;m.intent=stops[(m.stopIndex+stops.length-1)%stops.length].label;m.tripState='parked';m.footDown+=Math.min(1,dt*3)*(1-m.footDown);
+  if(m.stopWait<=0&&(!held||!stageParking&&eventParking&&m.stopIndex===1)){m.tripState='depart';m.intent='准备去下一处';}return true;
  }
  if(m.tripState==='depart'){m.footDown=Math.max(0,m.footDown-dt*1.5);if(m.footDown>.01)return true;m.tripState='ride';}
  const target=stops[m.stopIndex].clock,left=(target-m.clock+clip.duration)%clip.duration;

@@ -1,12 +1,12 @@
 const festivalPlaces={
- customer_one:[.2,-3.8],customer_two:[2.0,-3.6],customer_three:[3.5,-2.6],market_browser:[.6,-4.7],
- courier:[2.0,-1.7],postman:[-.9,-3.8],strolling_parent:[-3.7,-2.0],garden_child:[4.0,-.5],
- child_runner:[1.1,-2.2],child_parent:[3.1,-2.8],kite_child:[3.4,-1.15]
+ customer_one:[0.2,-4.665203977],customer_two:[2,-4.035658493],customer_three:[3.5,-2.885658493],market_browser:[0.6,-5.565203977],
+ courier:[2,-1.850658493],postman:[-0.9,-4.665203977],strolling_parent:[-3.7,-2.195658493],garden_child:[4,-0.340846673],
+ child_runner:[1.1,-2.2],child_parent:[3.1,-3.115658493],kite_child:[3.4,-1.218158493]
 };
 const shelterPlaces={
- customer_one:[-3.68,2.8],customer_two:[-2.24,3.9],customer_three:[-1.4,2.0],market_browser:[-4.7,1.6],
- courier:[-5.1,-2.1],postman:[-4.4,.5],strolling_parent:[-3.9,-3.0],garden_child:[4.1,1.2],
- child_runner:[1.4,2.4],child_parent:[3.8,1.5],kite_child:[3.65,.5]
+ customer_one:[-3.68,3.758281338],customer_two:[-2.24,4.858281338],customer_three:[-1.4,2.958281338],market_browser:[-4.7,2.558281338],
+ courier:[-5.1,-2.126291549],postman:[-4.4,0.473708451],strolling_parent:[-3.9,-3.865203977],garden_child:[4.1,1.359153327],
+ child_runner:[1.4,3.358281338],child_parent:[3.8,1.829341507],kite_child:[3.65,0.679341507]
 };
 export function eventCenter(id,task,fallback){const name=id.slice(9);return (task==='fireworks'?festivalPlaces[name]:task==='shelter'?shelterPlaces[name]:null)||fallback;}
 export function eventScore(task,candidate,space,id){

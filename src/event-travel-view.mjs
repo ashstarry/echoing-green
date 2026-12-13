@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {legPose,ease} from './motion.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {makeArmSolver} from './arm-ik.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {FIREWORK_FOCUS,EVENT_GAZE_PITCH} from './event-design.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {legPose,ease} from './motion.mjs';
+import {makeArmSolver} from './arm-ik.mjs';
+import {FIREWORK_FOCUS,EVENT_GAZE_PITCH} from './event-design.mjs';
 const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,-1),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createEventTravelView({entities,parts,sockets,seated={},support}){
  const bases=new Map([...parts].map(([id,o])=>[id,o.quaternion.clone()])),armBase=new Map([...parts].map(([id,o])=>[id,{q:o.quaternion.clone(),p:o.position.clone(),s:o.scale.clone()}])),origins=new Map([...entities].map(([id,o])=>[id,{p:o.position.clone(),q:o.quaternion.clone()}]));
@@ -34,7 +34,7 @@ export function createEventTravelView({entities,parts,sockets,seated={},support}
    // Compact the closed parasol around the real hand grip while it is carried.
    if(id==='resident.water_companion'&&umbrellaRest){rotate(id,'anim_arm_right',0);rotate(id,'anim_elbow_right',0);root.updateWorldMatrix(true,true);const grip=handWorld(id,'right'),factor=.55+.45*(s.residentActions[id].umbrella||0);umbrella.scale.y=umbrellaRest.s.y*factor;umbrella.updateWorldMatrix(true,true);const shifted=umbrella.localToWorld(umbrellaRest.grip.clone()),world=umbrella.getWorldPosition(new THREE.Vector3()).add(grip.sub(shifted));umbrella.parent.worldToLocal(world);umbrella.position.copy(world);}
    if(id==='resident.quiet_reader'&&book){const w=transition?stand:1;solveArm(id,'left',[-.08,.64,.30],w);root.updateWorldMatrix(true,true);const target=root.localToWorld(new THREE.Vector3(-.10,.69,.38));book.parent.updateWorldMatrix(true,false);book.position.lerp(book.parent.worldToLocal(target),w);const orientation=root.getWorldQuaternion(new THREE.Quaternion()).multiply(bookRel);book.quaternion.copy(book.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(orientation));}
-   const watching=g.phase==='hold'&&s.sceneEvent?.kind==='festival',head=parts.get(id+'/anim_head'),b=bases.get(id+'/anim_head');if(head&&b){const target=watching?FIREWORK_FOCUS:[-1,3,1.6],desired=Math.atan2(target[1]-p[1],target[0]-p[0])+Math.PI/2-g.yaw;head.quaternion.copy(b).multiply(new THREE.Quaternion().setFromAxisAngle(Y,clamp(Math.atan2(Math.sin(desired),Math.cos(desired)),-.3,.3))).multiply(new THREE.Quaternion().setFromAxisAngle(X,watching?EVENT_GAZE_PITCH:0));}
+   const watching=g.phase==='hold'&&s.sceneEvent?.kind==='festival',head=parts.get(id+'/anim_head'),b=bases.get(id+'/anim_head');if(head&&b){const target=watching?FIREWORK_FOCUS:[-1,3.958281338,1.6],desired=Math.atan2(target[1]-p[1],target[0]-p[0])+Math.PI/2-g.yaw;head.quaternion.copy(b).multiply(new THREE.Quaternion().setFromAxisAngle(Y,clamp(Math.atan2(Math.sin(desired),Math.cos(desired)),-.3,.3))).multiply(new THREE.Quaternion().setFromAxisAngle(X,watching?EVENT_GAZE_PITCH:0));}
    root.updateWorldMatrix(true,true);
   }
  },floorAt};

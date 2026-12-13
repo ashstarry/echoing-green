@@ -6,8 +6,10 @@ export const INTERACTION_PRIMITIVES=Object.freeze({
 export const INTERACTION_RECIPES=Object.freeze({
  company_companion:[{action:'approach',target:'supply'},{action:'welcome',waitFor:'recipient',seconds:2.2},{action:'pair_walk',target:'destination'},{action:'welcome',seconds:3.5},{action:'admire',seconds:1.6}],
  home_return:[{action:'approach',target:'destination'},{action:'open'},{action:'welcome'},{action:'admire'}],
- carry_lantern:[{action:'approach',target:'supply'},{action:'take'},{action:'open'},{action:'carry',target:'destination'},{action:'welcome',seconds:2},{action:'carry',target:'supply'},{action:'place',target:'supply'}],
- return_lantern:[{action:'carry',target:'supply'},{action:'place',target:'supply'}],
+ // A station lamp on its carrying stick: reaching up, sliding the stick's eye off the hook and swinging it out takes
+ // a little longer than picking up a cup, so it can be followed from the whole-town view.
+ carry_lantern:[{action:'approach',target:'supply'},{action:'take',seconds:2.1},{action:'open'},{action:'carry',target:'destination'},{action:'welcome',seconds:2},{action:'carry',target:'supply'},{action:'place',target:'supply',seconds:2.8}],
+ return_lantern:[{action:'carry',target:'supply'},{action:'place',target:'supply',seconds:2.8}],
  snack_host:[{action:'open'},{action:'take'},{action:'offer',waitFor:'recipient'},{action:'wipe'},{action:'close'}],
  snack_guest:[{action:'approach',target:'destination'},{action:'receive',waitFor:'received'},{action:'taste'},{action:'place'},{action:'welcome'}],
  tea_host:[{action:'open'},{action:'pour'},{action:'take'},{action:'offer',waitFor:'recipient'},{action:'wipe'},{action:'close'}],
@@ -44,7 +46,7 @@ export function advanceInteraction(job,dt,adapter){
  if(step.when&&!adapter.condition(step.when,job)){job.step++;job.entered=false;job.clock=0;return;}
  const primitive=INTERACTION_PRIMITIVES[step.action];if(!job.entered){job.entered=true;adapter.enter?.(step,job);}
  if(primitive.kind==='move'){adapter.move(step.target,job);if(!adapter.arrived(step.target,job))return;}
- else{if(step.waitFor&&!adapter.condition(step.waitFor,job))return;const duration=step.seconds??primitive.seconds;job.clock=Math.min(duration,job.clock+dt*(job.context.pace||1));if(job.clock<duration)return;}
+ else{if(step.waitFor&&!adapter.condition(step.waitFor,job))return;const duration=step.seconds??primitive.seconds;job.clock=Math.min(duration,job.clock+dt*(adapter.poseRate||1)*(job.context.pace||1));if(job.clock<duration)return;}
  adapter.commit?.(step,job);job.history.push(step.action);job.step++;job.clock=0;job.entered=false;
  if(job.step>=INTERACTION_RECIPES[job.recipe].length){job.status='done';adapter.finish?.(job);}
 }

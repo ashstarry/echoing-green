@@ -1,4 +1,4 @@
-import {requestResidentAction} from './resident-actions.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {requestResidentAction} from './resident-actions.mjs';
 const definitions={
  kite:{fly:['牵稳线放风筝',1],calm:['让风筝平稳下来',.12]},
  windmill:{slow:['慢慢转',.20],brisk:['轻快地转',.70],stop:['慢慢停住',0],follow_wind:['跟随晚风',null]},
@@ -35,7 +35,7 @@ export function objectCatalog(registry){return Object.fromEntries(registry.entit
  if(coupled[kind])actions=coupled[kind].map(([id,label,owner])=>({id,label,owner,executor:'coupled'}));
  if(e.kind==='seat'&&e.id.includes('dining_chair'))actions=[{id:'pull_out',label:'随客人起身拉开椅子',executor:'seat'},{id:'sit_back',label:'随客人坐回收椅',executor:'seat'}];
  if(e.kind==='workstation')actions=e.id.includes('upper_dining')?[{id:'sip_tea',label:'客人端茶',executor:'coupled',owner:'resident.upper_diner_'+e.id.at(-1)},{id:'taste_food',label:'客人用餐',executor:'coupled',owner:'resident.upper_diner_'+e.id.at(-1)}]:[{id:'inspect_leaf',label:'园丁检查花叶',executor:'coupled',owner:'resident.gardener'}];
- return[e.id,{id:e.id,kind,actions,coupled:actions.some(a=>a.executor!=='object'),fixed:!actions.length}];}));}
+ return[e.id,{id:e.id,kind,position:e.position,actions,coupled:actions.some(a=>a.executor!=='object'),fixed:!actions.length}];}));}
 export function requestObjectAction(s,id,action,catalog,apply,{preserveOthers=false}={}){const item=catalog[id],def=item?.actions.find(a=>a.id===action);if(!def)throw Error('这个物件没有这项可执行动作');
  if(def.owner)return requestResidentAction(s,def.owner,action);
  if(def.executor==='seat'){const diner=id.endsWith('0')?'resident.upper_diner_0':'resident.upper_diner_1';const d=s.diners[diner];d.manualPolicy=action==='pull_out'?'inside':'dine';d.policy=d.manualPolicy;d.effectivePolicy=d.policy;d.wait=0;s.revision++;return;}

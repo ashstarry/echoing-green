@@ -1,9 +1,13 @@
-import {inviteFoxNeighbor,settleFoxMeeting} from './fox-rendezvous.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {rainingAt} from './local-cloud.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {foxGroundGreeting,foxBicycleGap} from './fox-ground-path.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {makeRoom} from './event-travel.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {varied} from './cadence.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {foxCurve,foxBackstep,foxPathPose,foxFloor,foxTurnArc} from './fox-path.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {GARDEN_RETREAT} from './fox-path.mjs';
+import {screenGap} from './paper-theatre.mjs';
+import {inviteFoxNeighbor,settleFoxMeeting} from './fox-rendezvous.mjs';
+import {rainingAt} from './local-cloud.mjs';
+import {foxGroundGreeting,foxBicycleGap} from './fox-ground-path.mjs';
+import {makeRoom} from './event-travel.mjs';
+import {creatureLampGap,heldStationLamps} from './lantern-scene.mjs';
+import {varied} from './cadence.mjs';
+import {SEA_LOOK} from './far-sea.mjs';
+import {foxCurve,foxBackstep,foxPathPose,foxFloor,foxTurnArc} from './fox-path.mjs';
 const ID='animal.garden_fox',D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Fox half-width plus a resident's body radius, with a small margin.
 const PERSON_CLEARANCE=.38;
@@ -16,15 +20,15 @@ function settled(m,f,dt){f.velocity=0;m.speed=0;m.strideWeight+=(0-m.strideWeigh
 function pause(f,phase,seconds){f.phase=phase;f.clock=0;f.duration=seconds;f.path=[];f.route=null;f.velocity=0;}
 function bikeRouteBlocked(s,m,route){const bike=s.movers['bicycle.street_bicycle'];return !!bike&&route.poses.some((p,i)=>i%3===0&&foxBicycleGap(p.p,bike)<.56&&foxBicycleGap(p.p,bike)<foxBicycleGap(m.p,bike)-.01);}
 function beginWalk(s,data,m,f,goalMode,nav=null){
- f.obstruction=null;const ps=people(s),neighbors=goalMode==='greet'?ps.map(a=>a.id===f.invitedNeighbor&&f.meetingPoint?{...a,p:f.meetingPoint}:a).filter(a=>D(m.p,a.p)<(a.id===f.invitedNeighbor?15:8)&&((f.greetingTravel||0)>1.7||D(m.p,a.p)>1.7||a.id===f.invitedNeighbor)&&!a.actor.interactionLock&&Math.abs(a.p[2]-m.p[2])<.5&&!a.id.includes('vendor')).sort((a,b)=>(Math.abs(D(m.p,a.p)-3.0)-(a.id===f.invitedNeighbor?4:0)-(a.id.includes('child')?.3:0)+(s.residentActions?.[a.id]?.requested?2:0))-(Math.abs(D(m.p,b.p)-3.0)-(b.id===f.invitedNeighbor?4:0)-(b.id.includes('child')?.3:0)+(s.residentActions?.[b.id]?.requested?2:0))).slice(0,9):[null];
+ f.obstruction=null;const ps=people(s),neighbors=goalMode==='greet'?ps.map(a=>a.id===f.invitedNeighbor&&f.meetingPoint&&D(m.p,f.meetingPoint)>1.4?{...a,p:f.meetingPoint}:a).filter(a=>D(m.p,a.p)<(a.id===f.invitedNeighbor?15:8)&&((f.greetingTravel||0)>1.7||D(m.p,a.p)>1.7||a.id===f.invitedNeighbor)&&!a.actor.interactionLock&&Math.abs(a.p[2]-m.p[2])<.5&&!a.id.includes('vendor')).sort((a,b)=>(Math.abs(D(m.p,a.p)-3.0)-(a.id===f.invitedNeighbor?4:0)-(a.id.includes('child')?.3:0)+(s.residentActions?.[a.id]?.requested?2:0))-(Math.abs(D(m.p,b.p)-3.0)-(b.id===f.invitedNeighbor?4:0)-(b.id.includes('child')?.3:0)+(s.residentActions?.[b.id]?.requested?2:0))).slice(0,9):[null];
  if(goalMode==='greet'&&(f.greetingTravel||0)>=1.7&&D(m.p,f.greetingOrigin||m.p)>=1.2){const close=ps.filter(a=>D(m.p,a.p)>.50&&D(m.p,a.p)<=1.16&&Math.abs(a.p[2]-m.p[2])<.5&&!a.id.includes('vendor')&&!a.actor.interactionLock&&Math.abs(delta(m.yaw,Math.atan2(a.p[1]-m.p[1],a.p[0]-m.p[0])+Math.PI))<1.85).sort((a,b)=>D(a.p,m.p)-D(b.p,m.p))[0];if(close){pause(f,'greet',5.2);f.neighbor=close.id;f.reacted=false;f.greeted=false;return true;}}
- const leaf=goalMode==='leaf'?s.craftWorld?.leaves.find(p=>!p.collected&&D(p.center,m.p)<3.5):null,goals=goalMode==='aside'?[[5.15,1.7,.624],...data.nodes]:data.nodes;
+ const leaf=goalMode==='leaf'?s.craftWorld?.leaves.find(p=>!p.collected&&D(p.center,m.p)<3.5):null,goals=goalMode==='aside'?[GARDEN_RETREAT,...data.nodes]:data.nodes;
  let chosen=null,neighbor=null;
  for(const near of(f.pavingNeeded&&goalMode==='greet'?[]:neighbors)){
-  const options=goals.map(p=>({p,d:D(p,m.p),turn:Math.abs(delta(m.yaw,Math.atan2(p[1]-m.p[1],p[0]-m.p[0])+Math.PI))})).filter(x=>x.d>(near?Math.max(.10,1.75-(f.greetingTravel||0)):.44)&&x.d<(near?3.5:2.5)&&(!near||D(x.p,near.p)>.78&&D(x.p,near.p)<1.1)&&(goalMode!=='shelter'||!rainingAt(s,x.p))).sort((a,b)=>{const score=x=>Math.abs(x.d-(near?2.25:1.25))+x.turn*.22+(near?Math.abs(D(x.p,near.p)-.88)*1.4:0)+(leaf?Math.abs(D(x.p,leaf.center)-.85):0)+(goalMode==='aside'?-x.p[0]*.45:0);if(goalMode==='aside'&&(a.p[0]>5||b.p[0]>5))return b.p[0]-a.p[0];return score(a)-score(b);});
+  const options=goals.map(p=>({p,d:D(p,m.p),turn:Math.abs(delta(m.yaw,Math.atan2(p[1]-m.p[1],p[0]-m.p[0])+Math.PI))})).filter(x=>x.d>(near?Math.max(.10,1.75-(f.greetingTravel||0)):.44)&&x.d<(near?3.5:2.5)&&(!near||D(x.p,near.p)>.78&&D(x.p,near.p)<1.1)&&(goalMode!=='shelter'||!rainingAt(s,x.p))).sort((a,b)=>{const score=x=>Math.abs(x.d-(near?2.25:1.25))+x.turn*.22+(near?Math.abs(D(x.p,near.p)-.88)*1.4:0)+(leaf?Math.abs(D(x.p,leaf.center)-.85):0)+(goalMode==='aside'?-x.p[0]*.45:0)+(goalMode==='sea'?-x.p[0]*.7+Math.abs(x.p[1]-.55)*1.3:0);if(goalMode==='aside'&&(a.p[0]>5||b.p[0]>5))return b.p[0]-a.p[0];return score(a)-score(b);});
   for(const x of options.slice(0,70)){
-   const endYaw=goalMode==='aside'&&x.p[0]>5?Math.PI:near?Math.atan2(near.p[1]-x.p[1],near.p[0]-x.p[0])+Math.PI:Math.atan2(x.p[1]-m.p[1],x.p[0]-m.p[0])+Math.PI;
-   search:for(const offset of(near?[0,.4,-.4,.85,-.85]:[0,.6,-.6,1.2,-1.2,1.8,-1.8,Math.PI]))for(const handle of[.27,.38,.62,.90]){
+   const endYaw=goalMode==='sea'?Math.atan2(SEA_LOOK[1]-x.p[1],SEA_LOOK[0]-x.p[0])+Math.PI:goalMode==='aside'&&x.p[0]>5?Math.PI:near?Math.atan2(near.p[1]-x.p[1],near.p[0]-x.p[0])+Math.PI:Math.atan2(x.p[1]-m.p[1],x.p[0]-m.p[0])+Math.PI;
+   search:for(const offset of(near?[0,.4,-.4,.85,-.85]:goalMode==='sea'?[0,.25,-.25,.5,-.5]:[0,.6,-.6,1.2,-1.2,1.8,-1.8,Math.PI]))for(const handle of[.27,.38,.62,.90]){
     const heading=endYaw+offset;if(!(goalMode==='aside'&&x.p[0]>5)&&foxFloor(data,[x.p[0]-Math.cos(heading)*.26,x.p[1]-Math.sin(heading)*.26])===null)continue;
     const route=foxCurve(data,m.p,m.yaw,x.p,heading,handle);if(!route||bikeRouteBlocked(s,m,route))continue;
     if(route.poses.some((p,i)=>i%4===0&&ps.some(a=>Math.abs(a.p[2]-p.p[2])<1&&separation(p.p,p.yaw,a.p)<PERSON_CLEARANCE&&separation(p.p,p.yaw,a.p)<separation(m.p,m.yaw,a.p)-.02)))continue;
@@ -47,11 +51,11 @@ function beginWalk(s,data,m,f,goalMode,nav=null){
  }
  // Try a walking arc before backing up again. A single end-to-end cubic
  // cannot describe every safe U-turn in this narrow, irregular garden.
- if(!chosen&&s.time-(f.lastTurnAt??-100)>(goalMode==='greet'?.5:12)&&(goalMode!=='greet'||(f.greetingTurns||0)<2)){
+ if(!chosen&&s.time-(f.lastTurnAt??-100)>(goalMode==='greet'||goalMode==='sea'?.5:12)&&(goalMode!=='greet'||(f.greetingTurns||0)<2)){
   const turns=[];for(const side of[-1,1])for(const radius of(goalMode==='greet'?[.22,.27,.34,.42,.16,.12,.08]:[.27,.34,.42]))for(const angle of[Math.PI,Math.PI/2]){
    const arc=foxTurnArc(data,m.p,m.yaw,side,radius,angle);if(!arc||bikeRouteBlocked(s,m,arc))continue;
    if(arc.poses.some((p,i)=>i%3===0&&ps.some(a=>Math.abs(a.p[2]-p.p[2])<1&&separation(p.p,p.yaw,a.p)<PERSON_CLEARANCE&&separation(p.p,p.yaw,a.p)<separation(m.p,m.yaw,a.p)-.01)))continue;
-   const end=arc.poses.at(-1),target=neighbors.find(Boolean),desired=target?Math.atan2(target.p[1]-end.p[1],target.p[0]-end.p[0])+Math.PI:Math.atan2(1.15-end.p[1],3.1-end.p[0])+Math.PI;
+   const end=arc.poses.at(-1),target=neighbors.find(Boolean),desired=goalMode==='sea'?Math.atan2(SEA_LOOK[1]-end.p[1],SEA_LOOK[0]-end.p[0])+Math.PI:target?Math.atan2(target.p[1]-end.p[1],target.p[0]-end.p[0])+Math.PI:Math.atan2(1.15-end.p[1],3.1-end.p[0])+Math.PI;
    turns.push({arc,score:Math.abs(delta(end.yaw,desired))+arc.length*.15});
   }
   if(turns.length){chosen=turns.sort((a,b)=>a.score-b.score)[0].arc;f.lastTurnAt=s.time;if(goalMode==='greet')f.greetingTurns=(f.greetingTurns||0)+1;}
@@ -72,10 +76,47 @@ function beginWalk(s,data,m,f,goalMode,nav=null){
  if(!chosen){if(goalMode==='greet'&&nav&&!s.objectControls?.[ID]?.preserveOthers&&s.time>(f.roomAt||0)){makeRoom(s,nav,{id:ID,p:m.p,interactionLock:true},m.p);f.roomAt=s.time+1;}f.failedPlans=(f.failedPlans||0)+1;pause(f,'look',goalMode==='greet'?.35:varied([2,4],ID,f.cycle));f.goalMode=goalMode;return false;}
  f.failedPlans=0;if(chosen.reverse){f.lastBackAt=s.time;if(goalMode==='greet')f.greetingBacksteps=(f.greetingBacksteps||0)+1;}f.route=chosen;f.routeDistance=0;f.path=[];f.at=0;f.goalMode=goalMode;f.neighbor=neighbor?.id||f.invitedNeighbor||null;f.phase='walk';f.clock=0;f.velocity=0;f.blocked=0;f.reacted=false;f.greeted=false;return true;
 }
+// Walk a short supported curve away from an occupied dance disc. The usual
+// fox movement pass still tests bodies and the bicycle at every actual step.
+function leaveDance(s,nav,m,f,center){
+ let best=null,score=D(m.p,center);
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8,p=[m.p[0]+1.1*Math.cos(a),m.p[1]+1.1*Math.sin(a),m.p[2]];
+  const clearance=D(p,center);if(clearance<score+.02)continue;
+  for(const reverse of [false,true]){
+   const path=foxCurve(nav,m.p,m.yaw+(reverse?Math.PI:0),p,a+Math.PI,.38);if(!path)continue;
+   if(reverse){path.reverse=true;for(const pose of path.poses)pose.yaw-=Math.PI;}
+   if(bikeRouteBlocked(s,m,path)||path.poses.some((q,j)=>j%4===0&&people(s).some(b=>Math.abs(q.p[2]-b.p[2])<1&&separation(q.p,q.yaw,b.p)<PERSON_CLEARANCE&&separation(q.p,q.yaw,b.p)<separation(m.p,m.yaw,b.p)-.01)))continue;
+   best=path;score=clearance;break;
+  }
+ }
+ if(best)Object.assign(f,{route:best,routeDistance:0,path:[],at:0,goalMode:'aside',phase:'walk',clock:0,velocity:0,blocked:0,wasClearing:true});
+}
 export function suspendFox(s){const f=ensureFoxBehavior(s);f.suspended=true;f.velocity=0;}
 export function advanceFox(s,data,dt,requestGesture=()=>{},{clearing=false,nav=null}={}){
  const m=s.movers?.[ID];if(!m||!data?.nodes?.length)return false;const f=ensureFoxBehavior(s),c=s.objectControls?.[ID],key=c?c.action+':'+c.started:null;
  if(f.motionVersion!==2){f.motionVersion=2;f.route=null;f.path=[];if(f.phase==='walk')pause(f,'look',1.5);delete m.eventHome;}f.suspended=false;
+ // A spectator already outside the performance area can watch from its
+ // own lane. Planning a promenade detour here used to stall the trigger.
+ const pending=s.inputSession?.phase==='running'&&!s.sceneEvent?.directed?s.inputSession.pieceKind:null;
+ const show=s.setPiece?.kind||pending,stage=s.setPiece?.theatre||s.inputSession?.theatre?.stage;
+ if(!c&&show&&nav){
+  const tree=nav.activities.objectCatalog['tree.lantern_tree'].position;
+  const clear=show==='shadow'?stage&&screenGap(stage,m.p)>.9:
+   show==='bon'?D(m.p,s.setPiece?.drum??tree)>(s.setPiece?.treeRing?s.setPiece.ring+.7:2.1):!rainingAt(s,m.p);
+  if(show==='bon'&&!clear&&s.setPiece?.drum&&s.time>=(f.danceRetry??0)&&(f.danceId!==s.setPiece.id||f.phase!=='walk')){
+   f.danceId=s.setPiece.id;f.danceRetry=s.time+.6;leaveDance(s,nav,m,f,s.setPiece.drum);
+  }
+  // VF6: with the far sea out the fox trots a few steps to a spot of its garden that faces the sea, then sits there
+  // and watches with the neighbours (if no such walk is free, it sits where it is).
+  if(clear&&show==='sea'){
+   const piece=s.setPiece?.kind==='sea'?s.setPiece.id:null;
+   if(piece&&f.seaFor!==piece){f.seaFor=piece;if(f.phase==='walk')pause(f,'rest',40);if(!beginWalk(s,data,m,f,'sea',nav))pause(f,'rest',40);}
+   if(!(f.phase==='walk'&&f.goalMode==='sea'&&f.route)){if(f.phase!=='rest')pause(f,'rest',40);f.clock+=dt;settled(m,f,dt);m.intent='watch';return true;}
+   clearing=false;
+  }
+  else if(clear){settled(m,f,dt);m.intent='watch';return true;}
+ }
  if(key!==f.seenControl){f.seenControl=key;f.completedControl=null;f.command=c?.action||null;f.reacted=false;f.greeted=false;f.neighbor=null;f.immediateGreeting=false;f.wasClearing=false;f.greetingBacksteps=0;f.greetingTurns=0;f.reverseCurveUsed=false;f.invitedNeighbor=null;f.meetingPoint=null;f.pavingNeeded=false;f.greetingTravel=0;f.greetingOrigin=m.p.slice();if(c?.action==='play')pause(f,'bow',1.8);else if(c?.action==='greet'){inviteFoxNeighbor(s,nav);beginWalk(s,data,m,f,'greet',nav);}else if(c?.action==='stretch')pause(f,'stretch',5.5);else if(c?.action==='explore')beginWalk(s,data,m,f,'explore',nav);else pause(f,c?.action||'look',3);}
  if(f.command==='greet'&&(f.failedPlans||f.obstruction))inviteFoxNeighbor(s,nav,f.obstruction);
  const held=['sniff','look','rest'].includes(c?.action)?c.action:!c&&s.animals==='rest'?'rest':null;
@@ -83,13 +124,19 @@ export function advanceFox(s,data,dt,requestGesture=()=>{},{clearing=false,nav=n
  if(!c||f.completedControl===key){const wet=rainingAt(s,m.p);if(wet&&!f.rainReacted){f.rainReacted=true;beginWalk(s,data,m,f,'shelter',nav);}if(!wet)f.rainReacted=false;const leaf=s.craftWorld?.leaves.find(p=>!p.collected&&D(p.center,m.p)<3.5&&f.lastLeaf!==p.id);if(!wet&&leaf&&f.phase!=='walk'){f.lastLeaf=leaf.id;beginWalk(s,data,m,f,'leaf',nav);}}
  // A fresh local wish owns the fox over an older ambient gathering.
  clearing=clearing&&!(c&&c.started>=(s.sceneEvent?.started??Infinity)&&f.completedControl!==key);
- if(clearing&&D(m.p,[5.15,1.7])<.08){if(f.phase!=='look'||f.route)pause(f,'look',999);f.clock+=dt;settled(m,f,dt);f.wasClearing=true;return true;}if(!clearing&&f.wasClearing)pause(f,'look',2);if(clearing&&!f.wasClearing)beginWalk(s,data,m,f,'aside',nav);f.wasClearing=clearing;f.clock+=dt;
+ if(clearing&&D(m.p,GARDEN_RETREAT)<.08){if(f.phase!=='look'||f.route)pause(f,'look',999);f.clock+=dt;settled(m,f,dt);f.wasClearing=true;return true;}if(!clearing&&f.wasClearing)pause(f,'look',2);if(clearing&&!f.wasClearing)beginWalk(s,data,m,f,'aside',nav);f.wasClearing=clearing;f.clock+=dt;
  if(f.phase==='walk'&&f.route){const route=f.route,left=route.length-f.routeDistance,pose=foxPathPose(route,f.routeDistance),top=route.reverse?(f.command==='greet'?.32:.18):f.goalMode==='greet'?.64:f.goalMode==='play'?.55:.40;const wanted=Math.min(route.maneuver==='paving'&&Math.abs(delta(m.yaw,pose.yaw))>1.0?Math.min(.30,top):top,Math.sqrt(Math.max(0,left)*.32),(f.command==='greet'?1.15:.85)/Math.max(.01,route.maneuver==='paving'?0:pose.curvature));f.velocity+=clamp(wanted-f.velocity,-dt*.65,dt*.65);const move=Math.min(left,f.velocity*dt),next=foxPathPose(route,f.routeDistance+move),ps=people(s);if(route.maneuver==='paving')next.yaw=m.yaw+clamp(delta(m.yaw,next.yaw),-dt*1.15*Math.min(1,move/dt/.06),dt*1.15*Math.min(1,move/dt/.06));
-  const blocked=ps.some(a=>Math.abs(a.p[2]-next.p[2])<1&&(route.maneuver==='paving'?D(next.p,a.p)<.53&&D(next.p,a.p)<D(m.p,a.p)-1e-6:separation(next.p,next.yaw,a.p)<PERSON_CLEARANCE&&separation(next.p,next.yaw,a.p)<separation(m.p,m.yaw,a.p)-1e-6))||Object.entries(s.movers).some(([id,b])=>id==='bicycle.street_bicycle'&&foxBicycleGap(next.p,b)<.56&&foxBicycleGap(next.p,b)<foxBicycleGap(m.p,b));
+  const stage=s.setPiece?.theatre;
+  if(stage&&screenGap(stage,next.p)<1.58&&screenGap(stage,next.p)<screenGap(stage,m.p)){
+   settled(m,f,dt);m.intent='watch';return true;
+  }
+  const blocked=ps.some(a=>Math.abs(a.p[2]-next.p[2])<1&&(route.maneuver==='paving'?D(next.p,a.p)<.53&&D(next.p,a.p)<D(m.p,a.p)-1e-6:separation(next.p,next.yaw,a.p)<PERSON_CLEARANCE&&separation(next.p,next.yaw,a.p)<separation(m.p,m.yaw,a.p)-1e-6))||Object.entries(s.movers).some(([id,b])=>id==='bicycle.street_bicycle'&&foxBicycleGap(next.p,b)<.56&&foxBicycleGap(next.p,b)<foxBicycleGap(m.p,b))
+   // (a lamp carried on its stick reaches out ahead of its carrier: the fox keeps clear of it too)
+   ||heldStationLamps(s).some(b=>Math.abs(b.p[2]-next.p[2])<1&&creatureLampGap(ID,{...m,p:next.p,yaw:next.yaw},b)<.46&&creatureLampGap(ID,{...m,p:next.p,yaw:next.yaw},b)<creatureLampGap(ID,m,b)-1e-6);
   if(blocked){f.blocked+=dt;if(f.command==='greet'&&f.blocked>.4)f.pavingNeeded=true;if(f.command==='greet'&&nav&&!c?.preserveOthers&&f.blocked>.25&&s.time>(f.roomAt||0)){makeRoom(s,nav,{id:ID,p:m.p,interactionLock:true},next.p);f.roomAt=s.time+1;}if(f.command==='greet'&&f.blocked>.4){const obstruction=ps.find(a=>separation(next.p,next.yaw,a.p)<.55);inviteFoxNeighbor(s,nav,obstruction?.id);} settled(m,f,dt);m.intent='yield';const neighbor=ps.filter(a=>D(m.p,a.p)<1.18&&Math.abs(delta(m.yaw,Math.atan2(a.p[1]-m.p[1],a.p[0]-m.p[0])+Math.PI))<1.1&&!a.id.includes('vendor')&&!a.actor.interactionLock).sort((a,b)=>D(m.p,a.p)-D(m.p,b.p))[0];if(f.command==='greet'&&!route.reverse&&neighbor&&(f.greetingTravel||0)>1.7&&D(m.p,f.greetingOrigin||m.p)>1.2){f.neighbor=neighbor.id;pause(f,'greet',5.2);return true;}if(f.blocked>(f.command==='greet'?.65:3.5))pause(f,'look',f.command==='greet'?.35:varied([2,4],ID,f.cycle++));return true;}
   f.blocked=0;f.routeDistance+=move;const reverseFeet=route.reverse||route.maneuver==='paving'&&((next.p[0]-m.p[0])*-Math.cos(m.yaw)+(next.p[1]-m.p[1])*-Math.sin(m.yaw))<0,footTravel=move+(['turn','paving'].includes(route.maneuver)?Math.abs(delta(m.yaw,next.yaw))*.24:0);m.p=next.p;m.yaw=next.yaw;m.distance+=footTravel*(reverseFeet?-1:1);if(f.command==='greet')f.greetingTravel=(f.greetingTravel||0)+move;m.speed=Math.min(1,footTravel/(dt*.52));m.intent=route.reverse?'step_back':['play','greet'].includes(f.goalMode)?'trot':'explore';m.strideWeight+=(Math.min(1,footTravel/dt/.25)-m.strideWeight)*Math.min(1,dt*6);
   if(f.command==='greet'&&(f.greetingTravel||0)>=1.7&&D(m.p,f.greetingOrigin||m.p)>=1.2){const met=ps.filter(a=>D(m.p,a.p)>.50&&D(m.p,a.p)<1.08&&Math.abs(a.p[2]-m.p[2])<.5&&!a.id.includes('vendor')&&!a.actor.interactionLock&&Math.abs(delta(m.yaw,Math.atan2(a.p[1]-m.p[1],a.p[0]-m.p[0])+Math.PI))<1.5).sort((a,b)=>D(m.p,a.p)-D(m.p,b.p))[0];if(met){f.neighbor=met.id;pause(f,'greet',5.2);f.reacted=false;f.greeted=false;return true;}}
-  if(left<.003||move>=left){const goal=f.goalMode,reverse=route.reverse,turning=route.maneuver==='turn';if(goal==='greet'&&!reverse&&!turning&&((f.greetingTravel||0)<1.7||D(m.p,f.greetingOrigin||m.p)<1.2)){pause(f,'look',.2);return true;}if(turning||route.maneuver==='stage'){pause(f,'look',.15);return true;}pause(f,reverse?'look':goal==='greet'?'greet':goal==='play'?'play':'sniff',reverse?(f.command==='greet'?.3:1.5):goal==='greet'?5.2:goal==='play'?4:varied([3,6],ID,f.cycle));}return true;}
+  if(left<.003||move>=left){const goal=f.goalMode,reverse=route.reverse,turning=route.maneuver==='turn';if(goal==='greet'&&!reverse&&!turning&&((f.greetingTravel||0)<1.7||D(m.p,f.greetingOrigin||m.p)<1.2)){pause(f,'look',.2);return true;}if(turning||route.maneuver==='stage'){pause(f,'look',.15);return true;}pause(f,reverse?'look':goal==='sea'?'rest':goal==='greet'?'greet':goal==='play'?'play':'sniff',reverse?(f.command==='greet'?.3:1.5):goal==='greet'?5.2:goal==='play'?4:varied([3,6],ID,f.cycle));}return true;}
  settled(m,f,dt);
  if(f.phase==='greet'&&f.neighbor){const a=people(s).find(a=>a.id===f.neighbor);if(a&&D(m.p,a.p)>1.18&&!f.greeted){beginWalk(s,data,m,f,'greet',nav);return true;}if(a&&D(m.p,a.p)<=1.18){f.greeted=true;if(!f.reacted&&!c?.preserveOthers&&!a.actor.interactionLock&&!s.residentActions[a.id]?.requested){const r=s.residentActions[a.id];if(r?.action&&r.action!=='greet')r.cancelRemaining=.25;a.actor.path=[];a.actor.target=null;a.actor.reservation=null;a.actor.wait=5.8;a.actor.mode='idle';a.actor.actualSpeed=0;a.actor.speed=0;settleFoxMeeting(s,a);requestGesture(a.id,'greet');f.reacted=true;}}}
  if(f.clock>=f.duration){if(f.phase==='bow'){beginWalk(s,data,m,f,'play',nav);return true;}if(f.command==='play'&&f.phase!=='play'){beginWalk(s,data,m,f,'play',nav);return true;}if(f.command==='greet'&&!f.greeted&&!f.immediateGreeting){beginWalk(s,data,m,f,'greet',nav);return true;}

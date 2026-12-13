@@ -16,3 +16,17 @@ export function actionAvailability(s,item){const t=s.train,p=s.passengers?.['res
 }
 
 export function resolveActionItems(items,catalog){return items.map(i=>{if(i.kind!=='object')return i;const o=catalog[i.target],a=o?.actions.find(a=>a.id===i.action);let owner=a?.owner,action=i.action;if(o?.kind==='watering_can'){owner='resident.gardener';action=i.action==='pour'?'water_plants':'inspect_leaf';}if(o?.kind==='instrument'){owner='resident.musician';action=i.action==='play'?'play_music':'rest_music';}if(o?.kind==='seat'&&i.target.includes('dining_chair')){owner='resident.upper_diner_'+i.target.at(-1);action=i.action==='pull_out'?'inside':'dine';}return owner?{...i,origin_object:i.target,kind:'resident',target:owner,action}:i;});}
+
+// VF6: a staged show starts at once; a small follow-on whose moment has not come does not hold it back. The traveler's
+// own ride is kept when the tram is merely out on the loop (the passenger request waits on the platform for the next
+// stop); any other unavailable follow-on of a show is left out instead of refusing the whole sentence.
+export function showFollowOns(s,items,plan){
+ if(!plan?.staging?.show)return{items,deferred:[],dropped:[]};
+ const kept=[],deferred=[],dropped=[],p=s.passengers?.['resident.station_traveler'];
+ for(const item of items){
+  if(actionAvailability(s,item).available){kept.push(item);continue;}
+  if(item.kind==='resident'&&item.action==='ride_once'&&p?.phase==='waiting'&&s.train?.mode!=='dwell'&&!s.eventGuests?.[item.target]?.active&&!(s.craftWorld?.delivery&&!['delivered','cancelled'].includes(s.craftWorld.delivery.phase))){kept.push(item);deferred.push(item);continue;}
+  dropped.push(item);
+ }
+ return{items:kept,deferred,dropped};
+}

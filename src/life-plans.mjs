@@ -1,10 +1,10 @@
-import {beginExperience} from './wish-memory.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {eventKind} from './scene-events.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {stimulateTown} from './town-response.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES,requestResidentAction} from './resident-actions.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {requestPassengerAction} from './passengers.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {requestObjectAction} from './object-actions.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {validateDecision} from './catalog.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {beginExperience} from './wish-memory.mjs';
+import {eventKind} from './scene-events.mjs';
+import {stimulateTown} from './town-response.mjs';
+import {RESIDENT_ACTIONS,RESIDENT_CAPABILITIES,requestResidentAction} from './resident-actions.mjs';
+import {requestPassengerAction} from './passengers.mjs';
+import {requestObjectAction} from './object-actions.mjs';
+import {validateDecision} from './catalog.mjs';
 
 // Compound goals reuse tested movements, with real completion/occupation checks between steps.
 export const LIFE_PLANS={
@@ -21,7 +21,7 @@ const EXTRA={inside:['resident.upper_diner_0','resident.upper_diner_1'],dine:['r
 export function supportsResident(id,action){return !!(RESIDENT_CAPABILITIES[id]?.includes(action)||EXTRA[action]?.includes(id)||LIFE_PLANS[action]?.actors.includes(id));}
 const blockedInRain=new Set(['read_pages','feed_pond','water_plants','walk_street','visit_market','listen_music','seek_neighbor','watch_pond','hop','kite_play','cycle_trip']);
 export function createIntentRuntime(){return {jobs:[],seen:[],sequence:0,lastDay:'dusk',daily:[],lastReceipt:null};}
-export function queueIntent(s,items,{id=`local-plan-${s.revision+1}-${s.intentRuntime.sequence+1}`,expectedRevision=s.revision,source='words',sourceText='',preserveOthers=false,selectedMemory=null}={},catalog={}){
+export function queueIntent(s,items,{id=`local-plan-${s.revision+1}-${s.intentRuntime.sequence+1}`,expectedRevision=s.revision,source='words',sourceText='',quietResponse=false,preserveOthers=false,selectedMemory=null}={},catalog={}){
  if(expectedRevision!==s.revision)return{accepted:false,reason:'stale'};
  if(s.intentRuntime.seen.includes(id))return{accepted:false,reason:'duplicate'};
  if(!Array.isArray(items)||items.length>256)throw Error('计划项数无效');
@@ -37,7 +37,7 @@ export function queueIntent(s,items,{id=`local-plan-${s.revision+1}-${s.intentRu
  const receipt={id,source,started:s.time,targets:items.map(x=>x.target),count:items.length};
  for(const item of items){for(const j of s.intentRuntime.jobs)if(j.target===item.target&&!['done','cancelled','failed'].includes(j.status))j.status='cancelled';const definition=LIFE_PLANS[item.action];s.intentRuntime.jobs.push({...item,id:`${id}/${++s.intentRuntime.sequence}`,requestId:id,status:'pending',step:0,steps:definition?structuredClone(definition.steps):[item.action],started:s.time,updated:s.time,source,selectedMemory,preserveOthers:!!preserveOthers,sourceText:String(sourceText||'').slice(0,160),reason:'等当前动作安全结束'});}
  s.intentRuntime.jobs=[...s.intentRuntime.jobs.filter(j=>['done','cancelled','failed'].includes(j.status)&&s.time-j.updated<90).slice(-80),...s.intentRuntime.jobs.filter(j=>!['done','cancelled','failed'].includes(j.status))];
- if(source!=='day_rhythm'){s.intentRuntime.lastReceipt=receipt;beginExperience(s,items,receipt);s.revision++;if(!eventKind(Object.fromEntries(items.filter(i=>i.kind==='macro').map(i=>[i.target,i.action]))))stimulateTown(s,items,{id});}return{accepted:true,receipt};
+ if(source!=='day_rhythm'){s.intentRuntime.lastReceipt=receipt;beginExperience(s,items,receipt);s.revision++;if(!quietResponse&&!preserveOthers&&!eventKind(Object.fromEntries(items.filter(i=>i.kind==='macro').map(i=>[i.target,i.action]))))stimulateTown(s,items,{id});}return{accepted:true,receipt};
 }
 function startResident(s,j,action,apply){const id=j.target;
  if(['inside','dine'].includes(action)){const d=s.diners[id];d.manualPolicy=action;d.policy=action;d.effectivePolicy=action;d.wait=Math.min(d.wait,1.0);return{type:'diner',value:action==='inside'?'inside':'dine'};}
@@ -57,9 +57,10 @@ export function advanceIntentRuntime(s,nav,dt,apply,emit){
  for(const item of runtime.daily){if(item.done||s.time<item.at)continue;if(['listening','running','closing'].includes(s.inputSession?.phase)){item.done=true;continue;}if(s.sceneEvent&&s.sceneEvent.phase!=='release'||s.weather==='rain'||s.residentActions[item.target]?.requested||s.residentActions[item.target]?.queuedByUser||runtime.jobs.some(j=>j.target===item.target&&!['done','failed','cancelled'].includes(j.status))){item.done=true;continue;}queueIntent(s,[{...item,kind:'resident'}],{source:'day_rhythm'},catalog);item.done=true;}
  // Apply the macros from one utterance atomically: the event policy sees the
  // complete request, rather than treating each field as another new event.
- const groups=new Map();for(const j of runtime.jobs)if(j.kind==='macro'&&j.status==='pending'&&j.step===0){if(!groups.has(j.requestId))groups.set(j.requestId,[]);groups.get(j.requestId).push(j);}
- for(const[id,jobs]of groups){const revision=s.revision;try{apply(s,Object.fromEntries(jobs.map(j=>[j.target,j.action])),{id:'macro-batch:'+id,expectedRevision:revision,sourceText:jobs[0].sourceText||'',selectedMemory:jobs[0].selectedMemory||null,preserveOthers:jobs[0].preserveOthers});for(const j of jobs){j.status='done';j.step=j.steps.length;j.updated=s.time;}}catch(e){for(const j of jobs){j.status='failed';j.reason=e.message;}}finally{s.revision=revision;}}
- for(const j of runtime.jobs){if(['done','cancelled','failed'].includes(j.status))continue;
+ const greeting=q=>s.time<s.inputSession?.showStartsAt&&s.inputSession.requestIds.includes(q.requestId);
+ const groups=new Map();for(const j of runtime.jobs)if(!greeting(j)&&j.kind==='macro'&&j.status==='pending'&&j.step===0){if(!groups.has(j.requestId))groups.set(j.requestId,[]);groups.get(j.requestId).push(j);}
+ for(const[id,jobs]of groups){const revision=s.revision;try{apply(s,Object.fromEntries(jobs.map(j=>[j.target,j.action])),{listenSheet:s.inputSession?.requestIds.includes(id)?s.inputSession.staging:null,selectedEvent:s.inputSession?.expectedSceneKind,id:'macro-batch:'+id,expectedRevision:revision,sourceText:jobs[0].sourceText||'',selectedMemory:jobs[0].selectedMemory||null,preserveOthers:jobs[0].preserveOthers});for(const j of jobs){j.status='done';j.step=j.steps.length;j.updated=s.time;}}catch(e){for(const j of jobs){j.status='failed';j.reason=e.message;}}finally{s.revision=revision;}}
+ for(const j of runtime.jobs){if(greeting(j)||['done','cancelled','failed'].includes(j.status))continue;
   if(j.status==='running'){if(['fox','boat'].includes(j.monitor?.type)){const c=s.objectControls[j.target];if(!c||c.action+':'+c.started!==j.monitor.value){j.status='cancelled';j.reason='跟随新的小动物安排';continue;}}if(!complete(s,j)){if(s.time-j.updated>220){j.status='failed';j.reason='当前路径或动作尚未完成，取消后续步骤';emit('有一项安排暂时没有完成，小镇会继续自己的生活。');}continue;}j.step++;j.monitor=null;j.status='pending';j.updated=s.time;}
   if(j.step>=j.steps.length){j.status='done';j.updated=s.time;j.reason='这一段生活已经完成';continue;}
   if(j.kind==='resident'&&s.eventGuests?.[j.target]?.active){s.eventGuests[j.target].returnRequested=true;j.status='waiting';j.reason='先走回适合完成这件事的位置';continue;}

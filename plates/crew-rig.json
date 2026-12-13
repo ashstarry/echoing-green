@@ -1,0 +1,587 @@
+{
+ "note": "the crew under the town as rigid parts (crew_rig.py). Every vector here is in the GLB's axes: x right, y up, z towards the old camera. The old stills were rendered by an orthographic camera looking 12 degrees down; 1 unit = 252.63 px of the 2x frames.",
+ "old_camera_tilt_deg": 12.0,
+ "px_per_unit_2x": 252.6315789473684,
+ "granny": {
+  "scale_note": "parts are at her real size (the model's GS = 1.55 is already applied); feet at the origin",
+  "axes": {
+   "right": [
+    -0.81915,
+    0.0,
+    0.57358
+   ],
+   "forward": [
+    0.57358,
+    0.0,
+    0.81915
+   ],
+   "up": [
+    0,
+    1,
+    0
+   ]
+  },
+  "hip": [
+   0.0,
+   1.3175,
+   -0.0
+  ],
+  "neck": [
+   0.0,
+   2.108,
+   -0.0
+  ],
+  "head_centre": [
+   0.01778,
+   2.604,
+   0.02539
+  ],
+  "head_radius": 0.5115,
+  "shoulder_right_in_body": [
+   -0.33012,
+   1.8755,
+   0.23115
+  ],
+  "shoulder_left_in_body": [
+   0.33012,
+   1.8755,
+   -0.23115
+  ],
+  "upper_len": 0.62,
+  "fore_len": 0.558,
+  "fork_base_behind_wrist": 0.093,
+  "fork_tips_local": [
+   [
+    0.57722,
+    -0.0558,
+    -0.0
+   ],
+   [
+    0.57722,
+    0.0558,
+    -0.0
+   ]
+  ],
+  "ik_hint_left": [
+   0.0,
+   -1.0,
+   -0.2
+  ],
+  "ik_hint_right": [
+   -0.49149,
+   -1.0,
+   0.64415
+  ],
+  "rotations_note": "body: about 'right' through hip by -lean degrees; head (child of body): about 'up' by hy, then 'right' by hp, then 'forward' by hr, through neck (the old code: Rz(hy) Rx(hp) Ry(hr) in her own axes x=right, y=forward, z=up)",
+  "poses": {
+   "listen": {
+    "lean": 4,
+    "hy": -16,
+    "hp": -6,
+    "hr": 12,
+    "eyes": "closed",
+    "left_hand": [
+     1.13053,
+     0.89903,
+     0.01752
+    ],
+    "right_hand": [
+     -0.58151,
+     2.34316,
+     0.45612
+    ],
+    "fork_axis": [
+     -0.0976,
+     0.99288,
+     0.06834
+    ],
+    "fork_spread": [
+     0.57358,
+     0.0,
+     0.81915
+    ]
+   },
+   "look-up": {
+    "lean": -2,
+    "hy": 8,
+    "hp": 26,
+    "hr": -4,
+    "eyes": "open",
+    "left_hand": [
+     1.12208,
+     0.85038,
+     0.06543
+    ],
+    "right_hand": [
+     -0.20724,
+     1.5297,
+     0.51473
+    ],
+    "fork_axis": [
+     0.18948,
+     0.94386,
+     0.27061
+    ],
+    "fork_spread": [
+     0.57358,
+     0.0,
+     0.81915
+    ]
+   },
+   "strike": {
+    "lean": 9,
+    "hy": -2,
+    "hp": -16,
+    "hr": 0,
+    "eyes": "open",
+    "left_hand": [
+     1.36365,
+     0.80781,
+     0.15125
+    ],
+    "right_hand": [
+     0.94062,
+     1.44677,
+     -0.02771
+    ],
+    "fork_axis": [
+     0.47088,
+     -0.81618,
+     -0.33484
+    ],
+    "fork_spread": [
+     1.0,
+     0.0,
+     -0.0
+    ]
+   },
+   "tune": {
+    "lean": 14,
+    "hy": -6,
+    "hp": -20,
+    "hr": 4,
+    "eyes": "open",
+    "left_hand": [
+     1.39241,
+     0.97059,
+     -0.01184
+    ],
+    "right_hand": [
+     0.04336,
+     1.41568,
+     0.81858
+    ],
+    "fork_axis": [
+     0.55645,
+     0.24254,
+     0.79469
+    ],
+    "fork_spread": [
+     0.0,
+     1.0,
+     -0.0
+    ]
+   },
+   "nod": {
+    "lean": 3,
+    "hy": -16,
+    "hp": -15,
+    "hr": -10,
+    "eyes": "happy",
+    "left_hand": [
+     0.99549,
+     0.83822,
+     0.05546
+    ],
+    "right_hand": [
+     0.0725,
+     1.60274,
+     0.53592
+    ],
+    "fork_axis": [
+     0.05707,
+     0.99504,
+     0.08151
+    ],
+    "fork_spread": [
+     0.57358,
+     0.0,
+     0.81915
+    ]
+   }
+  },
+  "old_frame_anchor_note": "in the old 2x frames (574 x 834) her feet are at pixel (243, 830)"
+ },
+ "sprite": {
+  "radius": 0.34,
+  "disc_thickness": 0.06,
+  "leg": 0.25,
+  "centre_height_standing": 0.5152,
+  "faces": "s_disc faces +z; eyes and mouth meshes share its origin (the disc centre)",
+  "hip": {
+   "down": 0.2652,
+   "side": 0.1224,
+   "back": 0.015
+  },
+  "shoulder": {
+   "side": 0.306,
+   "down": 0.034,
+   "back": 0.018
+  },
+  "limb": "s_limb is a unit tube along +x (radius .028): scale x to the segment length; s_joint covers a bend; s_hand radius .051; s_foot radius .043 (flattened), its centre .026 above the ground",
+  "walk": {
+   "half_stride": 0.088,
+   "feet_apart": 0.28,
+   "lift": 0.07,
+   "bob": 0.015
+  }
+ },
+ "tools": {
+  "t_mallet": {
+   "grip": [
+    0,
+    0,
+    0
+   ],
+   "head": [
+    0.26,
+    0,
+    0
+   ],
+   "note": "the handle runs .06 behind the grip; the brass head's own axis is y (up) at rest"
+  },
+  "t_tape": {
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "length": 0.48,
+   "radius": 0.12
+  },
+  "t_broom": {
+   "bristles_on_floor": [
+    0,
+    0,
+    0
+   ],
+   "handle_top": [
+    0,
+    1.05,
+    0
+   ],
+   "note": "bristle sheet in the x-y plane"
+  }
+ },
+ "finishes": {
+  "crew paper": {
+   "roughness": 0.85,
+   "metalness": 0.0
+  },
+  "crew metal": {
+   "roughness": 0.35,
+   "metalness": 1.0
+  }
+ },
+ "parts": {
+  "g_legs": {
+   "triangles": 1384,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.217,
+    0.101,
+    0.073
+   ],
+   "metal_faces": 0
+  },
+  "g_body": {
+   "triangles": 3896,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.411,
+    0.411,
+    0.454
+   ],
+   "metal_faces": 1040
+  },
+  "g_head_open": {
+   "triangles": 5412,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.46,
+    0.369,
+    0.35
+   ],
+   "metal_faces": 10
+  },
+  "g_head_closed": {
+   "triangles": 5412,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.461,
+    0.37,
+    0.35
+   ],
+   "metal_faces": 10
+  },
+  "g_head_happy": {
+   "triangles": 5412,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.461,
+    0.37,
+    0.35
+   ],
+   "metal_faces": 10
+  },
+  "g_upper": {
+   "triangles": 744,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.049,
+    0.067,
+    0.214
+   ],
+   "metal_faces": 0
+  },
+  "g_fore": {
+   "triangles": 612,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.658,
+    0.449,
+    0.352
+   ],
+   "metal_faces": 0
+  },
+  "g_fork": {
+   "triangles": 1072,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.63,
+    0.665,
+    0.752
+   ],
+   "metal_faces": 520
+  },
+  "s_disc": {
+   "triangles": 544,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.781,
+    0.535,
+    0.388
+   ],
+   "metal_faces": 0
+  },
+  "s_eyes_open": {
+   "triangles": 120,
+   "ao": [
+    0.975,
+    1.0
+   ],
+   "mean_colour": [
+    0.046,
+    0.029,
+    0.023
+   ],
+   "metal_faces": 0
+  },
+  "s_eyes_closed": {
+   "triangles": 136,
+   "ao": [
+    0.938,
+    1.0
+   ],
+   "mean_colour": [
+    0.046,
+    0.029,
+    0.023
+   ],
+   "metal_faces": 0
+  },
+  "s_eyes_wide": {
+   "triangles": 224,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.418,
+    0.383,
+    0.355
+   ],
+   "metal_faces": 0
+  },
+  "s_eyes_happy": {
+   "triangles": 136,
+   "ao": [
+    0.95,
+    1.0
+   ],
+   "mean_colour": [
+    0.046,
+    0.029,
+    0.023
+   ],
+   "metal_faces": 0
+  },
+  "s_mouth_smile": {
+   "triangles": 84,
+   "ao": [
+    0.975,
+    1.0
+   ],
+   "mean_colour": [
+    0.355,
+    0.08,
+    0.05
+   ],
+   "metal_faces": 0
+  },
+  "s_mouth_o": {
+   "triangles": 60,
+   "ao": [
+    1.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.356,
+    0.08,
+    0.05
+   ],
+   "metal_faces": 0
+  },
+  "s_mouth_grin": {
+   "triangles": 100,
+   "ao": [
+    0.975,
+    1.0
+   ],
+   "mean_colour": [
+    0.355,
+    0.08,
+    0.05
+   ],
+   "metal_faces": 0
+  },
+  "s_limb": {
+   "triangles": 56,
+   "ao": [
+    1.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.933,
+    0.671,
+    0.479
+   ],
+   "metal_faces": 0
+  },
+  "s_joint": {
+   "triangles": 192,
+   "ao": [
+    0.038,
+    1.0
+   ],
+   "mean_colour": [
+    0.921,
+    0.666,
+    0.479
+   ],
+   "metal_faces": 0
+  },
+  "s_hand": {
+   "triangles": 224,
+   "ao": [
+    0.013,
+    1.0
+   ],
+   "mean_colour": [
+    1.002,
+    0.748,
+    0.55
+   ],
+   "metal_faces": 0
+  },
+  "s_foot": {
+   "triangles": 224,
+   "ao": [
+    0.013,
+    1.0
+   ],
+   "mean_colour": [
+    1.004,
+    0.749,
+    0.551
+   ],
+   "metal_faces": 0
+  },
+  "t_mallet": {
+   "triangles": 264,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.542,
+    0.368,
+    0.155
+   ],
+   "metal_faces": 66
+  },
+  "t_tape": {
+   "triangles": 760,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.851,
+    0.515,
+    0.319
+   ],
+   "metal_faces": 0
+  },
+  "t_broom": {
+   "triangles": 124,
+   "ao": [
+    0.0,
+    1.0
+   ],
+   "mean_colour": [
+    0.377,
+    0.18,
+    0.077
+   ],
+   "metal_faces": 0
+  }
+ }
+}

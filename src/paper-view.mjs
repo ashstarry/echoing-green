@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {makeArmSolver} from './arm-ik.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {handWorldPoint} from './prop-attachment.mjs?v=cp54-town-wishes-58d8f3d5e521';
-import {interactionStep,INTERACTION_PRIMITIVES} from './interaction-sequence.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {makeArmSolver} from './arm-ik.mjs';
+import {handWorldPoint} from './prop-attachment.mjs';
+import {interactionStep,INTERACTION_PRIMITIVES} from './interaction-sequence.mjs';
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 const palette=['#e1ba78','#99b8ad','#d5a1a5','#8faec5','#d6c6a0','#ad9dbd'];
 export function createPaperView({scene,entities,parts,sockets}){
@@ -11,7 +11,7 @@ export function createPaperView({scene,entities,parts,sockets}){
  let paperMap=null;scene.traverse(o=>{if(o.isMesh&&o.material?.name==='WEB paper'&&!paperMap)paperMap=o.material.map;});
  const materials=palette.map(color=>new THREE.MeshStandardMaterial({color,roughness:1,map:paperMap,side:THREE.DoubleSide}));
  const knotGeometry=new THREE.SphereGeometry(.014,6,4),inkGeometry=new THREE.PlaneGeometry(.18,.35);
- const glyphMaterials={};for(const[key,glyph]of [['wish','願'],['heart','心']]){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#5f5143';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='90px "Yu Mincho", "Songti SC", "Noto Serif CJK JP", serif';ctx.fillText(glyph,64,100);ctx.globalAlpha=.65;ctx.fillRect(61,180,2,27);ctx.fillRect(72,187,2,17);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;glyphMaterials[key]=new THREE.MeshBasicMaterial({map:texture,transparent:true,opacity:.76,depthWrite:false,side:THREE.DoubleSide});}
+ const glyphMaterials={};for(const[key,glyph]of [['wish','願'],['heart','心']]){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=256;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#5f5143';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='90px "Yu Mincho", "Songti SC", "Noto Serif CJK JP", serif';ctx.fillText(glyph,64,100);ctx.globalAlpha=.65;ctx.fillRect(61,180,2,27);ctx.fillRect(72,187,2,17);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;glyphMaterials[key]=new THREE.MeshBasicMaterial({map:texture,transparent:true,opacity:.76,depthWrite:false,side:THREE.DoubleSide});}
  const bamboo=[];const stemMaterial=new THREE.MeshStandardMaterial({color:0x72856f,roughness:1,map:paperMap}),leafMaterial=new THREE.MeshStandardMaterial({color:0x879981,roughness:1,side:THREE.DoubleSide});
  function support(station,anchor){if(bamboo[station])return bamboo[station];const groupStem=new THREE.Group();groupStem.name='paper-note-support-'+station;group.add(groupStem);const tree=new THREE.Vector3(-.2347,.78,.6956),tip=new THREE.Vector3(anchor[0],anchor[2]+.53,-anchor[1]),outward=new THREE.Vector3(tip.x-tree.x,0,tip.z-tree.z).normalize();const foot=tree.clone().addScaledVector(outward,1.05),bend=tree.clone().addScaledVector(outward,1.4);bend.y=2.32;tip.addScaledVector(outward,-.18);const curve=new THREE.CatmullRomCurve3([foot,bend,tip]);groupStem.add(new THREE.Mesh(new THREE.TubeGeometry(curve,6,.018,5,false),stemMaterial));
   for(let i=0;i<4;i++){const p=curve.getPoint(.55+i*.13),leaf=new THREE.BufferGeometry();const side=i%2?1:-1;leaf.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,side*.28,.03,.07,side*.12,.035,0,0,0,0,side*.12,.035,0,side*.28,-.02,-.03],3));leaf.computeVertexNormals();const m=new THREE.Mesh(leaf,leafMaterial);m.position.copy(p);m.rotation.y=i*.8;groupStem.add(m);}return bamboo[station]={group:groupStem,tip};}

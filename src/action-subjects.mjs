@@ -4,6 +4,7 @@ export function actionSubjects(s){
  const q=s.inputSession;if(q?.phase!=='running')return[];
  const items=q.items||[],e=s.sceneEvent;if(e&&q.sceneId===e.id&&['festival','market','supper','reunion','rain','snow','quiet'].includes(e.kind))return[];
  const ids=[];const add=id=>{if(id&&!ids.includes(id))ids.push(id);};
+ if(q.staging?.precise?.length)for(const item of items)if(item.kind==='object')add(item.target);
  if(e?.kind==='music'&&e.id===q.sceneId){
   for(const id of ['resident.child_runner','resident.garden_child'])if(e.slots?.[id]!==undefined)add(id);
   if(s.musicCircle?.eventId===e.id&&s.musicCircle.phase!=='done')add('animal.garden_fox');

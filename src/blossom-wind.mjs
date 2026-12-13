@@ -1,4 +1,4 @@
-import {stableUnit} from './cadence.mjs?v=cp54-town-wishes-58d8f3d5e521';
+import {stableUnit} from './cadence.mjs';
 
 export const TREE = 'tree.lantern_tree';
 export const PETAL_LIMIT = 24;
@@ -14,6 +14,10 @@ export function advanceBlossoms(world, dt) {
   if (control?.action === 'rustle' && world.time - control.started < 3.3) rate = Math.max(rate, 3.8);
   if (control?.action === 'sway' && world.time - control.started < 2.8) rate = Math.max(rate, 1.1);
   if (control?.action === 'still' || world.weather !== 'clear') rate = 0;
+  const staging=world.inputSession?.phase==='running'&&world.inputSession.staging;
+  if(staging?.show&&!staging.precise?.length&&!(world.time<world.inputSession.showStartsAt)&&staging.show!=='stillness'&&!staging.guard.othersUnchanged){
+    rate=staging.air==='petals'?Math.max(rate,2.6):0;
+  }
   if (!rate) { drift.credit = 0; return; }
   drift.credit += dt * rate;
   if (drift.credit >= 1 && drift.petals.length < PETAL_LIMIT) {
