@@ -196,7 +196,7 @@ html.k2-plates:is([data-sky=day],[data-sky=dawn],[data-sky=golden]){--k2-mark:#f
  --k2-pill-bg:#1e141c40;--k2-pill-ink:#f3e6c8;--k2-pill-edge:#e8d3a6b8;--k2-pill-lift:0 1px 3px #0a050855;--k2-knob-lift:0 2px 5px #0009}
 /* the egg's hint (plate-egg.mjs): warm light from the gap under the stage's front edge. A thin line on the front arc of
    the well with a soft spill onto the lip; brightest at the front, gone toward the sides; under the console, never
-   over it; no words, arrows or icons. Faint when the pointer is near the edge; brighter for a moment in the peek. */
+   over it; no words, arrows or icons. Appears only when the pointer is near the edge. */
 .pe-gap{display:none}
 html.k2-plates .pe-gap{display:block;position:fixed;z-index:3;pointer-events:none;overflow:hidden;mix-blend-mode:screen;
  -webkit-mask:radial-gradient(ellipse 46% 100% at 50% 100%,#000 30%,#0008 62%,#0000 100%);mask:radial-gradient(ellipse 46% 100% at 50% 100%,#000 30%,#0008 62%,#0000 100%)}

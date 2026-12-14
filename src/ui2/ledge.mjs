@@ -551,7 +551,7 @@ export function createLedge(){
  const canTravel=()=>ready&&!root.classList.contains('k2-opening')&&!root.classList.contains('k2-rising');
  function travel(to){if(plates){if(!ready||!window.koyoiEgg)return false;downTarget=to?1:0;root.classList.toggle('k2-down',!!to);window.koyoiEgg.go(downTarget);return true;}if(!canTravel()||(!to&&!way))return false;downTarget=to?1:0;loadWay().then(w=>w.go(downTarget));return true;}
  const prefetch=()=>{if(ready&&!plates)loadWay().then(w=>w.prefetch());};
- window.koyoiBox={travel,prefetch,wish:()=>wish,wobble:()=>wobble(),debug:()=>way?.debug()||{loaded:!!wayLoading,downTarget},
+ window.koyoiBox={travel,prefetch,wish:()=>wish,debug:()=>way?.debug()||{loaded:!!wayLoading,downTarget},
   failNext:()=>{if(wish){watchWord=null;wish.ok=false;wish.answerAt=performance.now();}}};   // QA: replay the room's failure path
  // the town hears a wish: the room below replays how (sent from down here it is watched; from the top, silently)
  function noteWish(text,source){
@@ -591,20 +591,8 @@ export function createLedge(){
  addEventListener('touchstart',e=>{const t=e.touches[0];ts=e.touches.length===1?{x:t.clientX,y:t.clientY,at:performance.now(),box:!!e.target.closest?.('.k2-ledge,.k2-box,.k2-box-strip')}:null;},{capture:true,passive:true});
  addEventListener('touchend',e=>{if(!ts)return;const t=e.changedTouches[0],dx=t.clientX-ts.x,dy=t.clientY-ts.y,ok=Math.abs(dy)>48&&Math.abs(dy)>1.4*Math.abs(dx)&&performance.now()-ts.at<900;
   if(ok&&dy<0&&!downTarget&&ts.box)travel(1);else if(ok&&dy>0&&downTarget)travel(0);ts=null;},{capture:true,passive:true});
- // the only announcement: after the visitor's first own show ends, the crank gives one small eager wobble (once a visit)
- const HINT_KEY='koyoi.box.hint.v1';let hintArmed=true,wasBusy=false;try{hintArmed=sessionStorage.getItem(HINT_KEY)!=='1';}catch{}
- function wobble(){
-  // plate mode hides the crank: its hint is the stage's own peek (plate-egg), so no orphan ticks here
-  if(document.documentElement.classList.contains('k2-plates')){if(!downTarget&&canTravel())prefetch();return;}
-  if(!crankArm||!motion()||downTarget||!canTravel())return;const r=parseFloat(getComputedStyle(crankEl).getPropertyValue('--k2-crank-rest'))||0;
-  crankArm.animate([{transform:`rotate(${r}deg)`},{transform:`rotate(${r+17}deg)`,offset:.2},{transform:`rotate(${r-7}deg)`,offset:.46},{transform:`rotate(${r+4}deg)`,offset:.7},{transform:`rotate(${r}deg)`}],{duration:950,easing:'cubic-bezier(.3,.7,.4,1)'});
-  audio.tick(.1);audio.tick(.34);prefetch();
- }
  function watchWish(l){
   if(watchWord&&wish?.id===watchWord.id){if(l.pending)watchWord.saw=true;else if(watchWord.saw||performance.now()-wish.at>900){wish.answerAt=performance.now();wish.ok=q('#reactionFeedback')?.dataset.phase!=='error';watchWord=null;}}
-  const busy=!!(l.pending||l.inputBusy);
-  if(hintArmed&&wasBusy&&!busy&&wish&&wish.source!=='opening'){hintArmed=false;try{sessionStorage.setItem(HINT_KEY,'1');}catch{}setTimeout(wobble,700);}
-  wasBusy=busy;
  }
 
  // ---------- opening ----------

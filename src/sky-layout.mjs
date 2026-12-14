@@ -28,7 +28,7 @@ const overlap=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
 // prefer = wished-for place as a fraction of the frustum (0,0 = left/bottom, 1,1 = right/top); side limits the
 // search to one half of the frame so the moon never jumps across the sky between page sizes.
 export const SKY_ITEMS=[
- {id:'moon.paper_crescent',half:[.76,.92],prefer:[.95,.86],side:'right',scales:[1,.95,.9,.85,.8,.75,.7,.65,.6],pad:.26},
+ {id:'moon.paper_crescent',half:[.60,.76],prefer:[.844,.851],side:'right',scales:[1,.95,.9,.85,.8,.75,.7,.65,.6],pad:.135},
  {id:'star.sky_star_04',half:[.22,.24],prefer:[.82,.98],pad:.26},
  {id:'star.sky_star_03',half:[.18,.18],prefer:[.995,.66],pad:.26},
  {id:'star.sky_star_00',half:[.22,.24],prefer:[.01,.60],pad:.26},

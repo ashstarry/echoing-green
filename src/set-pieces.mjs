@@ -119,7 +119,8 @@ export function makePiece(s,nav,kind,sheet,cast,layout={}){
  }
  const cells=q.staging?sheet.imagery:sheet.imagery.concat(puppetTags.slice(30).filter(t=>new RegExp('\\b'+t+'s?\\b','i').test(q.sourceText)));
  const drummer=layout.drummer||null;
- const sea=kind==='sea'?{...seaExtras(q.sourceText),bell:s.train?.mode==='dwell'}:null;
+ const variant=q.staging?.wing;
+ const sea=kind==='sea'?{...seaExtras(q.sourceText),...(variant?{variant}:{}),bell:s.train?.mode==='dwell'}:null;
  // VF6: the two watchers standing nearest the bridge's west landing walk on up the bridge pair's lane onto the deck
  // (the kite child keeps its tether in the open). Each starts once it has reached its plaza slot.
  if(sea){

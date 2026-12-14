@@ -99,11 +99,11 @@ export function seaMoonSink(s){let w=0;for(const p of seaPieces(s)){const o=farS
 export const SCREEN_TOP={x:WING.screen.cx,y:WING.deck+.22+WING.screen.height,z:WING.screen.hinge};
 export const SCREEN_DISCS={moon:[WING.screen.cx+.78,WING.deck+.22+4.1,WING.screen.hinge+.03],sun:[WING.screen.cx-.25,WING.deck+.22+2.35,WING.screen.hinge+.03]};
 // The town's water answers the swell: 0..1 while the sea is up.
-export function seaSwell(s){let w=0;for(const p of seaPieces(s))w=Math.max(w,farSeaPose(p,s.time).strips[3]);return w;}
+export function seaSwell(s){let w=0;for(const p of seaPieces(s))if(!p.sea?.variant||p.sea.variant==='gull')w=Math.max(w,farSeaPose(p,s.time).strips[3]);return w;}
 // Sentence words that bring a boat or a whale into the sea.
 export function seaExtras(text=''){
  const t=String(text).toLowerCase();
- const whale=/\bwhales?\b/.test(t);
+ const whale=/\bwhales?\b|鲸/.test(t);
  const boats=/\b(boats?|ships?|sail(?:s|boats?|ing)?|ferr(?:y|ies)|harbou?rs?|fishing)\b/.test(t)?(/\b(boats|ships|sails|ferries|sailboats)\b/.test(t)?2:1):0;
  return {whale,boats,fish:whale?0:3};
 }

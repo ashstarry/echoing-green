@@ -1,3 +1,5 @@
+import {createDrawerScenes} from './plates/drawer-scenes.mjs';
+import {paperKit} from './plates/paper-props.mjs';
 import {cabinetEast} from './cabinet-outline.mjs';
 // VF5b "far sea": a wing of the music box. A walnut drawer slides out of the plinth's east side at ground level on
 // two brass runners; on it lies a folded three-panel screen and a stack of cut-paper wave strips. The screen lifts on
@@ -102,7 +104,31 @@ function flat(points,color){
 }
 const tinted=list=>{const uv=list.every(g=>g.attributes.uv);const out=list.map(g=>{if(!uv)g.deleteAttribute('uv');g.deleteAttribute('shade');return g.index?g.toNonIndexed():g;});const g=mergeGeometries(out);out.forEach(o=>o.dispose());g.computeVertexNormals();return g;};
 function box(w,h,d,x,y,z,color){const g=new T.BoxGeometry(w,h,d).toNonIndexed();g.translate(x,y,z);const c=new T.Color(color),cols=[];for(let i=0;i<g.attributes.position.count;i++)cols.push(c.r,c.g,c.b);g.setAttribute('color',new T.Float32BufferAttribute(cols,3));return g;}
+// Faceted, blunt-nosed whale. The fluke and pectoral fin hinge separately
+// from the pleated white belly. Dimensions are fractions of body length.
+function whaleGeometry(L){
+ const v=([x,y,z])=>[x*L,y*L,z*L];
+ const profile=[[-.38,0],[-.27,.05],[-.16,.116],[-.02,.16],[.16,.20],[.32,.202],[.43,.17],[.49,.101],[.50,.02],[.45,-.076],[.28,-.152],[.09,-.165],[-.08,-.113],[-.27,-.044]];
+ const skin=[],center=v([.11,.018,.093]);
+ for(let i=0;i<profile.length;i++){
+  const a=profile[i],b=profile[(i+1)%profile.length];
+  skin.push(flat([center,v([...a,0]),v([...b,0])],i>=8?(i===8?'#c6dfdf':i%2?'#c1d6df':'#e8e6cb'):['#436695','#354e7c','#395f86','#4881a3'][i%4]));
+ }
+ for(let j=0;j<4;j++){
+  const x=.16+j*.054;
+  skin.push(flat([v([x,-.012,.117]),v([x+.061,-.126,.082]),v([x+.05,-.126,.082])],'#829faf'));
+ }
+ for(const [x,y,r,z,c] of [[.352,.079,.031,.108,'#f5d9a5'],[.356,.077,.021,.11,'#13223b'],[.363,.087,.007,.112,'#fffde7']]){
+  const p=Array.from({length:12},(_,i)=>[(x+r*Math.cos(i*tau/12))*L,(y+r*Math.sin(i*tau/12))*L]);
+  skin.push(cut(p,z*L,c));
+ }
+ skin.push(flat([v([-.22,.066,0]),v([-.178,.182,.02]),v([-.052,.129,0])],'#365577'));
+ const tail=tinted([flat([[0,0,0],v([-.145,.17,0]),v([-.133,.011,.032])],'#5189a1'),flat([[0,0,0],v([-.16,-.138,0]),v([-.133,.011,.032])],'#294668')]);
+ const fin=tinted([flat([[0,0,0],v([-.10,-.205,.014]),v([-.128,-.16,.052])],'#243f65'),flat([[0,0,0],v([-.128,-.16,.052]),v([-.073,.012,.042])],'#4e8fae')]);
+ return {body:tinted(skin),tail,fin,joint:v([-.38,0,0]),finAt:v([.094,.006,.13])};
+}
 function fishGeometry(L,palette,whale=false){
+ if(whale)return whaleGeometry(L);
  const v=([x,y,z])=>[x*L,y*L,z*L];
  const N=v([.5,whale?.02:0,0]),Tp=v([.06,whale?.2:.21,0]),B=v([.06,whale?-.16:-.19,0]),J=v([whale?-.36:-.34,0,0]),S=v([.06,0,.05]),S2=v([.06,0,-.05]);
  const body=tinted([flat([N,Tp,S],palette[0]),flat([N,S,B],palette[1]),flat([Tp,J,S],palette[2]),flat([S,J,B],palette[3]),
@@ -138,6 +164,12 @@ const HINGE_Y=.22,LIGHTHOUSE={x:20.7+WING_SHIFT,z:-.3,s:1.75},FACE=Math.atan2(-.
 // Each koi leaps in its own gap: centre x, span, height, period, leap time, phase.
 const KOI_LANES=[{gap:2,x:16.1,span:3.2,H:3.4,period:6.6,leap:3.2,phase:4.6,L:1.3},{gap:4,x:17.8,span:2.8,H:2.8,period:7.3,leap:3.0,phase:3.4,L:1.08},{gap:1,x:18.4,span:2.4,H:2.9,period:5.9,leap:2.8,phase:4.7,L:1.0}];
 const gapZ=g=>(STRIPS[g-1].z+STRIPS[g].z)/2;
+export function waveMotion(i,age,slide){
+ const a=age*1.88-i*.83,b=age*tau/(slide[1]*.6)+i*1.24;
+ const crest=.5+.5*Math.sin(a);
+ return {tilt:.113*Math.cos(a)+.046*Math.cos(b),drift:slide[0]*(1.23*Math.sin(b)+.76*Math.cos(a)),
+  heave:.019+.137*crest+.039*Math.cos(b),rise:.205*Math.sin(a)+.082*Math.cos(b)};
+}
 export function createFarSeaView({scene,camera,support=null}){
  let rig=null,glide=null,lastGlide=null;const live={inFrame:0};
  const R=new T.Vector3(),U=new T.Vector3(),F=new T.Vector3();
@@ -266,7 +298,7 @@ export function createFarSeaView({scene,camera,support=null}){
   // --- Fish on rods from below (three koi, or one whale), and boats in the gaps.
   const fishMat=mat({emissiveIntensity:.34}),fishes=[];
   for(let i=0;i<4;i++){
-   const whale=i===3,L=whale?2.5:KOI_LANES[i].L,f=fishGeometry(L,whale?WHALE:KOI[i],whale),g=new T.Group();g.visible=false;drawer.add(g);
+   const whale=i===3,L=whale?3.34:KOI_LANES[i].L,f=fishGeometry(L,whale?WHALE:KOI[i],whale),g=new T.Group();g.visible=false;drawer.add(g);
    const body=mesh(f.body,fishMat,g,farSeaIds[3]),tail=new T.Group();tail.position.set(...f.joint);g.add(tail);mesh(f.tail,fishMat,tail,farSeaIds[3]);
    const fin=new T.Group();fin.position.set(...f.finAt);g.add(fin);mesh(f.fin,fishMat,fin,farSeaIds[3]);
    fishes.push({g,body,tail,fin,L,whale});
@@ -277,8 +309,11 @@ export function createFarSeaView({scene,camera,support=null}){
   const rodG=track(new T.BufferGeometry());rodG.setAttribute('position',new T.BufferAttribute(new Float32Array(10*3),3).setUsage(T.DynamicDrawUsage));
   const rods=new T.LineSegments(rodG,track(new T.LineBasicMaterial({color:0x2a2119,transparent:true,opacity:.85})));rods.frustumCulled=false;rods.userData.runtime_effect_id=farSeaIds[3];drawer.add(rods);
   const boatMat=mat({emissiveIntensity:.26}),boats=[['#c4473c',1.3,3,4,.0],['#3f5f8f',1.1,5,6,2.4]].map(([sail,L,a,b,phase])=>{const o=new T.Mesh(track(boatGeometry(L,sail)),boatMat);o.visible=false;o.frustumCulled=false;o.userData.runtime_effect_id=farSeaIds[4];drawer.add(o);return {o,L,z:gapZ(b)+.06,front:b,phase};});
+  const shows=createDrawerScenes(drawer,track,paper);
+  const {node,stamp}=paperKit(track,track(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})),'effect.far_sea_waves');
+  const drops=node(drawer,b=>b.leaf(0,0,0,Math.PI/2,.165,.052,'#fff4d2'),40);
   scene.add(root);
-  return {root,resources,landing,drawer,slot,screen,wings,discs,papers,screenMat,strips,lhBase,lh,tower,lantern,lampMat,haloMat,beamYaw,beamMat,fishes,spout,rods,boats,shadeUniforms,waveMat};
+  return {root,resources,shows,drops,stamp,deckMat,landing,drawer,slot,screen,wings,discs,papers,screenMat,strips,lhBase,lh,tower,lantern,lampMat,haloMat,beamYaw,beamMat,fishes,spout,rods,boats,shadeUniforms,waveMat};
  }
  function dispose(r){r.root.removeFromParent();for(const o of r.resources)o.dispose?.();}
  // Top of a strip's crest band at x (world, before the strip's own slide) for boats riding on it.
@@ -302,16 +337,31 @@ export function createFarSeaView({scene,camera,support=null}){
   // Screen lifts from lying forward to upright, then the side panels swing open toward the room.
   r.screen.rotation.x=(1-pose.screen)*Math.PI/2;
   const open=W.screen.open;for(const w of r.wings){const fold=Math.PI;const phi=open+(1-pose.unfold)*(fold-open);w.g.rotation.y=w.side<0?phi:-phi;}
-  const sky=skyOf(s);if(r.papers[sky]&&r.screenMat.map!==r.papers[sky]){r.screenMat.map=r.papers[sky];r.screenMat.emissiveMap=r.papers[sky];r.screenMat.needsUpdate=true;}
+  const play=r.shows.frame(p.sea?.variant,pose);
+  r.deckMat.color.set(play?'#fff1d5':'#408dd1');
+  const sky=skyOf(s),print=play?.print||r.papers[sky];
+  if(print&&r.screenMat.map!==print){r.screenMat.map=r.screenMat.emissiveMap=print;r.screenMat.needsUpdate=true;}
+  r.lhBase.visible=r.rods.visible=r.drops.visible=!play;
+  if(play){
+   r.discs.moon.visible=r.discs.sun.visible=r.spout.visible=r.landing.o.visible=false;
+   for(const strip of r.strips)strip.g.visible=false;
+   for(const f of r.fishes)f.g.visible=false;
+   for(const b of r.boats)b.o.visible=false;
+   r.root.updateMatrixWorld(true);return;
+  }
   r.discs.moon.visible=sky==='moon';r.discs.sun.visible=sky==='sun';
   r.shadeUniforms.uShadeLen.value=sky==='sun'?.34:.16;r.shadeUniforms.uShadeDark.value=sky==='sun'?.66:.8;
   // Strips: stand up (back first), slide sideways in their grooves at their own pace, rock a little on the base.
   for(const st of r.strips){
    const up=pose.strips[st.i],d=st.d;st.g.visible=true;
    st.g.position.y=W.deck+.006*(SEA_STRIPS-st.i)*(1-up);
-   st.g.rotation.x=(1-up)*Math.PI/2+up*.03*Math.sin(t*(tau/(d.slide[1]*.62))+st.i*1.3);
-   st.slide.position.x=up*d.slide[0]*Math.sin(t*tau/d.slide[1]+st.i*2.1);
-   st.slide.position.y=up*.012*Math.sin(t*1.1+st.i*.8);
+   // Seven cams, spaced along the shaft. A swell travels from the
+   // horizon to the footlights, then a smaller cross-wave follows.
+   const w=waveMotion(st.i,pose.age,d.slide);
+   st.g.rotation.x=(1-up)*Math.PI/2+up*w.tilt;
+   st.slide.position.x=up*w.drift;
+   st.slide.position.y=up*w.heave;
+   st.slide.scale.y=1+up*w.rise;
   }
   // Lighthouse stands up on its rock; its lamp warms; the beam sweeps between the waves and the nearest roofs.
   const L=pose.lighthouse,pop=ease(L/.42),t1=ease((L-.36)/.36),t2=ease((L-.64)/.36),ls=LIGHTHOUSE.s;
@@ -325,6 +375,16 @@ export function createFarSeaView({scene,camera,support=null}){
   const sea=p.sea||{fish:3},whale=!!sea.whale,count=whale?1:sea.fish??3,rod=r.rods.geometry.attributes.position;let rn=0;
   const put=(a,b)=>{rod.setXYZ(rn++,...a);rod.setXYZ(rn++,...b);};
   r.spout.visible=false;
+  const age=pose.age;
+  // Flecks lifted by three travelling crests, with gravity on the way down.
+  for(let i=0;i<24;i++){
+   const row=2+2*(i%3),st=r.strips[row],phase=age*.73-i*.107;
+   const u=phase-Math.floor(phase),arc=4*u*(1-u);
+   const x=st.g.position.x+st.slide.position.x+2.28*Math.sin(age*1.19+.91*row)+.17*(i%5-2)+u*.28;
+   const y=W.deck+st.d.base+st.slide.position.y+arc*(.48+.19*(i%4));
+   r.stamp(r.drops,i,x,y,st.d.z+.064,pose.strips[row]*arc*(.44+.18*(i%4)),.9-u*1.8);
+  }
+  for(let i=24;i<40;i++)r.stamp(r.drops,i,0,0,0,0);
   for(const [i,f] of r.fishes.entries()){
    const use=whale?i===3:i<count;const u=use?pose.fish[whale?0:i]??0:0;f.g.visible=use&&u>.001;if(!f.g.visible)continue;
    if(!whale){
@@ -338,18 +398,32 @@ export function createFarSeaView({scene,camera,support=null}){
     f.tail.rotation.y=Math.sin(t*7+i)*.5;f.fin.rotation.y=Math.sin(t*5.5+i)*.4;
     put([x-Math.sin(f.g.rotation.z)*.02*dir,y-f.L*.1,z],[WING_SHIFT+lane.x+dir*lane.span*(e-.5)*.35,W.deck,z]);
    }else{
-    const z=gapZ(1)-.02,period=9.5,k=(t+1.5)/period,v=(k-Math.floor(k))*period,hump=Math.sin(Math.PI*clip(v/5.6)),x=WING_SHIFT+17.7+.5*Math.sin(t*.21);
-    const y=W.deck-.4+1.9*hump*u-(1-u)*.2;f.g.position.set(x,y,z);f.g.rotation.set(0,0,.1*Math.cos(Math.PI*clip(v/5.6))*hump);
-    f.tail.rotation.y=Math.sin(t*1.6)*.3;f.fin.rotation.y=Math.sin(t*1.9)*.25;
-    for(const off of [-.55,.5]){const ax=x+off;put([ax,y-.3,z],[ax,W.deck,z]);}
-    const blow=clip((hump-.82)/.14)*u;if(blow>.01){r.spout.visible=true;r.spout.position.set(x+.95,y+.32,z);r.spout.scale.set(blow,blow,1);}
+    // A breaching whale. The paired support rods lift at different
+    // speeds, tipping the nose up, then lowering it ahead of the tail.
+    const z=gapZ(1)-.02,period=6.32,k=(age-4.9)/period,v=(k-Math.floor(k))*period;
+    const a=clip(v/5.33),arc=Math.sin(Math.PI*a),hump=Math.pow(Math.max(0,arc),.79);
+    const x=WING_SHIFT+17.32-.89*Math.cos(a*Math.PI)+.16*Math.sin(age*1.2);
+    const y=W.deck-.52+3.24*hump*u-(1-u)*.2;f.g.position.set(x,y,z);
+    f.g.rotation.set(0,0,.58*Math.cos(Math.PI*a)*Math.sqrt(hump));
+    f.tail.rotation.y=Math.sin(age*3.25)*.48;f.tail.rotation.z=.37*Math.sin(age*4.3);
+    f.fin.rotation.y=Math.sin(age*4.7)*.48;f.fin.rotation.z=.35*Math.sin(age*2.8);
+    for(const off of [-.68,.64]){const ax=x+off;put([ax,y-.35+off*Math.sin(f.g.rotation.z),z],[ax,W.deck,z]);}
+    const blow=ease((a-.31)/.09)*ease((.69-a)/.18)*u;
+    if(blow>.001){
+     const bx=x+.78,by=y+.56+Math.sin(f.g.rotation.z);
+     r.spout.visible=true;r.spout.position.set(bx,by,z);r.spout.scale.set(1.35*blow,1.78*blow,1);
+     for(let j=0;j<16;j++){
+      const p=age*1.07-j*.123,b=p-Math.floor(p),dx=(j%2?-1:1)*(.46+.13*(j%5))*b;
+      r.stamp(r.drops,24+j,bx+dx,by+.39+4*b*(1-b)*(.68+.14*(j%4)),z+.05,blow*(.62+.28*(j%3))*Math.sin(b*Math.PI),-Math.atan2(dx,1-2*b));
+     }
+    }
    }
   }
   for(;rn<10;rn++)rod.setXYZ(rn,0,0,0);rod.needsUpdate=true;
   // Boats ride the gap behind a strip when the words asked for them.
   for(const [i,b] of r.boats.entries()){
    const on=i<(sea.boats||0)&&pose.strips[b.front]>.6;b.o.visible=on;if(!on)continue;
-   const x=WING_SHIFT+17.4+1.5*Math.sin(t*.16+b.phase),y=ridge(b.front,t)+.04*Math.sin(t*1.4+i);
+   const x=WING_SHIFT+17.4+1.5*Math.sin(t*.16+b.phase),y=ridge(b.front,t)+r.strips[b.front].slide.position.y+.11*Math.sin(age*2.4+i);
    b.o.position.set(x,y-.05,b.z);b.o.rotation.set(0,0,.09*Math.sin(t*1.2+b.phase));
   }
   r.root.updateMatrixWorld(true);

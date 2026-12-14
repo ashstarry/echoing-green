@@ -4,14 +4,14 @@ import {pickup,releaseDelay} from './score-bridge.mjs';
 // pulls down the main track. Consecutive scenes cross directly without a detour through the theme.
 const scores={
   umbrella_bloom:'rain', rain:'rain', paper_snow:'snow', snow:'snow',
-  lantern_night:'lantern', lantern:'lantern', market:'lantern', supper:'lantern', bon_dance:'lantern',
-  morning:'tram', train:'tram', reopen:'tram', far_sea:'sea', sea:'sea',
-  company:'letters',company_walk:'letters',tea:'letters',tea_service:'letters',
-  paper_note:'letters', paper_share:'letters', paper_hang:'letters', homecoming:'letters', reunion:'letters',
-  play:'fox', spring:'fox', shadow_play:'shadow', shadow:'shadow', sky_lanterns:'shadow',
+  lantern_night:'lantern', lantern:'lantern', market:'lantern', supper:'lantern', bon_dance:'bon',
+  morning:'dawn', train:'tram', reopen:'tram', far_sea:'sea', sea:'sea',
+  company:'together',company_walk:'together',tea:'teapot',tea_service:'teapot',
+  paper_note:'letters', paper_share:'letters', paper_hang:'letters', homecoming:'porch', reunion:'letters',
+  play:'fox', spring:'bloom', shadow_play:'shadow', shadow:'shadow', sky_lanterns:'shadow',
   fireworks:'fire', festival:'fire', music:'letters', rest:'snow',quiet:'snow',
   prepare:'lantern',paper_read:'letters',paper_collect:'letters',umbrella:'rain',
-  snack_service:'lantern',parcel_handoff:'tram',memory_keep:'letters',dance:'lantern'
+  snack_service:'lantern',parcel_handoff:'tram',memory_keep:'letters',dance:'bon'
 };
 // Pickups are cut into the fades leading up to individual musical phrases.
 // Different answers can share one recording without starting on the same bar.
@@ -29,8 +29,11 @@ export function phraseFor(q){
 }
 export function cueFor(s){
   const q=s.inputSession;
-  if(!q||q.phase!=='running'||q.staging?.guard?.othersUnchanged||q.staging?.guard?.musicUnchanged)return null;
+  if(!q||q.phase!=='running'||q.keepMusic||q.staging?.guard?.othersUnchanged||q.staging?.guard?.musicUnchanged)return null;
   if(q.items?.some(item=>item.target==='music'&&item.action==='rest'))return null;
+  if(['railsky','winter','planet','garden','gull'].includes(q.staging?.wing))return q.staging.wing;
+  if(q.items?.some(item=>item.target==='cloud'))return 'cloud';
+  if(q.items?.some(item=>item.target==='craft'&&item.action==='company'))return 'together';
   if(q.items?.some(item=>item.target==='animal.garden_fox'&&['greet','play'].includes(item.action)))return 'fox';
   const kind=q.staging?.show || q.expectedSceneKind || (q.sceneId&&q.sceneId===s.sceneEvent?.id?s.sceneEvent.kind:null);
   if(Object.hasOwn(scores,kind))return scores[kind];

@@ -23,11 +23,10 @@ export const PRESETS={
  night:   {sky:1,key:1,sunL:0,sunH:0,fill:1,win:1,lamps:1},
  asleep:  {sky:1,key:0,sunL:0,sunH:0,fill:0,win:0,lamps:0},
  dusk:    {sky:[2.2,1.7,1.5],key:.6,sunL:[1.0,.62,.36],sunH:0,fill:1,win:1,lamps:1},
- // PL5c item 7: the day has a sun: less (and bluer) sky, a stronger warmer high sun, a little less fill; sunlit plaza /
- // the station roof's shadow on the paving 1.24 -> about 1.6 at the same sunlit level (was sky 2.6/2.5/2.4, sunH
- // 1.15/1.05/.88, fill .3)
- day:     {sky:[.85,1,1.4],key:1.0,sunL:0,sunH:[2.2,1.8,1.25],fill:.18,win:.1,lamps:.15},
- dawn:    {sky:[2.9,2.15,2.0],key:.55,sunL:[1.05,.62,.5],sunH:0,fill:.5,win:.5,lamps:.4},
+ // Daylight combines a warm rake over the paving, a cooler skylight
+ // under the eaves and a little colour in the shop windows.
+ day:     {sky:[.68,.96,1.52],key:.79,sunL:[.28,.167,.084],sunH:[1.54,1.19,.79],fill:.22,win:.37,lamps:.29},
+ dawn:    {sky:[2.1,1.87,2.14],key:.62,sunL:[1.42,.87,.52],sunH:0,fill:.48,win:.53,lamps:.45},
  golden:  {sky:[1.75,1.3,.95],key:.8,sunL:[2.5,1.3,.45],sunH:0,fill:.6,win:.4,lamps:.45},
  festival:{sky:.8,key:1.6,sunL:0,sunH:0,fill:1.2,win:1.2,lamps:1.35},
  moonlit: {sky:[1.6,1.9,2.6],key:.3,sunL:0,sunH:0,fill:.3,win:.6,lamps:.5},
@@ -43,11 +42,11 @@ const SNOW={sky:[1.6,1.7,1.95],key:.5,sunL:0,sunH:0,fill:.62,win:.92,lamps:.9};
 // ?bgcap=sky:1,sunL:0 ... ('none' = PL5b)
 // PL5c item 4: on live things only, the daylight groups are held at these weights: under a bright sky a red tram or a
 // coat keeps its paint (the plates keep the full sky). Night's groups (sky 1, key 1, no sun) are below every cap.
-// ?livecap=sky:1.6,sunH:.8/.72/.6 ('none' = PL5b; '/' separates r/g/b). The high sun is held to about two thirds of the
+// ?livecap=sky:1.6,sunH:1.17/.985/.71 ('none' = PL5b; '/' separates r/g/b). The high sun is held to about two thirds of the
 // PL5b day sun on them: the stronger PL5c day sun (item 7) lights the plates, the paint of the figures stays deep
 const capTable=(name,def)=>{const v=new URLSearchParams(globalThis.location?.search||'').get(name)??def;if(v==='none')return null;
  return Object.fromEntries(v.split(',').map(x=>x.split(':')).filter(x=>x.length===2).map(([k,n])=>{const a=n.split('/').map(Number);return [k,a.length===3?a:a[0]];}).filter(([,n])=>[].concat(n).every(Number.isFinite)));};
-export const LIVE_CAP=capTable('livecap','sky:1.6,sunH:.8/.72/.6');
+export const LIVE_CAP=capTable('livecap','sky:1.6,sunH:1.17/.985/.71');
 const BG_CAP=capTable('bgcap','sky:1.4,key:1.6,fill:1.2,sunL:.15,sunH:.15');
 // PL3b: the console band's own light (the box group, on the box plate only), warm, strongest at night so the brass
 // under the glass gleams and the tape is the brightest paper at the bottom of the page in every sky
@@ -206,6 +205,8 @@ export function createPlateSky({plates,environment,entities}){
    if(BG_CAP)out.bgCap=BG_CAP;
    if(LIVE_CAP)out.liveCap=LIVE_CAP;
    stats.tree=+Math.max(...out.tree).toFixed(3);
+   const day=((states.day||0)+.52*(states.dawn||0))*(1-overR);
+   plates.setDaylight?.(day,environment.skyBody?.());
    plates.setWeights(out);
    // 5. per window and per lamp, as the classic code wrote their paper
    const windowSky=entries.reduce((n,[k,x])=>n+x*SHOW_SKIES[k].windows,0),lampSky=entries.reduce((n,[k,x])=>n+x*SHOW_SKIES[k].lamps,0);

@@ -19,7 +19,7 @@ export function showOf(q){
 }
 export function priorAct(s){
  const q=s.inputSession,from=showOf(q);
- if(!q||!Object.hasOwn(invitations,from)||q.scoped||q.fallback||q.staging?.guard?.othersUnchanged||
+ if(!q||q.staging?.wing&&!['sea','gull'].includes(q.staging.wing)||!Object.hasOwn(invitations,from)||q.scoped||q.fallback||q.staging?.guard?.othersUnchanged||
    !Number.isFinite(q.activeAt)||s.time-q.activeAt>150||s.time<q.activeAt||
    ['aborted','unchanged','no_response','failed'].includes(q.outcome))return null;
  const prior={id:q.id,from};
@@ -33,9 +33,11 @@ export function priorAct(s){
  }
  return prior;
 }
+const nextAct={paper_note:'homecoming',homecoming:'market',umbrella_bloom:'dawn',
+ far_sea:'spring',paper_snow:'tea',train:'homecoming',market:'dance',lantern_night:'night'};
 export function nextLine(previous){
  const pair=previous?.aloft?['Dance under the lanterns.','趁着灯火，大家跳支舞吧。']:previous&&invitations[previous.from];
- return pair?{id:'reply-'+previous.from,words:true,en:pair[0],zh:pair[1]}:null;
+ return pair?{id:'reply-'+previous.from,act:previous.aloft?'dance':nextAct[previous.from],words:true,en:pair[0],zh:pair[1]}:null;
 }
 const independent=/不要|不想|先别|只有|保持|除了|[不没別别]|\b(?:no|not|never|only|except|without|stop|keep|don['’]?t|can['’]?t|stay|but)\b/iu;
 const comeHome=/回来|回家|到家|归来|接[她他]|留一盏灯|接站|\b(?:back|welcome|arriv(?:ed|ing)|home|door|light for)\b/i;

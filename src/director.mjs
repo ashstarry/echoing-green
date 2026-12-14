@@ -456,7 +456,12 @@ export function directScene(s,nav){
   }
   const stages=p.slots.map(h=>({t:h.at,id:h.id,type:piece==='sky'?'release_lantern':'open_canopy'}));
   if(piece==='bon')stages.push({t:.45,type:'hatch'},{t:3,type:'dance'});
-  if(piece==='sea')stages.push({t:SEA_OPEN.pan[0],type:'glide'},{t:SEA_OPEN.wing[0],type:'open_wing'},{t:SEA_OPEN.screen[0],type:'raise_screen'},{t:SEA_OPEN.unfold[0],type:'unfold_screen'},{t:SEA_OPEN.strips[0],type:'tide'},{t:SEA_OPEN.lamp[0],type:'lighthouse'},{t:SEA_OPEN.fish[0],type:p.sea.whale?'whale':'fish'});
+  if(piece==='sea'){
+   const variant=p.sea.variant;
+   stages.push({t:SEA_OPEN.pan[0],type:'glide'},{t:SEA_OPEN.wing[0],type:'open_wing'},{t:SEA_OPEN.screen[0],type:'raise_screen'},{t:SEA_OPEN.unfold[0],type:'unfold_screen'});
+   if(variant&&variant!=='gull')stages.push({t:SEA_OPEN.strips[0],type:'raise_'+variant});
+   else stages.push({t:SEA_OPEN.strips[0],type:'tide'},{t:SEA_OPEN.lamp[0],type:'lighthouse'},{t:SEA_OPEN.fish[0],type:p.sea.whale?'whale':'fish'});
+  }
   for(const beat of beats)if(beat.type==='arrive'){const c=cast.find(entry=>entry.id===beat.id);beat.t=c.startAt-q.activeAt+c.pathLength/c.speed;}
   beats.push(...stages,{t:p.end-p.start,type:'retire'});beats.sort((a,b)=>a.t-b.t);
   s.cueSheet.setPiece=structuredClone(p);}

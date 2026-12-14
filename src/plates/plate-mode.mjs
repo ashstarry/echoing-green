@@ -74,7 +74,7 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
  const keyDir=toThree(KEY_DIR_BLENDER),sunL=toThree(SUN_L_BLENDER),sunH=toThree(SUN_H_BLENDER);
  const lamps=createLampMaps({renderer,manifest,rect:S.S.rectHi,basis});
  const shared={
-  plR:{value:basis.R},plU:{value:basis.U},plF:{value:basis.F},
+  plDay:{value:new THREE.Vector3()},plR:{value:basis.R},plU:{value:basis.U},plF:{value:basis.F},
   plLampRect:{value:lamps.rect},plLampA:{value:lamps.textures[0]},plLampB:{value:lamps.textures[1]},plLampOn:{value:0},
   plKeyMap:{value:blank},plContactMap:{value:blank},plKeyMatrix:{value:new THREE.Matrix4()},plContactMatrix:{value:new THREE.Matrix4()},
   plKeyTexel:{value:new THREE.Vector2(1/2048,1/2048)},plContactTexel:{value:new THREE.Vector2(1/1024,1/1024)},plKeyOn:{value:0},plContactOn:{value:0},
@@ -86,7 +86,7 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
   ...shared,
   ...lightUniforms(S.S,'pl',blankArray.texture),
   plSDepth:{value:S.S.depth},plSRect:{value:new THREE.Vector4(...S.S.rectHi)},plSDR:{value:new THREE.Vector2(...S.S.depthRange)},
-  plKeyDir:{value:keyDir},plSunLDir:{value:sunL},plSunHDir:{value:sunH},plFallback:{value:new THREE.Vector3()},plPondLight:{value:new THREE.Vector3()},plPond:{value:new THREE.Vector4(0,-1,0,-1)},plPondY:{value:0},plEmissive:{value:+(q.get('plemit')||1.6)},plGloss:{value:+(q.get('plgloss')??1)},plLiveGain:{value:+(q.get('livegain')??1.07)},
+  plKeyDir:{value:keyDir.clone()},plSunLDir:{value:sunL},plSunHDir:{value:sunH},plFallback:{value:new THREE.Vector3()},plPondLight:{value:new THREE.Vector3()},plPond:{value:new THREE.Vector4(0,-1,0,-1)},plPondY:{value:0},plEmissive:{value:+(q.get('plemit')||1.6)},plGloss:{value:+(q.get('plgloss')??1)},plLiveGain:{value:+(q.get('livegain')??1.07)},
   // PL5 item 9 (see plate-shaders plLive): ?form=step,lat,floor,gain ?tone=desat,knee,pond,ponddesat (?form=0 = PL4)
   plForm:{value:new THREE.Vector4(...(q.get('form')==='0'?[0,0,0,1]:(q.get('form')||'.35,.9,.15,1.4').split(',').map(Number)))},
   plTone:{value:new THREE.Vector4(...(q.get('tone')==='0'?'0,1,1,0':q.get('tone')||'.05,1.6,.95,.45').split(',').map(Number))},plPondDef:{value:+(q.get('ponddef')??.5)},plFloorTint:{value:new THREE.Vector3(...(q.get('floortint')||'1.03,1,.94').split(',').map(Number))},
@@ -336,10 +336,10 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
   const hit=(a,ks)=>ks.some(k=>a.x0<k.x1&&a.x1>k.x0&&a.y0<k.y1&&a.y1>k.y0);
   const liningLayout=(fr,keepOut)=>{
    const out={},h=fr.top-fr.bottom,placed=[];
-   const s=Math.max(.6,Math.min(1,h*1.15/(2*.92))),hw=.76*s,hh=.92*s,y=fr.top-.12-hh;
-   let x=fr.right-.35-hw;while(x>fr.left+hw&&hit({x0:x-hw,x1:x+hw,y0:y-hh,y1:y+hh},keepOut))x-=.15;
+   const s=Math.max(.6,Math.min(1,h*1.15/(2*.92))),hw=.76*s,hh=.92*s,y=fr.top-Math.max(hh+.23,h*.39);
+   let x=fr.left+(fr.right-fr.left)*.81;while(x>fr.left+hw&&hit({x0:x-hw,x1:x+hw,y0:y-hh,y1:y+hh},keepOut))x-=.15;
    out['moon.paper_crescent']={x,y,scale:s,grow:1.1};placed.push({x0:x-hw-.3,x1:x+hw+.3,y0:y-hh,y1:y+hh});
-   const stars=[['star.sky_star_04',.8,.78],['star.sky_star_03',.62,.3],['star.sky_star_00',.04,.42],['star.sky_star_01',.17,.72],['star.sky_star_02',.33,.5]];
+   const stars=[['star.sky_star_04',.923,.62],['star.sky_star_03',.62,.3],['star.sky_star_00',.04,.42],['star.sky_star_01',.17,.72],['star.sky_star_02',.33,.5]];
    for(const [id,fx,fy] of stars){const r=.22*.85;let sx=fr.left+(fr.right-fr.left)*fx,sy=Math.min(fr.top-.1-r,Math.max(fr.bottom+.55+r,fr.bottom+h*fy));
     let n=0;while(n++<60&&hit({x0:sx-r,x1:sx+r,y0:sy-r,y1:sy+r},[...keepOut,...placed]))sx+=.2;
     out[id]={x:sx,y:sy,scale:.85,grow:1};placed.push({x0:sx-r-.2,x1:sx+r+.2,y0:sy-r,y1:sy+r});}
@@ -377,7 +377,16 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
   manifest,sets:S,materials:mats,quads,pipeline,shared,live,lit,lamps,stats:()=>({...stats,lit:lit.stats,lamps:lamps.stats()}),bgScene,liftCam,keyLight,contactLight,treeLight,treeLamp,
   render,compare,
   async prepareCompile(){hideThreeLights();lit.scan(scene);},
-  setWeights(w){Object.assign(state.weights,w);applyWeights();},
+  setDaylight(amount,disc){shared.plDay.value.set(disc?.x||0,disc?.y||0,amount);},
+  setWeights(w){
+   Object.assign(state.weights,w);applyWeights();
+   // The existing live shadow map tracks the strongest blend of lamps
+   // and sunlight. No extra shadow pass or texture for the daytime cast.
+   const h=mats.S.uniforms.sW.value[S.S.index.sunH]?.y||0;
+   const l=mats.S.uniforms.sW.value[S.S.index.sunL]?.y||0;
+   const direct=live.plKeyDir.value.copy(keyDir).addScaledVector(sunH,1.15*h).addScaledVector(sunL,.9*l).normalize();
+   keyLight.position.copy(aim).addScaledVector(direct,40);
+  },
   weights:()=>({...state.weights}),
   setLamp(id,f){lamps.setLamp(id,f);},
   setWindow(i,f){lamps.setWindow(i,f);},

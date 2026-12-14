@@ -79,7 +79,10 @@ function startCraft(s,nav,e,emit){const w=ensureCraft(s);w.eventId=e.id;w.kind=e
   if(!collect&&existing.length){const p=existing[0];job('straighten_laundry',c.stands[p.slot],c.stands[p.slot],{prop:p,anchor:p.anchor});}
   else if(!collect||existing.length){const j=job(collect?'collect_laundry_batch':'laundry_batch',c.supply,c.stands[0],{prop:existing[0]||null,type:collect?null:'cloth',anchor:c.anchors[0]});if(j){const props=collect?existing:[craftProp(s,j.prop),addCraftProp(s,'cloth',j.actor,c.anchors[1],{source:c.source.slice(),slot:1,color:1})];props.forEach((p,i)=>{p.slot=collect?p.slot:i;p.color=p.slot;p.anchor=c.anchors[p.slot].slice();p.source=c.source.slice();});j.context.props=props.map(p=>p.id);j.context.nodes=props.map(p=>nearest(nav,c.stands[p.slot]));}}
  }else if(e.kind==='parcel_handoff'){
-  const p=craftProp(s,w.delivery?.prop),c=CRAFT_PLACES.parcel;if(p){const giver=job('give_parcel',c.giver,c.giver,{actor:'resident.station_traveler',prop:p}),receiver=job('receive_parcel',[.59,4.758281338],c.receiver,{prop:p,anchor:[.52915,5.336281338,1.263]});if(giver&&receiver){giver.context.partner=receiver.actor;receiver.context.partner=giver.actor;giver.context.look=nav.nodes[receiver.context.destinationNode].slice(0,3);receiver.context.look=nav.nodes[giver.context.destinationNode].slice(0,3);w.delivery.phase='handoff';}}
+  const p=craftProp(s,w.delivery?.prop),c=CRAFT_PLACES.parcel;if(p){const giver=job('give_parcel',c.giver,c.giver,{actor:'resident.station_traveler',prop:p}),receiver=job('receive_parcel',[1.46,-.89],c.receiver,
+   // Put the gift on the adjacent tree bench. Crossing the whole square
+   // to the food counter can leave the receiver stuck behind a crowd.
+   {prop:p,anchor:[.935,-.90,1.075],context:{supplyLook:[.935,-.90,1.075]}});if(giver&&receiver){giver.context.partner=receiver.actor;receiver.context.partner=giver.actor;giver.context.look=nav.nodes[receiver.context.destinationNode].slice(0,3);receiver.context.look=nav.nodes[giver.context.destinationNode].slice(0,3);w.delivery.phase='handoff';}}
  }
 }
 function advancePair(s,nav,w,dt){const pair=w.pair;if(!pair||pair.done)return;const jobs=pair.ids.map(id=>w.jobs.find(j=>j.actor===id)),actors=pair.ids.map(id=>s.actors.find(a=>a.id===id));if(jobs.some(j=>interactionStep(j)?.action!=='pair_walk')||actors.some(a=>!a))return;const dest=pair.route[pair.at];if(!dest){pair.done=true;return;}
@@ -141,6 +144,13 @@ export function advanceCraft(s,nav,dt,request,emit){const w=ensureCraft(s);if(w.
   if(j.recipe==='sweep_leaves'&&interactionStep(j)?.action==='sweep'){w.leaves[j.context.patch].gather=(j.context.gatherStart||0)+(1-(j.context.gatherStart||0))*j.clock/6;}
  }
  if(live)advancePair(s,nav,w,dt);
+ // If a scene is retired after the hand-off, resolve the same parcel
+ // instead of making a later train wait forever for the old receiver.
+ if(!live&&w.delivery?.phase==='handoff'&&w.jobs.every(j=>j.status!=='running')){
+  const gift=craftProp(s,w.delivery.prop);
+  if(gift?.location==='placed')w.delivery.phase='delivered';
+  else w.delivery.cancel=true;
+ }
  if(live&&e.craftStarted&&w.jobs.every(j=>j.status!=='running')){if(!e.craftComplete){e.craftComplete=true;w.phase='done';w.history.push({kind:e.kind,at:s.time,completed:w.jobs.filter(j=>j.status==='done').length});w.history=w.history.slice(-16);for(const j of w.jobs)release(s,j,e);if(e.kind==='parcel_handoff'&&w.delivery)w.delivery.phase=w.delivery.cancel?'cancelled':'delivered';emit(e.kind==='company_walk'?'两位街坊聊过这一段晚风，互相道别，回到各自的日常。':CRAFT_NAMES[e.kind]+'完成，街坊收好手里的东西。');}if(e.phase==='gather'){e.phase='active';e.phaseAt=s.time;}e.until=Math.min(e.until,s.time+3);}
  for(const p of w.props)if(!live&&!['display','hung','vehicle','boarding','unloading'].includes(p.location)&&p.id!==w.delivery?.prop)p.retireAt??=s.time+8;w.props=w.props.filter(p=>!p.retireAt||s.time-p.retireAt<3);if(!live&&w.jobs.every(j=>j.status!=='running'))w.phase='idle';
 }

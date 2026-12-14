@@ -10,6 +10,13 @@ import * as THREE from 'three';
 // plate coordinates of a three.js world point: u = P.R, v = P.U, d = P.F; texture coords s,t (t = 0 at the top)
 export const PLATE_COMMON=/* glsl */`
 uniform vec3 plR,plU,plF;
+// xy follows the folded sun. z fades with the day and the rain.
+uniform vec3 plDay;
+vec3 plDayBeam(vec2 uv){
+ // Warm slant across the paving, cool open shade at the lip of the box.
+ float d=abs(dot(uv-vec2(1.,.4),vec2(-.48,.88)));
+ return mix(vec3(1.),mix(vec3(1.06,1.,.96),vec3(.53,.66,.79),smoothstep(1.,10.,d)),plDay.z);
+}
 uniform vec4 plLampRect;          // u0,u1,v0,v1 covered by the lamp-factor maps
 uniform sampler2D plLampA,plLampB; // per-lamp-group factors (partition of unity of the lamps' own factors)
 uniform float plLampOn;
@@ -120,7 +127,7 @@ uniform sampler2DArray ${prefix}LA,${prefix}LB,${prefix}LC;
 uniform float ${prefix}Sc[${n}];
 uniform vec3 ${prefix}W[${n}];
 uniform int ${prefix}Ch[${n}],${prefix}Arr[${n}],${prefix}Lay[${n}];
-uniform int ${prefix}Key;
+uniform int ${prefix}Key,${prefix}HighSun,${prefix}LowSun;
 uniform int ${prefix}Tree;
 uniform int ${prefix}Sky;
 uniform vec4 ${prefix}RectLo;
@@ -137,7 +144,13 @@ vec3 ${prefix}LightR(vec2 uv,float keyShadow,float treeShadow,vec3 rim,out vec3 
   vec3 p=vec3(st,float(${prefix}Lay[i]));int a=${prefix}Arr[i];
   vec3 e=a==0?texture(${prefix}LA,p).rgb:a==1?texture(${prefix}LB,p).rgb:texture(${prefix}LC,p).rgb;
   vec3 I=pow(e,vec3(2.4))*${prefix}Sc[i]*w*plLampFactor(${prefix}Ch[i],uv);
-  if(i==${prefix}Key){I*=keyShadow;keyPart=I;}
+  // The baked sunlight includes the buildings, but not the people.
+  // Only direct light receives the moving shadow; keep skylight in it.
+  if(i==${prefix}Key||i==${prefix}HighSun||i==${prefix}LowSun){
+   float direct=i==${prefix}Key?1.:(i==${prefix}HighSun?.70:.51);
+   if(i!=${prefix}Key)I*=plDayBeam(uv);
+   I*=mix(1.,keyShadow,direct);keyPart+=direct*I;
+  }
   if(i==${prefix}Tree){I*=treeShadow;${prefix}TreePart=I;}
   if(i==${prefix}Sky){I*=rim;${prefix}SkyPart=I;}
   c+=I;
@@ -152,6 +165,7 @@ export function lightUniforms(set,prefix,blankArray){
  return {[prefix+'LA']:{value:tex(0)},[prefix+'LB']:{value:tex(1)},[prefix+'LC']:{value:tex(2)},
   [prefix+'Sc']:{value:set.scales.slice()},[prefix+'W']:{value:set.groups.map(()=>new THREE.Vector3(1,1,1))},[prefix+'Ch']:{value:set.groups.map(()=>-1)},
   [prefix+'Arr']:{value:set.layers.map(l=>l.arr)},[prefix+'Lay']:{value:set.layers.map(l=>l.layer)},
+  [prefix+'HighSun']:{value:set.index.sunH??-1},[prefix+'LowSun']:{value:set.index.sunL??-1},
   [prefix+'Key']:{value:set.index.key??-1},[prefix+'Tree']:{value:set.index.tree??-1},[prefix+'Sky']:{value:set.index.sky??-1},[prefix+'RectLo']:{value:new THREE.Vector4(...set.rectLo)}};
 }
 
@@ -184,7 +198,12 @@ export function plateMaterial(set,shared,{overlay=false}={}){
    varying vec2 vPlate;
    void main(){
     vec2 st=plST(vPlate,pRect);
-    if(st.x<0.||st.x>1.||st.y<0.||st.y>1.)discard;
+    ${set.name==='BG'?`// Only visible when a window is wider or taller than the whole
+    // painting. Let the lacquer fall into shadow beyond the fixed edge.
+    vec2 sampleAt=clamp(vPlate,pRect.xz+.025,pRect.yw-.025);
+    float extra=length(sampleAt-vPlate);st=plST(sampleAt,pRect);`:`
+    vec2 sampleAt=vPlate;
+    if(st.x<0.||st.x>1.||st.y<0.||st.y>1.)discard;`}
     vec4 a=plAlbedo(pAlb,st);
     float n=plDecodeDepth(texture2D(pDepth,st).rg);
     if(n>=1.||a.a<.02)discard;
@@ -210,12 +229,20 @@ export function plateMaterial(set,shared,{overlay=false}={}){
     float cov=plSnowCover(world,nn.y);alb=mix(alb,vec3(.83,.86,.83),cov*${set.name==='BG'?'.06':'(world.y<1.2?.5:.9)'}); // lead: on the box itself (dark felt deck, lacquer frame) only a breath of frost: any more reads as static from afar
     alb*=1.-.14*plWet*smoothstep(.5,.95,nn.y);
     vec3 kp;
-    vec3 L=sLightR(vPlate,plKeyShadow(world),plTreeShadow(world),${set.name==='BG'?'vec3(1.)':'plRimF(world)'},kp)*plContact(world)*plSweepF(world);
+    vec3 L=sLightR(sampleAt,plKeyShadow(world),plTreeShadow(world),${set.name==='BG'?'vec3(1.)':'plRimF(world)'},kp)*plContact(world)*plSweepF(world);
     if(pDeferred>.5)L+=plDeferred(world,nn);
     vec3 col=max(alb,vec3(pEps))*L;
     // rain: wet upward faces mirror a little of the light they receive
     col+=plWet*smoothstep(.6,.98,nn.y)*.16*L*vec3(.92,.96,1.);
     ${set.name==='BG'?`// the box lining takes the backdrop's tint, a low warm haze and the wish's ink (classic: the paper room behind the town)
+    // Bounce from the paper sun on the blue felt, kept off the red case.
+    if(plDay.z>0.&&sampleAt.y>0.){
+     float felt=smoothstep(.004,.034,a.b-a.r)*smoothstep(1.,5.5,sampleAt.y);
+     vec2 dv=sampleAt-plDay.xy;
+     vec3 bounce=vec3(.016,.036,.053)+vec3(.169,.104,.039)*exp(-.34*dot(dv,dv));
+     col+=bounce*(felt*plDay.z);
+    }
+    col=mix(col,vec3(.003,.004,.011),smoothstep(0.,1.6,extra));
     col*=pTint;col+=pHaze*alb*.35*smoothstep(.9,-.3,st.y);
     {float l=dot(col,vec3(.2126,.7152,.0722));col=mix(col,pInk*l*2.4+col*.31,pInkAmount*.55);}`:''}
     if(pMode==1)col=vec3(fract(d));
@@ -242,7 +269,8 @@ export function plateMaterial(set,shared,{overlay=false}={}){
 // a quad covering the set's rect on the plane d = 0 (plate coordinates in attribute `plate`)
 export function plateQuad(set,material,basis){
  const [l,r,b,t]=set.rectHi,g=new THREE.BufferGeometry();
- const corners=[[l,b],[r,b],[r,t],[l,t]];
+ const pad=set.name==='BG'?96:0;
+ const corners=[[l-pad,b-pad],[r+pad,b-pad],[r+pad,t+pad],[l-pad,t+pad]];
  const pos=[],pl=[];for(const[u,v]of corners){const p=basis.R.clone().multiplyScalar(u).addScaledVector(basis.U,v);pos.push(p.x,p.y,p.z);pl.push(u,v);}
  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('plate',new THREE.Float32BufferAttribute(pl,2));g.setIndex([0,1,2,0,2,3]);
  const m=new THREE.Mesh(g,material);m.frustumCulled=false;m.name='plate quad '+set.name;m.castShadow=false;m.receiveShadow=false;m.userData.plate=set.name;

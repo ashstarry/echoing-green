@@ -1,5 +1,5 @@
 import {retractPiece} from './set-pieces.mjs';
-import {startCurtain,staggerStarts,startBow} from './ensemble.mjs';
+import {startCurtain,staggerStarts,startBow,BOW_DURATION} from './ensemble.mjs';
 import {lanternDisplay} from './lantern-scene.mjs';
 import {actionAvailability} from './action-availability.mjs';
 import {closeRunningEvent,requestSceneEvent,eventKind} from './scene-events.mjs';
@@ -10,6 +10,9 @@ import {PROFILES} from './community.mjs';
 import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs';
 const terminal=j=>['done','cancelled','failed'].includes(j.status);
 export const INPUT_IDLE_SECONDS=2.8;
+// Return the tape as soon as the last bow and its light fade have finished.
+// Active props, rain and the departing cast still own the stage below.
+export const INPUT_EXIT_SECONDS=BOW_DURATION+.1;
 export const scenePlaying=s=>['listening','running','closing'].includes(s.inputSession?.phase);
 // The lead action and its camera can settle before the show is over.
 // Keep the visitor's turn through the last movement and the visible exit.
@@ -40,6 +43,7 @@ export function activateInput(s,items,requestId,options={}){const q=s.inputSessi
   s.wishMemory.listenHistory=[...(s.wishMemory.listenHistory||[]),q.staging.show].slice(-2);
   if(q.staging.show==='stillness'&&s.sceneEvent)closeRunningEvent(s,q.staging.guard.weatherUnchanged);
  }
+ if(plan?.resolution?.musicUnchanged)q.keepMusic=true;
  q.expectedSceneKind=kind;
  if(!only)retractPiece(s);q.fallback=!!options.fallback;q.moodHint=options.mood||null;q.weatherAtAcceptance??=s.weather;if(!only)delete s.cueSheet;q.sourceText=options.sourceText||'';
  startCurtain(s,kind,items,{...options,preserveOthers:options.preserveOthers||s.intentRuntime.jobs.some(j=>j.requestId===requestId&&j.preserveOthers)});
@@ -132,7 +136,7 @@ export function advanceInput(s,nav){const q=s.inputSession;if(!scenePlaying(s)||
 
  if(q.phase==='closing'){
   if(onStage(s,q)||q.sceneId&&s.sceneEvent?.id===q.sceneId&&s.sceneEvent.phase==='closing')return;
-  const packing=[s.paperWorld,s.neighborhoodWorld,s.craftWorld].some(w=>w?.jobs.some(j=>j.status==='running'&&j.cancelClock<2.5));const cloud=q.items.some(i=>i.target==='cloud')&&s.localCloud.phase!=='home',sky=q.sceneId&&s.festivalUntil>s.time,weather=q.sceneId&&s.weather==='clear'&&Math.max(s.eventWeather.rain,s.eventWeather.snow)>.04;if(s.time-q.closingAt>2.6&&!packing&&!cloud&&!sky&&!weather){q.phase='done';q.ended=s.time;for(const a of s.actors)if(a.interactionLock&&![s.craftWorld,s.paperWorld,s.neighborhoodWorld].some(w=>w.jobs.some(j=>j.id===a.interactionLock&&j.status==='running'))){delete a.interactionLock;delete a.interactionDestination;}}return;}
+  const packing=[s.paperWorld,s.neighborhoodWorld,s.craftWorld].some(w=>w?.jobs.some(j=>j.status==='running'&&j.cancelClock<2.5));const cloud=q.items.some(i=>i.target==='cloud')&&s.localCloud.phase!=='home',sky=q.sceneId&&s.festivalUntil>s.time,weather=q.sceneId&&s.weather==='clear'&&Math.max(s.eventWeather.rain,s.eventWeather.snow)>.04;if(s.time-q.closingAt>=INPUT_EXIT_SECONDS-1e-8&&!packing&&!cloud&&!sky&&!weather){q.phase='done';q.ended=s.time;for(const a of s.actors)if(a.interactionLock&&![s.craftWorld,s.paperWorld,s.neighborhoodWorld].some(w=>w.jobs.some(j=>j.id===a.interactionLock&&j.status==='running'))){delete a.interactionLock;delete a.interactionDestination;}}return;}
  if(s.time-q.lastSample<.2)return;q.lastSample=s.time;const values=sample(s,q);let changed=false;for(const[k,v]of Object.entries(values)){if(q.observed[k]!==undefined&&Math.abs(v-q.observed[k])>(k.includes('actor.')||['boat0','boat1','fox0','fox1'].includes(k)?.025:.015))changed=true;}q.observed=values;if(changed){q.lastProgress=s.time;q.progressSamples++;}
  const jobs=q.requestIds.flatMap(id=>s.intentRuntime.jobs.filter(j=>j.requestId===id));if(jobs.some(j=>j.status==='failed')){close(s,q,'stalled');return;}
  if(q.items.some(i=>i.target==='boat.pond_boat')&&s.boatJourney.blocked>1.8){close(s,q,'stalled');return;}

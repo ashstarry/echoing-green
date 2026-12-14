@@ -35,7 +35,22 @@ export function createEnvironmentView({scene,art,entities,camera,stage}){
  const R=new THREE.Vector3(),U=new THREE.Vector3(),F=new THREE.Vector3();camera.updateMatrixWorld(true);camera.matrixWorld.extractBasis(R,U,F);F.negate();
  const skyItems=new Map();for(const id of ['moon.paper_crescent','star.sky_star_00','star.sky_star_01','star.sky_star_02','star.sky_star_03','star.sky_star_04']){const o=entities.get(id);if(!o)continue;o.updateMatrixWorld(true);const origin=o.getWorldPosition(new THREE.Vector3()),c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());o.traverse(m=>{if(m.isMesh)m.receiveShadow=false;});skyItems.set(id,{o,offset:[c.clone().sub(origin).dot(R),c.clone().sub(origin).dot(U)],scale0:o.scale.clone()});}
  let skyFrameHook=null,skyDepth=SKY_DEPTH;
- let skyKey='',skyCheck=0,moonFit={scale:1,grow:1.45};
+ let skyKey='',skyCheck=0,moonFit={scale:1,grow:1.45},skyUI=[];
+ // A close-up can otherwise leave half of the disc behind the controls.
+ // It belongs to the lid, so dim it near the crop instead of chasing the camera.
+ function discSpace(){
+  if(!skyFrameHook||moonFit.x==null)return 1;
+  const w=(camera.right-camera.left)/camera.zoom,h=(camera.top-camera.bottom)/camera.zoom;
+  const x=moonFit.x-camera.position.dot(R)-(camera.left+camera.right)*.5+w*.5;
+  const y=(camera.top+camera.bottom)*.5+h*.5+camera.position.dot(U)-moonFit.y;
+  let room=Math.min(x,w-x,y,h-y);
+  for(const box of skyUI){
+   const dx=Math.max(box.x0*w-x,0,x-box.x1*w),dy=Math.max(box.y0*h-y,0,y-box.y1*h);
+   room=Math.min(room,Math.hypot(dx,dy));
+  }
+  const t=Math.min(1,Math.max(0,(room/moonFit.scale-.49)/.38));
+  return t*t*(3-2*t);
+ }
  const pageRect=sel=>{if(typeof document?.querySelector!=='function')return null;const r=document.querySelector(sel)?.getBoundingClientRect();return r&&r.width?r:null;};
  function placeSky(force=false){
   const W=typeof innerWidth==='number'?innerWidth:1440,H=typeof innerHeight==='number'?innerHeight:900;const fr0={left:camera.left,right:camera.right,top:camera.top,bottom:camera.bottom};
@@ -46,6 +61,7 @@ export function createEnvironmentView({scene,art,entities,camera,stage}){
   const ui=['.k2-wordmark','.k2-corner'].map(pageRect).filter(Boolean);
   const key=[W,H,skyDepth,fr.left,fr.right,fr.top,fr.bottom,...ui.flatMap(r=>[r.left,r.top,r.right,r.bottom])].map(v=>Math.round(v*10)).join(',');
   if(key===skyKey&&!force)return;skyKey=key;
+  skyUI=ui.map(r=>({x0:r.left/W,x1:r.right/W,y0:r.top/H,y1:r.bottom/H}));
   const keepOut=ui.map(toCam),sky=lining?.layout?lining.layout(fr,keepOut):layoutSky(fr,keepOut),avoid=sky=>Object.entries(sky).map(([id,p])=>({x:p.x,y:p.y,r:id.startsWith('moon')?.95*p.scale*Math.max(1,p.grow):.25,hard:id.startsWith('moon')})),birds=layoutBirds(fr,keepOut,undefined,avoid(sky));
   // VF5b: the same sky laid out in the frame the camera glides to for the far sea (page furniture moves with the
   // page, the sea stage stays in the world); the glide blends between the two layouts, so at full glide every sky
@@ -85,7 +101,7 @@ export function createEnvironmentView({scene,art,entities,camera,stage}){
  let current={g:0,over:0,glow:'warm'};
  // PL2 QA: hold one of the seven lighting states at full grade (both renderers), e.g. forceSky('golden'); null releases
  let forced=null;const followSpot=createFollowSpot({scene,entities});
- return {setSkyFrame(fn){skyFrameHook=fn;skyKey='';placeSky(true);},skyLayout:()=>({depth:skyDepth,items:[...skyItems.keys()]}),forceSky(key){if(!key){forced=null;return;}const base=SKY_BASE[key]||key,weights={dawn:0,day:0,dusk:0,night:0,[base]:1};forced={key,weights,mix:{golden:0,festival:0,moonlit:0,...(base!==key?{[key]:1}:{})}};},uniforms,textures,sun,houseLights:house.value,localFactor:house.local,grade:()=>({...current}),followSpot,frame(s){if(++skyCheck%30===1)placeSky();lastSeaWeight=seaSkyWeight(s);lastSink=seaMoonSink(s);applySky(lastSeaWeight,lastSink);const weights=forced?forced.weights:s.dayWeights||{dusk:1},g0=grade.frame(s),m0=variants.frame(s),g=forced?1:g0,mix=forced?forced.mix:m0,states=stateWeights(weights,mix),entries=Object.entries(states).filter(([,w])=>w>1e-6),glow=GLOW[s.inputSession?.staging?.glow||s.light]||GLOW.warm,over=g?Math.min(1,(s.eventWeather?.snow??(s.weather==='snow'?1:0))*(weights.day+weights.dawn*.6+weights.dusk*.35)+.35*(s.eventWeather?.rain??(s.weather==='rain'?1:0))):0;current={g,over,glow:s.inputSession?.staging?.glow||s.light||'warm',sky:s.inputSession?.staging?.sky||null,mix:{...mix},weights:forced?{...weights}:null};const sum=(prop)=>entries.reduce((n,[key,w])=>n+w*(g?blend(key,prop,g,prop==='local'?0:over):profiles[base(key)][prop]),0);for(const key of Object.keys(themes))uniforms['w_'+key].value=weights[key]||0;
+ return {setSkyFrame(fn){skyFrameHook=fn;skyKey='';placeSky(true);},skyBody:()=>moonFit,skyLayout:()=>({depth:skyDepth,items:[...skyItems.keys()]}),forceSky(key){if(!key){forced=null;return;}const base=SKY_BASE[key]||key,weights={dawn:0,day:0,dusk:0,night:0,[base]:1};forced={key,weights,mix:{golden:0,festival:0,moonlit:0,...(base!==key?{[key]:1}:{})}};},uniforms,textures,sun,houseLights:house.value,localFactor:house.local,grade:()=>({...current}),followSpot,frame(s){if(++skyCheck%30===1)placeSky();lastSeaWeight=seaSkyWeight(s);lastSink=seaMoonSink(s);applySky(lastSeaWeight,lastSink);const weights=forced?forced.weights:s.dayWeights||{dusk:1},g0=grade.frame(s),m0=variants.frame(s),g=forced?1:g0,mix=forced?forced.mix:m0,states=stateWeights(weights,mix),entries=Object.entries(states).filter(([,w])=>w>1e-6),glow=GLOW[s.inputSession?.staging?.glow||s.light]||GLOW.warm,over=g?Math.min(1,(s.eventWeather?.snow??(s.weather==='snow'?1:0))*(weights.day+weights.dawn*.6+weights.dusk*.35)+.35*(s.eventWeather?.rain??(s.weather==='rain'?1:0))):0;current={g,over,glow:s.inputSession?.staging?.glow||s.light||'warm',sky:s.inputSession?.staging?.sky||null,mix:{...mix},weights:forced?{...weights}:null};const sum=(prop)=>entries.reduce((n,[key,w])=>n+w*(g?blend(key,prop,g,prop==='local'?0:over):profiles[base(key)][prop]),0);for(const key of Object.keys(themes))uniforms['w_'+key].value=weights[key]||0;
   for(const [lamp,prop]of [['hemi','hemi'],['sun','key'],['fill','fill'],['bounce','bounce'],['ambient','ambient']])art.globalLights[lamp].intensity=sum(prop);
   for(const[prop,lamp]of [['keyColor','sun'],['sky','hemi']]){color.setRGB(0,0,0);for(const[key,w]of entries){tmp.setHex(profiles[base(key)][prop]);if(g){const show=new THREE.Color(SHOW_SKIES[key][prop]);if(over)show.lerp(new THREE.Color(OVERCAST[prop]),over);tmp.lerp(show,g);}color.add(tmp.multiplyScalar(w));}art.globalLights[lamp].color.copy(color);}
   // Show grade: ground bounce, key direction, shadow softness and the backdrop follow the sky.
@@ -121,7 +137,7 @@ export function createEnvironmentView({scene,art,entities,camera,stage}){
   if(plot)for(const lamp of ['hemi','sun','fill','bounce','ambient'])art.globalLights[lamp].intensity*=1+(plot.global-1)*g;
   // VF6: tea in the rain: the wet evening away from the counter turns a little bluer (the counter's own lamps stay warm).
   if(g&&s.inputSession?.staging?.show==='tea'){const wet=Math.min(1,wetness(s))*g;if(wet>0){art.globalLights.sun.color.lerp(tmp.setHex(0x8fa8de),.26*wet);art.globalLights.hemi.color.lerp(tmp.setHex(0x8aa2d6),.24*wet);uniforms.skyTint.value.multiplyScalar(1-.1*wet);}}
-  for(const[i,l]of art.lights.entries())l.intensity*=sum('local')*house.local()*(1-.5*breath.dip)*(i===0&&plot?1+(plot.tree-1)*g:plotted('local',l.position.x,l.position.z));if(art.lights[0])art.lights[0].intensity*=1+1.1*breath.pulse;for(const m of new Set(skyMaterials))m.emissiveIntensity*=sum('stars');for(const m of moonMaterials)m.emissiveIntensity*=moonGlow;const visible=celestialVisibility(weights);for(const{material,moon:isMoon}of skyOpacity)material.opacity=isMoon?visible.moon:visible.stars;if(moon)moon.visible=visible.moon>.001;sun.visible=visible.sun>.001;sunMaterial.opacity=visible.sun;edge.material.opacity=visible.sun;
+  for(const[i,l]of art.lights.entries())l.intensity*=sum('local')*house.local()*(1-.5*breath.dip)*(i===0&&plot?1+(plot.tree-1)*g:plotted('local',l.position.x,l.position.z));if(art.lights[0])art.lights[0].intensity*=1+1.1*breath.pulse;for(const m of new Set(skyMaterials))m.emissiveIntensity*=sum('stars');for(const m of moonMaterials)m.emissiveIntensity*=moonGlow;const visible=celestialVisibility(weights),room=discSpace();visible.moon*=room;visible.sun*=room;for(const{material,moon:isMoon}of skyOpacity)material.opacity=isMoon?visible.moon:visible.stars;if(moon)moon.visible=visible.moon>.001;sun.visible=visible.sun>.001;sunMaterial.opacity=visible.sun;edge.material.opacity=visible.sun;
   // Lamp pools reach further with a brighter glow; window and lantern paper follow sky and glow.
   const lampSky=entries.reduce((n,[k,w])=>n+w*SHOW_SKIES[k].lamps,0),windowSky=entries.reduce((n,[k,w])=>n+w*SHOW_SKIES[k].windows,0),litShare=Math.min(1,glow.windows*(g?1+(windowShare-1)*g:1));
   for(const l of art.lights){l.userData.baseDistance??=l.distance;l.distance=l.userData.baseDistance*(1+(glow.reach-1)*g);}

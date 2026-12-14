@@ -65,7 +65,7 @@ void main(){vec3 Wp=fCell(gl_FragCoord.xy);float u=dot(Wp,plR),v=dot(Wp,plU),d=d
  const rawU={...live,...grid,fWalk:{value:walk.texture},fLo:{value:null},fRectLo:live.plRectLo};
  const rawQ=new FullScreenQuad(mat(HEAD+`
 uniform sampler2D fWalk;uniform sampler2DArray fLo;uniform vec4 fRectLo;
-uniform vec3 plW[${n}];uniform int plCh[${n}];uniform int plKey,plTree,plSky;
+uniform vec3 plW[${n}];uniform int plCh[${n}];uniform int plKey,plTree,plSky,plHighSun,plLowSun;
 uniform vec3 plFallback,plLiveSky;uniform float plLiveRim;
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;layout(location=3) out vec4 o3;
 void main(){vec3 Wp=fCell(gl_FragCoord.xy);vec4 w4=texelFetch(fWalk,ivec2(gl_FragCoord.xy),0);
@@ -75,7 +75,10 @@ void main(){vec3 Wp=fCell(gl_FragCoord.xy);vec4 w4=texelFetch(fWalk,ivec2(gl_Fra
  vec2 st=plST(uv,fRectLo);vec3 c=vec3(0.),kp=vec3(0.),tp=vec3(0.),sp=vec3(0.);
  for(int i=0;i<${n};i++){vec3 w=plW[i];if(w.r+w.g+w.b<=0.)continue;
   vec3 I=texture(fLo,vec3(st,float(i))).rgb*w*plLampFactor(plCh[i],uv);
-  if(i==plKey)kp=I;if(i==plTree)tp=I;if(i==plSky){I*=rim;sp=I;}c+=I;}
+  if(i==plHighSun||i==plLowSun)I*=plDayBeam(uv);
+  // Reflected light wraps around the little painted figures.
+  if(i==plKey)kp+=I;if(i==plHighSun)kp+=.39*I;if(i==plLowSun)kp+=.33*I;
+  if(i==plTree)tp=I;if(i==plSky){I*=rim;sp=I;}c+=I;}
  o0=vec4(c-kp,w4.y);o1=vec4(kp,Wp.y-w4.x);o2=vec4(tp,0.);o3=vec4(sp,0.);}`,rawU));
  // D: blur over the neighbouring cells of the same slice, and the direction of the non-key light (PL5 item 9)
  const outU={...grid,r0:{value:raw.textures[0]},r1:{value:raw.textures[1]},r2:{value:raw.textures[2]},r3:{value:raw.textures[3]},plForm:live.plForm,fReach:{value:2}};

@@ -202,7 +202,7 @@ export function localStaging(text,state={}){
  shadow_play:/dragon|dream|puppet|giant|皮影|怪兽|巨龙/i,
  train:/\b(?:trains?|tram(?:s|way)?|railway|railroad|station|travel|goodbye)\b|电车|列车|站台|火车/i,
  paper_snow:/snow|winter|cold|雪|冬天/i,
- umbrella_bloom:/\brain\w*|\btears?\b|drizzle|umbrella|小雨|雨团|打伞|细雨|下雨/i,
+ umbrella_bloom:/\brain\w*|\btears?\b|drizzle|umbrella|小雨|雨团|打伞|细雨|下雨|雨落|撑(?:开|起)?[^，。！？]{0,4}伞/i,
  music:/music|song|guitar|lullaby|吉他|唱歌|琴声/i,
  paper_note:/\b(?:miss(?:ing|ed)?|letters?|notes?|memory|memories|remember|nostalgia)\b|想念|思念|怀念|想家|想你|寄信|纸笺|纸条/i,
  reunion:/company|friend|lonely|朋友|孤单|团圆/i,tea:/tired|\btea\b|喝茶|热茶|累了/i,homecoming:/home|回家|归来|晚归/i,
