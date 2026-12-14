@@ -144,6 +144,31 @@ html.k2-film-handing .k2-film__words{opacity:0}
 .k2-film__sound[aria-pressed=false] .sound-waves{display:none}
 .k2-film__sound:hover,.k2-film__sound:focus-visible{opacity:1}
 .k2-film__sound:focus-visible{outline:1px solid #eccd9e;outline-offset:-5px}
+/* An optional invitation in the corner, leaving the moving film intact.
+   Reserve the muted speaker for a deliberate mute. */
+.k2-film__listen{display:none}
+.k2-film.is-listening-invited{cursor:pointer}
+.k2-film.is-listening-invited .k2-film__sound{
+ display:flex;align-items:center;justify-content:center;width:auto;padding:0 .55em;
+ color:#ffedc9;letter-spacing:.016em;font:italic 500 clamp(17px,1.375vw,25px)/1.18 "K Cormorant",Georgia,serif;
+ background:radial-gradient(ellipse closest-side,#0a08165c,transparent);border-radius:5px;
+ text-shadow:0 1px 5px #110817;filter:drop-shadow(0 0 5px #29100ab5)
+}
+.k2-film.is-listening-invited .k2-film__listen{display:flex;align-items:center;gap:.32em}
+.k2-film.is-listening-invited .k2-film__volume{display:none}
+.k2-film__listen svg{color:#ffda85;filter:drop-shadow(0 0 4px #fbac4b75);animation:pc-listen 2.8s ease-in-out infinite;transform-origin:45% 70%}
+@keyframes pc-listen{0%,100%{transform:rotate(-8deg) translateY(1.5px)}50%{transform:rotate(12deg) translateY(-2px)}}
+.k2-film__trace{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.k2-film__trace i{
+ position:absolute;top:0;left:0;width:9px;height:9px;margin:-4.5px;border-radius:50%;color:#ffe3a6;
+ background:radial-gradient(closest-side,#fff5d2,#ffcd6c93,transparent);
+ box-shadow:0 0 6px #ffb6438a;filter:drop-shadow(0 0 5px #f2913d)
+}
+.k2-film__trace i:first-child{width:22px;height:22px;margin:-11px}
+.k2-film__trace i:first-child::before{
+ content:"";position:absolute;inset:-25%;background:#fff2bf;
+ clip-path:polygon(50% 0,55% 44%,100% 50%,55% 56%,50% 100%,45% 56%,0 50%,45% 44%)
+}
 /* The sound control still reflects the actual state after the film. */
 #sound.is-waiting{animation:pc-breathe 2.4s ease-in-out infinite}
 html.k2-film-on .k2-top,html.k2-film-on .k2-corner{opacity:0}
