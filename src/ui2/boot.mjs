@@ -16,7 +16,7 @@ const SMALL='(max-width: 699.98px)';           // keep in sync with the .k2-phon
 try{if(localStorage.getItem('afterwords.locale.v1')!=='en')localStorage.setItem('afterwords.locale.v1','en');}catch{}
 
 const ledge=createLedge();
-window.koyoiUI={frameHook:()=>ledge.frameHook(),restTown:()=>ledge.restTown(),afterRender:r=>ledge.afterRender(r),skyName,frame:()=>ledge.frame(),frameLift:()=>ledge.frameLift(),ledgeHeight:()=>ledge.ledgeHeight(),debug:()=>ledge.debug(),say:(t,title)=>ledge.say(t,title)};
+window.koyoiUI={visibleLine:()=>ledge.visibleLine(),frameHook:()=>ledge.frameHook(),restTown:()=>ledge.restTown(),afterRender:r=>ledge.afterRender(r),skyName,frame:()=>ledge.frame(),frameLift:()=>ledge.frameLift(),ledgeHeight:()=>ledge.ledgeHeight(),debug:()=>ledge.debug(),say:(t,title)=>ledge.say(t,title)};
 
 // ---------- UI5: real loading progress for the first screen ----------
 // main.mjs does not report progress, so it is observed here without touching it: the bytes of the script modules as

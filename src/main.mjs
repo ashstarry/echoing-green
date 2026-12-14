@@ -11,6 +11,7 @@ import {experienceContext} from './wish-memory.mjs';
 import {liveWishFocus} from './wish-focus.mjs';
 import {actionAvailability,resolveActionItems,showFollowOns} from './action-availability.mjs';
 import {createWishRotation} from './wish-suggestions.mjs';
+import {TAPE_LINES,TAPE_PERIOD_MS} from './tape-lines.mjs';
 import {CRAFT_NAMES} from './craft-design.mjs';
 import {FOX_PHASE_LABELS} from './fox-behavior.mjs';
 import {JOURNEY_PHASE_LABELS} from './train-journey.mjs';
@@ -215,7 +216,12 @@ document.querySelector('#resetView').onclick=()=>viewDirector.overview();
 const zoomButton=document.createElement('button');zoomButton.id='nearView';writeText(zoomButton,'近看小镇');document.querySelector('#resetView').before(zoomButton);zoomButton.onclick=()=>focusOn(selectedEntity||'resident.musician');
 const trialButton=document.createElement('button');trialButton.id='tryActions';writeText(trialButton,'试试活动');document.querySelector('#inspect').before(trialButton);trialButton.onclick=()=>{document.querySelector('#panel').hidden=false;selectedEntity=null;writeText(document.querySelector('#selection'),'选一个活动，直接看人物怎样行动。');const box=document.querySelector('#actions');box.replaceChildren();const heading=document.createElement('p');heading.className='choice-title';writeText(heading,'看看新的生活片段');box.append(heading);const everyday=document.createElement('p');everyday.className='choice-title';writeText(everyday,'从现有的小物，长出新的日常');box.append(everyday);for(const [domain,actions]of [['craft',['company','tea','snack','umbrella','leaves','remember','recall','putaway','laundry','bring_in','rest']],['journey',['depart','welcome','deliver','rest']],['cloud',['wander','garden','rest']]])for(const action of actions){if(!actionAvailability(state,{kind:'macro',target:domain,action}).available)continue;const b=document.createElement('button');writeText(b,CHOICE_LABELS[domain][action]);b.dataset.craftAction=domain+':'+action;b.onclick=()=>{command({[domain]:action});document.querySelector('#panel').hidden=true;showFocusSuggestion(domain==='journey'?'tram.tram_car_front':domain==='cloud'?'weather.cp02_paper_cloud':action==='laundry'||action==='bring_in'?'resident.postman':['umbrella','company'].includes(action)?'resident.child_runner':'component.restaurant_steamer');};box.append(b);}const shortcuts=[['reader_tea','读者喝杯茶',()=>manualResidentAction('resident.quiet_reader','sip_tea')],['close_book','把书合上',()=>manualResidentAction('resident.quiet_reader','close_book')],['upstairs','走上观景露台',()=>manualResidentAction('resident.returning_resident','go_terrace')],['downstairs','走回街边',()=>manualResidentAction('resident.returning_resident','go_street')],['feed_fish','喂喂池塘的鱼',()=>manualResidentAction('resident.water_visitor','feed_pond')],['balcony','沿阳台走两步',()=>manualResidentAction('resident.porch_resident','go_window')],['hover_bird','让一只纸鸟悬停',()=>manualObjectAction('bird.paper_bird_0','hover',movableCatalog,applyDecision)],['windmill_rest','风车歇一会儿',()=>manualObjectAction('windmill.hill_windwheel','stop',movableCatalog,applyDecision)]];for(const[id,label,run]of shortcuts){const b=document.createElement('button');b.dataset.shortcut=id;writeText(b,label);b.onclick=()=>{try{lastUndo=captureControls(state);run();undo.disabled=false;event(state,'你安排了：'+label+'。');document.querySelector('#panel').hidden=true;feedback.dismiss();writeText(document.querySelector('#mode'),'已安排 · '+label);save();updateEvents();}catch(e){toast(e.message);}};box.append(b);}for(const[action,plan]of Object.entries(LIFE_PLANS)){const b=document.createElement('button');b.dataset.lifePlan=action;writeText(b,plan.label);b.onclick=()=>{try{queueLocalGoal(plan.actors[0],action);document.querySelector('#panel').hidden=true;feedback.announce('安排一段小镇生活',plan.label);}catch(e){toast(e.message);}};box.append(b);}for(const[value,title]of [['dawn','清晨的第一缕光'],['day','纸雕小镇的白天'],['dusk','回到温暖黄昏'],['night','灯火里的夜晚']]){const b=document.createElement('button');b.dataset.dayPhase=value;writeText(b,title);b.onclick=()=>{command({day_phase:value});document.querySelector('#panel').hidden=true;};box.append(b);}const originalHeading=document.createElement('p');originalHeading.className='choice-title';writeText(originalHeading,'街巷与天气');box.append(originalHeading);for(const trial of ACTION_LIBRARY){const b=document.createElement('button');b.dataset.trial=trial.id;writeText(b,trial.label);writeAttribute(b,'title',trial.description);b.onclick=()=>{const before=structuredClone(state),prior=captureControls(state);try{cancelIntentJobs(state,trial.entities);runInput(state,[...Object.entries(trial.decisions).map(([target,action])=>({kind:'macro',target,action})),...trial.entities.filter(id=>PROFILES[id]).map(target=>({kind:'resident',target,action:'trial'}))],()=>beginAction(state,trial.id,applyDecision),trial.input);lastUndo=prior;undo.disabled=false;document.querySelector('#panel').hidden=true;const reaction=feedback.accept(before,state,trial.decisions,{trial,source:'trial'});event(state,'你带来的变化：'+reaction.summary+'。');save();updateEvents();}catch(e){feedback.denied(e.message);}};box.append(b);}};
 const input=document.querySelector('#poem'),send=document.querySelector('#send');let pending=false,lastUndo=null,lastDecision=null;const undo=document.querySelector('#undo');undo.onclick=()=>{if(!lastUndo)return;restoreControls(state,lastUndo);lastUndo=null;undo.disabled=true;save();updateEvents();feedback.undone();};
-const wishRotation=createWishRotation(performance.now(),{state:()=>state}),rerollWish=document.querySelector('#rerollWish');let rerollAnimation=null;
+const wishRotation=createWishRotation(performance.now(),{
+ state:()=>state,...(plateMode?{entries:TAPE_LINES,period:TAPE_PERIOD_MS}:{})
+});
+const rerollWish=document.querySelector('#rerollWish');
+const tapePlay=document.querySelector('.pc-play'),playLabel=tapePlay?.querySelector('span');
+let rerollAnimation=null;
 // Identical DOM writes still invalidate style and awaken observers on the console.
 function updateFlag(element,field,next){
  if(element[field]!==next)element[field]=next;
@@ -225,7 +231,16 @@ function paintWishHint(){
  updateFlag(rerollWish,'hidden',hasDraft||busy);
  updateFlag(rerollWish,'disabled',busy);
  input.parentElement.classList.toggle('has-draft',hasDraft);
- const hint=wishRotation.current(),placeholder=hint[getLocale()==='zh'?'zh':'en'];
+ const lang=getLocale(),hint=wishRotation.current(),placeholder=hint[lang];
+ if(tapePlay&&plateMode){
+  updateFlag(tapePlay,'disabled',busy||state.paused);
+  const title=lang==='zh'?'写下你的话，或按回车试试这一句':'Type your own words, or press Enter to try this line';
+  if(input.title!==title)input.title=title;
+  const label=lang==='zh'?(hasDraft?'送出':'试试'):(hasDraft?'Send':'Try');
+  if(playLabel.textContent!==label)playLabel.textContent=label;
+  const action=lang==='zh'?(hasDraft?'把这句话送给小镇':'试试纸带上的这一句'):(hasDraft?'Send your words':'Try the words on the tape');
+  if(tapePlay.title!==action){tapePlay.title=action;tapePlay.setAttribute('aria-label',action);}
+ }
  if(input.placeholder!==placeholder)input.placeholder=placeholder;
  if(input.hasAttribute('data-copy-placeholder'))delete input.dataset.copyPlaceholder;
  updateFlag(send,'disabled',busy||state.paused);
@@ -235,10 +250,39 @@ function paintWishHint(){
 }
 rerollWish.addEventListener('pointerdown',()=>wishRotation.interact(performance.now()));rerollWish.addEventListener('click',()=>{if(pending||inputBusy(state)||input.value.trim())return;wishRotation.reroll(performance.now());paintWishHint();rerollAnimation?.cancel();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)rerollAnimation=rerollWish.querySelector('svg').animate([{transform:'rotate(0deg)'},{transform:'rotate(180deg)'}],{duration:260,easing:'ease-out'});});
 input.addEventListener('input',()=>{wishRotation.interact(performance.now());paintWishHint();});input.addEventListener('focus',()=>wishRotation.interact(performance.now()));send.addEventListener('pointerdown',()=>wishRotation.interact(performance.now()));onLocaleChange(paintWishHint);paintWishHint();
-setInterval(()=>{if(!inputBusy(state)&&wishRotation.refresh(performance.now())||wishRotation.tick(performance.now(),{typed:!!input.value.trim(),focused:document.activeElement===input,pending:pending||inputBusy(state),hidden:document.hidden}))paintWishHint();},500);
+// A tap can straddle a line change. Stop on the ink that was visible
+// on contact, even when the next line has already been queued.
+tapePlay?.addEventListener('pointerdown',e=>{
+ if(!plateMode||!e.isPrimary||e.button!==0||tapePlay.disabled)return;
+ wishRotation.hold(performance.now(),getLocale(),window.koyoiUI?.visibleLine?.());
+ paintWishHint();
+});
+// The timing starts at the hand-over, not when the scene begins loading.
+// An automatic focus lets visitors type immediately. A real click or Tab
+// holds the chosen line while the visitor decides what to write.
+function rotateTape(){
+ const now=performance.now(),root=document.documentElement;
+ const hold=plateMode&&(!root.classList.contains('pc-tape-ready')||root.classList.contains('pc-band-off')||
+  root.classList.contains('k2-film-on')||!document.querySelector('#k2-drawer')?.hidden||
+  document.querySelector('.k2-horn.is-listening,.k2-tape.is-in,.k2-tape.is-arriving')||
+  input.dataset.previewTag||tapePlay?.matches(':active,:focus-visible')||rerollWish.matches(':focus-visible')||
+  matchMedia('(hover:hover)').matches&&(input.matches(':hover')||tapePlay?.matches(':hover')||rerollWish.matches(':hover')));
+ const pendingWish=pending||inputBusy(state)||state.paused;
+ if(pendingWish||document.hidden||input.value||input.dataset.composing){
+  wishRotation.interact(now);return;
+ }
+ // The tram can pull away even when someone is reading the tape.
+ if(wishRotation.refresh(now)){paintWishHint();return;}
+ if(hold){
+  wishRotation.interact(now);return;
+ }
+ if(wishRotation.tick(now,{focused:document.activeElement===input&&!input.dataset.invitedFocus}))paintWishHint();
+}
+document.addEventListener('visibilitychange',()=>wishRotation.interact(performance.now()));
+setInterval(rotateTape,plateMode?150:500);
 function performSuggestedWish(wish){const before=captureControls(state);if(wish.items.some(x=>x.target==='craft'||x.target==='journey'&&x.action==='deliver'))pendingCraftFocus={afterId:state.craftWorld?.eventId,action:wish.items.find(x=>x.target==='craft'||x.target==='journey').action};const result=queueIntent(state,wish.items,{source:'suggestion',sourceText:wish.text},movableCatalog);if(!result.accepted)throw Error('活动暂未安排，请再试一次');lastUndo=before;undo.disabled=false;wishRotation.interact(performance.now());feedback.announce('小镇开始回应',wish.text);suggestionReceipt=HINT_REPLIES[wish.id]&&state.inputSession?.id?{id:state.inputSession.id,text:HINT_REPLIES[wish.id]}:null;event(state,wish.text);showFocusSuggestion(wish.focus||null);save();updateEvents();}
 document.querySelector('#poemForm').onsubmit=async e=>{
- e.preventDefault();if(pending||inputBusy(state)||state.paused)return;const submitted=wishRotation.capture(input.value,getLocale());wishRotation.interact(performance.now());if(submitted.source==='suggestion'){try{performSuggestedWish(submitted);}catch(error){feedback.failed(error.message);}return;}beginInput(state,[],{source:'words',listening:true});sound.sync(state);sound.update(state);pending=true;paintWishHint();send.disabled=true;writeText(send,'在听…');feedback.pending();const revision=state.revision,utterance=submitted.text;
+ e.preventDefault();if(pending||inputBusy(state)||state.paused)return;const submitted=wishRotation.capture(input.value,getLocale(),plateMode?window.koyoiUI?.visibleLine?.():null);wishRotation.interact(performance.now());if(submitted.source==='suggestion'){try{performSuggestedWish(submitted);}catch(error){feedback.failed(error.message);}return;}beginInput(state,[],{source:'words',listening:true});sound.sync(state);sound.update(state);pending=true;paintWishHint();send.disabled=true;writeText(send,'在听…');feedback.pending();const revision=state.revision,utterance=submitted.text;
  try{
   const listen=listenMode(location.search,localStorage.getItem('koyoi.listen'));
   const current={history:state.wishMemory.listenHistory,air:state.inputSession?.afterglow?.staging?.air,running_show:state.inputSession?.afterglow?.staging?.show||state.sceneEvent?.kind,completed_trips:state.passengers['resident.station_traveler'].completedTrips,scene_direction:1,shore_companion:bridgeObserverReady(state,'resident.water_companion'),shore_ready:bridgeObserverReady(state,'resident.water_visitor'),experience_context:experienceContext(state,nav),individual_overrides:{light:Object.values(state.objectControls).some(c=>['light','star','celestial'].includes(c.kind)),breeze:Object.values(state.objectControls).some(c=>['windmill','plant','tree','hanging_ornament'].includes(c.kind))},memory_count:state.craftWorld?.tokens.length||0,paper_count:state.paperWorld?.notes.filter(n=>n.location==='anchor').length||0,music:state.music,street:state.street,weather:state.weather,day_phase:state.day_phase,light:state.light,breeze:state.breeze,occasion:state.occasion,reader_book:state.residentActions['resident.quiet_reader'].bookTarget>.5?'open':'closed',festival_auto:state.festivalAuto,festival:state.worldEvent.kind==='festival'?'fireworks':'quiet',train:state.trainPolicy,selected_entity:selectedObject||selectedEntity||null,train_at_station:state.train.mode==='dwell',traveler_available:!state.eventGuests?.['resident.station_traveler']?.active&&(!state.craftWorld?.delivery||['cancelled','delivered'].includes(state.craftWorld.delivery.phase)),passenger_phase:state.passengers['resident.station_traveler']?.phase==='waiting'?'waiting':'riding'};

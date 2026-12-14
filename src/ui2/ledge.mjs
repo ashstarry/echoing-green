@@ -3,13 +3,14 @@
 // quick-wish buttons (or the existing suggestion path); the reply slip mirrors the existing
 // receipt (#reactionFeedback) and toast text. Nothing here decides what the town does.
 import {WISH_SUGGESTIONS} from '../wish-suggestions.mjs';
+import {tagForText,TAPE_LINES} from '../tape-lines.mjs';
 import {createPluck} from './pluck.mjs';
 import {stateWeights} from '../sky-grade.mjs';
 import {createRimView} from './rim-view.mjs';
 
 const OPENING_TEXT='Open the night market';
-// UI5: the promise in four words; it stays on the tape until the visitor's first wish of the visit, then the town's
-// own (shorter, rotating) suggestions take over. Same words family as the loading page's promise.
+// The original non-plate opening keeps its invitation. In the music box
+// the first sentence is playable as soon as the film hands over.
 const INVITE='Say anything \u2014 the town will answer';
 const MUTED_TIP='Voice needs microphone access — typing works just as well';
 const LISTEN_TIP='Hold to speak';
@@ -96,7 +97,7 @@ export function createLedge(){
  function setProgress(){}
 
  // ---------- hint (pale suggestion or the opening invitation) ----------
- // A change fades the old hint fully out, swaps the text while it is invisible, then fades the new one in. While
+ // A change rolls the old line away and prints the new one while the tape is empty. While
  // input is locked the tape rests blank. A suggestion is always shown whole, measured against the paper actually
  // available: on one line at (nearly) the letters' size if it fits (7% shrink at most); otherwise on two balanced
  // lines across the paper's full height at up to 84% of that size (UI3b: the tape now holds ~24 letters and the
@@ -109,6 +110,7 @@ export function createLedge(){
   if(tapeIn)return performance.now()-swallowAt<400?hintShown:'';   // a sent suggestion rides into the slot, then the strip is blank
   if(input.value)return '';
   if(ready&&locked())return '';
+  if(plates)return preview?.[root.lang.startsWith('zh')?'zh':'en']||input.placeholder;
   if(invite||!wished)return INVITE;
   return input.placeholder||WISH_SUGGESTIONS[0].en;
  }
@@ -129,6 +131,14 @@ export function createLedge(){
  }
  function canSkip(){return ready&&reroll&&!reroll.disabled&&!input.value&&!locked();}
  function writeHint(text){
+  if(plates){
+   // The projected paper has room for one line. The plate console fits
+   // the ink to that projection. Never reroll or truncate to make it fit.
+   hint.classList.remove('is-two','is-invite');
+   hint.textContent=text;hintShown=text;
+   alignHint();
+   return;
+  }
   let t=text,fits=true;
   for(let tries=0;;tries++){
    hint.textContent=t;hint.classList.toggle('is-invite',t===INVITE);
@@ -170,12 +180,16 @@ export function createLedge(){
  // fits the hint a few frames after it is written), the tape's size; checked from tick() with no layout reads
  let alignKey='';
  const alignState=()=>[hint.textContent,hint.className,hint.style.getPropertyValue('--pc-fit'),hint.style.getPropertyValue('--k2-fit'),root.style.getPropertyValue('--pc-tape-font'),root.style.getPropertyValue('--pc-tape-h'),form.style.getPropertyValue('--k2-tape-font'),innerWidth,innerHeight].join('|');
- function swapHint(text){
+ function swapHint(text,roll=false){
+  if(plates&&roll&&text){
+   hint.classList.add('pc-feed-in');
+   presentNote(text);
+  }else hint.classList.remove('pc-feed-in');
   // jump to invisible without a transition, write, then fade in on the next frames
   hint.style.transition='none';hint.classList.add('is-swapping');void hint.offsetWidth;hint.style.transition='';
   writeHint(text);
   if(!text){hint.classList.remove('is-swapping');return;}
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!hintSwap)hint.classList.remove('is-swapping');}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!hintSwap)hint.classList.remove('is-swapping','pc-feed-in');}));
  }
  // UI7: the first letter typed lifts the hint off the paper like a slip (ledge.css .has-value: it rises and fades,
  // while the typed letters show at once). Its words stay in place, unseen, while the tape holds text, so an emptied
@@ -186,7 +200,11 @@ export function createLedge(){
  function paintHint(){
   const typed=!!input.value;
   strip.classList.toggle('has-value',typed);
-  if(typed&&!tapeIn){if(!hintLifted){hintLifted=true;hintShown='';}return;}
+  if(typed&&!tapeIn){
+   if(hintSwap){clearTimeout(hintSwap);hintSwap=0;hint.classList.remove('is-swapping','pc-feed-in');}
+   if(!hintLifted){hintLifted=true;hintShown='';}
+   return;
+  }
   if(hintSwap)return;                                  // a fade-out is in flight; it reads the newest wish when it ends
   const want=hintWanted();
   if(hintLifted&&!typed){hintLifted=false;
@@ -197,11 +215,87 @@ export function createLedge(){
   const showing=!!hintShown&&!input.value&&!hint.classList.contains('is-swapping');
   if(!showing){swapHint(want);return;}             // (an opacity fade only, so it is kept under reduced motion too)
   hint.classList.add('is-swapping');                   // fade the old line fully out first
-  hintSwap=setTimeout(()=>{hintSwap=0;if(!input.value||tapeIn)hintLifted=false;swapHint(hintWanted());},HINT_FADE+30);
+  hintSwap=setTimeout(()=>{
+   hintSwap=0;
+   if(!input.value||tapeIn)hintLifted=false;
+   swapHint(hintWanted(),plates&&!tapeIn&&!input.value&&!locked());
+  },HINT_FADE+30);
  }
  function refitHint(){if(hintShown&&!hintSwap)writeHint(hintShown);}
- function startInvite(){invite=true;inviteUntil=performance.now()+14000;paintHint();if(motion()){tagsBox.classList.remove('is-inviting');void tagsBox.offsetWidth;tagsBox.classList.add('is-inviting');setTimeout(()=>tagsBox.classList.remove('is-inviting'),1900);}const a=document.activeElement;if(!coarse.matches&&!input.disabled&&(!a||a===document.body||a===input))input.focus({preventScroll:true});}
- function endInvite(){if(!invite)return;invite=false;paintHint();}
+ let introduction=0,preview=null,previewTimer=0,noteTimer=0;
+ function presentNote(text){
+  clearTimeout(noteTimer);
+  const id=preview?null:tagForText.get(text);
+  for(const tag of tags)tag.classList.toggle('is-on-tape',!!id&&tag.dataset.k2Wish===id);
+  if(id)noteTimer=setTimeout(()=>presentNote(''),2460);
+ }
+ function focusForTyping(){
+  if(plates)input.dataset.invitedFocus='true';
+  input.focus({preventScroll:true});
+ }
+ function startInvite(){
+  if(plates){
+   root.classList.add('pc-tape-ready');
+   if(input.value||tapeIn||locked()||userActed)return;
+   paintHint();
+   form.classList.add('pc-overture');
+   tagsBox.classList.add('is-inviting');
+   introduction=setTimeout(endInvite,3460);
+  }else{
+   invite=true;inviteUntil=performance.now()+14000;paintHint();
+   if(motion()){tagsBox.classList.add('is-inviting');setTimeout(()=>tagsBox.classList.remove('is-inviting'),1900);}
+  }
+  const a=document.activeElement;
+  if(!coarse.matches&&!input.disabled&&(!a||a===document.body))focusForTyping();
+ }
+ function endInvite(){
+  if(plates){
+   if(introduction)clearTimeout(introduction);introduction=0;
+   form.classList.remove('pc-overture');
+   tagsBox.classList.remove('is-inviting');
+   presentNote('');
+  }
+  if(!invite)return;invite=false;paintHint();
+ }
+ // Lifting a plaque auditions its words without editing the draft or
+ // changing the place in the rotation. Pull / Enter is the only commit.
+ function putBack(){
+  clearTimeout(previewTimer);
+  if(!preview)return;
+  preview=null;delete input.dataset.previewTag;
+  paintHint();
+ }
+ function showTag(tag){
+  clearTimeout(previewTimer);
+  if(!ready||locked()||tapeIn||input.value||input.dataset.composing)return;
+  previewTimer=setTimeout(()=>{
+   if(locked()||tapeIn||input.value||input.dataset.composing||!root.classList.contains('pc-tape-ready'))return;
+   const entry=TAPE_LINES.find(line=>line.tag===tag.dataset.k2Wish);
+   if(!entry)return;
+   endInvite();
+   preview=entry;input.dataset.previewTag=entry.tag;paintHint();
+  },120);
+ }
+ function takeTape(){
+  userActed=true;delete input.dataset.invitedFocus;
+  if(plates){endInvite();putBack();}
+ }
+ input.addEventListener('pointerdown',takeTape);
+ input.addEventListener('blur',()=>{delete input.dataset.invitedFocus;delete input.dataset.composing;});
+ input.addEventListener('compositionstart',()=>{input.dataset.composing='true';takeTape();});
+ input.addEventListener('compositionend',()=>{delete input.dataset.composing;});
+ if(plates){
+
+  for(const tag of tags){
+   tag.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showTag(tag);});
+   tag.addEventListener('pointerleave',()=>{if(!tag.matches(':focus-visible'))putBack();});
+   tag.addEventListener('focus',()=>{if(tag.matches(':focus-visible'))showTag(tag);});
+   tag.addEventListener('blur',putBack);
+  }
+  reroll?.addEventListener('click',()=>{putBack();endInvite();});
+  tagsBox.addEventListener('pointerdown',endInvite);
+  form.querySelector('.pc-play')?.addEventListener('click',doSubmit);
+ }
 
  // ---------- punched stars + plucked notes ----------
  // One five-point star is punched under each finished word (a word is finished once a space follows it),
@@ -253,7 +347,7 @@ export function createLedge(){
   const text=input.value,grew=text.length>lastLen;let at=-1;
   if(grew){at=Math.min(text.length-1,Math.max(0,(input.selectionStart??text.length)-1));if(!e.isComposing&&!e.k2Silent)noteFor(text,at);}
   const punch=grew&&!e.k2Silent?finishedWord(text,at):-1;
-  lastLen=text.length;if(text)endInvite();if(!e.k2Silent)keyed();paintHint();requestAnimationFrame(()=>renderHoles(punch));
+  lastLen=text.length;if(text){if(plates&&!e.k2Silent)takeTape();else endInvite();}if(!e.k2Silent)keyed();paintHint();requestAnimationFrame(()=>renderHoles(punch));
  });
  for(const type of ['scroll','keyup','select','focus'])input.addEventListener(type,()=>requestAnimationFrame(()=>renderHoles()));
  for(const type of ['blur','pointerup','selectionchange'])input.addEventListener(type,()=>requestAnimationFrame(placeCaret));
@@ -319,13 +413,13 @@ export function createLedge(){
  function returnTape(){
   tapeIn=false;setTape(restoreText??'');restoreText=null;lastLen=input.value.length;
   clearTimeout(emptyTimer);form.classList.remove('is-empty');
-  setTimeout(()=>{if(motion()){tape.classList.add('is-fresh','is-arriving');tape.classList.remove('is-in');void strip.offsetWidth;tape.classList.remove('is-fresh');clearTimeout(arriveTimer);arriveTimer=setTimeout(()=>tape.classList.remove('is-arriving'),440);}else tape.classList.remove('is-in');if(refocus&&!input.disabled)input.focus({preventScroll:true});refocus=false;},Math.max(16,130*motion()));
+  setTimeout(()=>{if(motion()){tape.classList.add('is-fresh','is-arriving');tape.classList.remove('is-in');void strip.offsetWidth;tape.classList.remove('is-fresh');clearTimeout(arriveTimer);arriveTimer=setTimeout(()=>tape.classList.remove('is-arriving'),440);}else tape.classList.remove('is-in');if(refocus&&!input.disabled)focusForTyping();refocus=false;},Math.max(16,130*motion()));
   if(opening?.phase==='wish'){opening.phase='done';setTimeout(startInvite,Math.max(80,420*motion()));}
  }
  function doSubmit(){
-  if(tapeIn)return;
+  if(tapeIn||input.dataset.composing)return;
   const text=input.value.trim();
-  if((invite||!wished)&&!text){endInvite();input.focus({preventScroll:true});return;}
+  if(!plates&&(invite||!wished)&&!text){endInvite();input.focus({preventScroll:true});return;}
   if(opening?.phase==='typing')handover();
   if(!ready){deferred=true;lastWords=text;lastSource=text?'words':'suggestion';userActed=true;wished=true;swallow();return;}
   if(locked())return;
@@ -333,13 +427,13 @@ export function createLedge(){
  }
  // Every submission (Enter, slot, voice, the hidden #send button) passes through here first.
  form.addEventListener('submit',e=>{
-  if(!ready||!hooks()){e.preventDefault();e.stopImmediatePropagation();return;}
+  if(!ready||!hooks()||input.dataset.composing){e.preventDefault();e.stopImmediatePropagation();return;}
   if(locked())return;
-  lastWords=input.value.trim();lastSource=lastWords?'words':'suggestion';lastHint=lastWords?'':(input.placeholder||'').trim();userActed=true;wished=true;awaitingReply=true;retractSlip();
+  lastWords=input.value.trim();lastSource=lastWords?'words':'suggestion';lastHint=lastWords?'':(hintShown||input.placeholder||'').trim();userActed=true;wished=true;awaitingReply=true;retractSlip();
   if(!tapeIn)swallow();
  },true);
  input.addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();doSubmit();return;}
+  if(e.key==='Enter'&&!e.isComposing&&!input.dataset.composing&&e.keyCode!==229){e.preventDefault();doSubmit();return;}
   if(e.key==='Escape'&&input.value&&!input.disabled){setTape('');}
  });
  plate.addEventListener('click',()=>doSubmit());q('.k2-slot__lip')?.addEventListener('click',()=>doSubmit());   // UI5b: the lip (above the paper) is the slot's click target
@@ -352,6 +446,7 @@ export function createLedge(){
   const a=document.activeElement;if(a===input)return;
   const free=!a||a===document.body||a===document.documentElement||a.tagName==='CANVAS'||(a.closest?.('.k2-tags,.k2-slot,.k2-wheel')&&e.key!==' ');
   if(!free||input.disabled||tapeIn)return;
+  if(plates)takeTape();
   input.focus({preventScroll:true});
  });
  document.addEventListener('pointerdown',e=>{if(e.isTrusted&&opening?.phase==='typing')handover();},{capture:true,passive:true});
@@ -367,7 +462,7 @@ export function createLedge(){
   if(tag.disabled||locked())return;
   userActed=true;wished=true;endInvite();animatePull(tag);
   noteWish((tag.getAttribute('aria-label')||'').replace(/^[^:]*:\s*/,''),'tag');
-  const id=tag.dataset.k2Wish;retractSlip();awaitingReply=true;lastSource='tag';
+  const id=tag.dataset.k2Wish;putBack();retractSlip();awaitingReply=true;lastSource='tag';
   if(TAG_SUGGESTION[id]){const s=WISH_SUGGESTIONS.find(w=>w.id===TAG_SUGGESTION[id]);if(s)hooks()?.suggest?.({id:s.id,text:s.en,items:s.items.map(x=>({...x})),focus:s.focus});}
   else{const b=q(`.examples [data-wish="${id}"]`);if(b&&!b.disabled)b.click();}
  }
@@ -523,6 +618,7 @@ export function createLedge(){
   requestAnimationFrame(tick);
   if(hint.firstChild&&alignState()!==alignKey)alignHint();
   const l=lockState(),busy=!!(l.pending||l.inputBusy);
+  if(plates&&(busy||l.paused)&&preview)putBack();
   form.classList.toggle('is-locked',ready&&(busy||l.paused));
   form.classList.toggle('is-breathing',tapeIn&&(!ready||busy)||ready&&busy);
   for(const tag of tags){const off=ready&&(busy||l.paused);if(tag.disabled!==off)tag.disabled=off;}
@@ -608,6 +704,7 @@ export function createLedge(){
     await frames(3);ready=true;loadProgress(1);root.classList.add('k2-live','k2-veil-gone','k2-gone');veil?.setAttribute('aria-hidden','true');
     const film=window.koyoiFilm;if(film){film.setPageReady();await film.handedOver;}
     setTimeout(()=>{window.koyoiFilmHold=false;},500);
+    if(earlyTag||deferred)root.classList.add('pc-tape-ready');
     if(earlyTag&&!deferred){const tag=earlyTag;earlyTag=null;setTimeout(()=>pull(tag),600);return;}
     if(deferred){deferred=false;awaitingReply=true;retractSlip();if(!locked())try{form.requestSubmit();}catch{}return;}
     setTimeout(startInvite,600);return;
@@ -631,6 +728,7 @@ export function createLedge(){
    if(loadText)loadText.textContent='The town could not unfold this time. Try again.';
   },
   say:(text,title)=>sayOnSlip(text,title),
+  visibleLine:()=>hintShown,
   debug:()=>({ready,tapeIn,invite,hint:hint.textContent,hintShown,hintFit:hint.style.getPropertyValue('--k2-fit'),hintSwapping:hint.classList.contains('is-swapping'),opening:opening?.phase||null,slipState,muted,listening,deferred,lock:lockState()})
  };
 }

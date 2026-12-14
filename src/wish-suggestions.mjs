@@ -25,11 +25,55 @@ export const WISH_SUGGESTIONS=[
  ['pond','给池塘里的小鱼儿一点心意。','Let a neighbor feed the little pond fish.',[resident('resident.water_visitor','feed_pond')],'resident.water_visitor'],
  ['night','纸灯沿街亮起，留一晚温柔的光。','Let paper lanterns brighten a gentle night.',[macro('day_phase','night'),macro('light','warm')],'tree.lantern_tree']
 ].map(([id,zh,en,items,focus])=>({id,zh,en,items,focus}));
-export function createWishRotation(now=0,{random=Math.random,state=()=>null}={}){let index=0,nextAt=now+WISH_PERIOD_MS,recent=[0];
- const available=i=>!state()||WISH_SUGGESTIONS[i].items.every(item=>actionAvailability(state(),item).available);
- const select=(next,time)=>{index=next;recent=[...recent,index].slice(-3);nextAt=time+WISH_PERIOD_MS;return WISH_SUGGESTIONS[index];};
- return{current:()=>WISH_SUGGESTIONS[index],refresh(time){if(available(index))return false;let next=(index+1)%WISH_SUGGESTIONS.length;while(!available(next))next=(next+1)%WISH_SUGGESTIONS.length;select(next,time);return true;},interact(time){nextAt=time+WISH_PERIOD_MS;},
- reroll(time){const choices=WISH_SUGGESTIONS.map((_,i)=>i).filter(i=>!recent.includes(i)&&available(i));const pick=Math.min(choices.length-1,Math.max(0,Math.floor(random()*choices.length)));return select(choices[pick],time);},
- tick(time,{typed=false,focused=false,pending=false,hidden=false}={}){if(typed||focused||pending||hidden){nextAt=time+WISH_PERIOD_MS;return false;}if(time<nextAt)return false;let next=(index+1)%WISH_SUGGESTIONS.length;while(recent.includes(next)||!available(next))next=(next+1)%WISH_SUGGESTIONS.length;select(next,time);return true;},
- capture(value,locale){const text=String(value||'').trim();if(text)return{source:'words',text};const hint=WISH_SUGGESTIONS[index];return{source:'suggestion',id:hint.id,text:hint[locale==='zh'?'zh':'en'],items:hint.items.map(x=>({...x})),focus:hint.focus};}};
+export function createWishRotation(now=0,{random=Math.random,state=()=>null,entries=WISH_SUGGESTIONS,period=WISH_PERIOD_MS}={}){
+ let index=0,nextAt=now+period,recent=[0];
+ const available=i=>{
+  const world=state(),line=entries[i];
+  return !world||line.words||line.items.every(item=>actionAvailability(world,item).available);
+ };
+ const select=(next,time)=>{
+  index=next;recent=[...recent,index].slice(-3);nextAt=time+period;
+  return entries[index];
+ };
+ function advance(time){
+  for(let k=1;k<entries.length;k++){
+   const next=(index+k)%entries.length;
+   if(!recent.includes(next)&&available(next)){select(next,time);return true;}
+  }
+  nextAt=time+period;return false;
+ }
+ return {
+  current:()=>entries[index],
+  refresh:time=>!available(index)&&advance(time),
+  interact(time){nextAt=time+period;},
+  hold(time,locale,visible){
+   nextAt=time+period;
+   if(!visible)return;
+   const i=entries.findIndex(w=>w[locale==='zh'?'zh':'en']===visible);
+   if(i<0||i===index||!available(i))return;
+   if(recent.at(-2)===i)recent.pop();
+   else recent=[...recent,i].slice(-3);
+   index=i;
+  },
+  reroll(time){
+   const choices=entries.map((_,i)=>i).filter(i=>!recent.includes(i)&&available(i));
+   if(!choices.length)return select(index,time);
+   const pick=Math.min(choices.length-1,Math.max(0,Math.floor(random()*choices.length)));
+   return select(choices[pick],time);
+  },
+  tick(time,{typed=false,focused=false,pending=false,hidden=false}={}){
+   if(typed||focused||pending||hidden){nextAt=time+period;return false;}
+   return time>=nextAt&&advance(time);
+  },
+  capture(value,locale,visible){
+   const text=String(value||'').trim();
+   if(text)return{source:'words',text};
+   // The outgoing line still owns Enter until the ink actually changes.
+   const lang=locale==='zh'?'zh':'en';
+   const hit=visible&&entries.find(w=>w[lang]===visible);
+   const hint=hit||entries[index];
+   if(hint.words)return{source:'words',text:hint[lang],example:hint.id};
+   return{source:'suggestion',id:hint.id,text:hint[lang],items:hint.items.map(x=>({...x})),focus:hint.focus};
+  }
+ };
 }
