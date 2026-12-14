@@ -107,12 +107,16 @@ export function createBlossomView({scene, entities, parts}) {
       center.y=bounds.max.y-.24;
       return {point:center,id:tree.userData.entity_id};
     });
-  const gust=new THREE.InstancedMesh(petal,crepe,66);
+  // Keep the shaded side warm when a petal turns away from the lamps.
+  // One shared paper stock, still a single instanced draw for the whole gust.
+  const airPaper=crepe.clone();
+  airPaper.emissive.set(0xf8b8a3);airPaper.emissiveIntensity=.27;
+  const gust=new THREE.InstancedMesh(petal,airPaper,66);
   gust.name='Blossoms sweeping through the square and terrace';
   gust.frustumCulled=false;scene.add(gust);
-  const blossomTints=['#ffebdd','#e0838f','#ffa7a4','#fff4d2'].map(hex=>new THREE.Color(hex));
+  const blossomTints=['#fff7ee','#ffbecd','#ffdfdc','#fff6da'].map(hex=>new THREE.Color(hex));
   const dummy = new THREE.Object3D();
-  const point = new THREE.Vector3(),streakDir=new THREE.Vector3(),X_AXIS=new THREE.Vector3(1,0,0);
+  const point = new THREE.Vector3();
   return {frame(world) {
     const time = world.time;
     const treeWind = world.windSpeed * (world.objectControls?.[TREE]?.value ?? 1);
@@ -155,19 +159,22 @@ export function createBlossomView({scene, entities, parts}) {
         if(world.objectControls?.[grove.id]?.action==='still')continue;
         const delay=i%groves.length*.40+(i*.618%1)*3.1;
         if(age<=delay)continue;
-        const strength=spring?stageStrength(world,delay):windStrength(delay),w=world.windSpeed??.35,cycle=(age-delay)*(.2+.35*w);
-        const t=cycle%1,phase=i*2.399,side=i%groves.length===0?1:-1;
-        const size=Math.min(1,t*9,(1-t)*9)*strength;
+        const strength=spring?stageStrength(world,delay):windStrength(delay);
+        const w=THREE.MathUtils.clamp(world.windSpeed??.35,0,.95);
+        // A stronger wind moves the folded paper farther, never stretches
+        // the mesh. Vary the speed and lift so the petals do not align.
+        const phase=i*2.399,side=i%groves.length===0?1:-1;
+        const t=((age-delay)*((windy?.396:.292)+.061*Math.sin(phase)))%1;
+        const size=Math.min(1,t*10,(1-t)*9)*strength;
         if(size<.01)continue;
-        dummy.position.set(source.x+Math.cos(phase)*.62+side*t*(3.4+5.6*w),
-          source.y*(1-t)+.7*t+(1.08+.37*Math.sin(t*9+phase))*Math.sin(Math.PI*t),
-          source.z+Math.sin(phase)*.5+t*2.2);
-        const scale=size*(2.0+.59*Math.sin(phase))*(spring?1:1.3);
-        if(windy&&st.wind==='lively'){
-          // VF4: in a lively wind a petal reads as a short streak along its flight, so one still frame shows the wind.
-          streakDir.set(side*(3.4+5.6*w),(1.08*Math.PI)*Math.cos(Math.PI*t)*.35-(source.y-.7)*.6,2.2).normalize();
-          dummy.quaternion.setFromUnitVectors(X_AXIS,streakDir);dummy.scale.set(scale*3.1,scale*.5,scale*.8);
-        }else{dummy.rotation.set(phase+t*5,t*6.4,phase+t*4);dummy.scale.setScalar(scale);}
+        const arc=Math.sin(t*Math.PI),swirl=phase+9*t;
+        const drift=side*t*(3.25+4.95*w+.65*Math.cos(phase));
+        dummy.position.set(source.x+.88*Math.cos(phase)+drift+.32*arc*Math.cos(swirl),
+          source.y*(1-t)+.72*t+(.82+.44*Math.cos(phase)+.35*Math.sin(swirl))*arc,
+          source.z+Math.sin(phase)*.81+t*(1.65+.99*Math.sin(phase))+.64*arc*Math.sin(swirl));
+        const turn=phase+t*(5.9+1.8*Math.cos(phase));
+        dummy.rotation.set(-.54+.94*Math.sin(turn),.8*Math.cos(swirl),side*(.66+turn));
+        dummy.scale.setScalar(size*(1.13+.32*Math.sin(phase))*(spring?1.12:1));
         dummy.updateMatrix();
         gust.setColorAt(drifting,blossomTints[i%4]);gust.setMatrixAt(drifting++,dummy.matrix);
       }
