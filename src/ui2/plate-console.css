@@ -48,6 +48,7 @@ html.k2-plates .k2-tag:is(:hover,:focus-visible):not(:disabled)::before{opacity:
 html.k2-plates .k2-tag::after{content:attr(data-pc-cap);position:absolute;left:50%;bottom:calc(100% + .35em);transform:translate(-50%,3px);white-space:nowrap;font:italic 500 clamp(13px,1vw,17px)/1 "K Cormorant",serif;letter-spacing:.04em;color:#fbe9c8;text-shadow:0 1px 3px #000,0 0 10px #000c;opacity:0;transition:opacity 180ms,transform 180ms;pointer-events:none}
 html.k2-plates .k2-tag:is(:hover,:focus-visible):not(:disabled)::after{opacity:1;transform:translate(-50%,0)}
 html.k2-plates .k2-tag:disabled{cursor:default}
+html.k2-plates .k2-tag:disabled .pc-cut{opacity:.76;filter:brightness(.76) saturate(.75)}
 html.k2-plates .k2-tag:focus-visible{outline:1px solid #f4d9a3aa;outline-offset:2px}
 /* the horn: voice */
 html.k2-plates .k2-horn{position:fixed;left:var(--pc-horn-x);top:var(--pc-horn-y);width:var(--pc-horn-w);height:var(--pc-horn-h);margin:0;flex:none;pointer-events:auto;z-index:5;border-radius:45%;background:none}

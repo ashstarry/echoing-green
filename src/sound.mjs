@@ -1,3 +1,5 @@
+import {sceneVoice} from './score-bridge.mjs';
+import {instrument} from './ui2/box-audio.mjs';
 import {createSceneScore} from './scene-score.mjs';
 import {createEventSfx} from './event-sfx.mjs';
 import {writeText} from './i18n.mjs';
@@ -24,7 +26,8 @@ function glint(name,pitch){
 }
 export function createSound(button){
  const effects=createEventSfx();
- const score=createSceneScore(src=>new window.Audio(src),()=>performance.now()/1000,glint);
+ const score=createSceneScore(src=>new window.Audio(src),()=>performance.now()/1000,glint,
+  (audio,name)=>sceneVoice(instrument(),audio,name));
  let enabled=true,audio=null,worldPaused=false,blocked=false,pending=null,shouldPlay=false;
  try{enabled=localStorage.getItem('echoing-green.sound.v1')!=='off';}catch{}
  function wanted(){return enabled&&!worldPaused&&!document.hidden;}

@@ -1,3 +1,4 @@
+import {pickup,releaseDelay} from './score-bridge.mjs';
 // The opening's own WAV continues to provide the clock and the home theme.
 // Cue audio is fetched only after a matching wish, and a failed request never
 // pulls down the main track. Consecutive scenes cross directly without a detour through the theme.
@@ -51,46 +52,58 @@ export function scoreGain(x){
  x=Math.max(0,Math.min(1,x));
  return x*x*(3-2*x+1.28*(1-x)*(1-x));
 }
-const ENTER=1.26,RETURN=1.52,CHANGE=.94;
-export function createSceneScore(makeAudio,clock=s=>s.time,onPhrase=()=>{}){
- const resume=new Map();
+const ENTER=1.34,RETURN=1.80,CHANGE=1.12;
+export function createSceneScore(makeAudio,clock=s=>s.time,onPhrase=()=>{},connectVoice=()=>null){
+ const verses=new Map();
+ let releaseAt=null;
  let phrase=0;
  let master=null,current=null,next=null,fade=null,requested=null,requestId=null;
  let blocked=null,lastTime=null,level=1,softStart=false;
- const gain=(track,x)=>{const el=track?.audio||master;if(el&&el.volume!==x)el.volume=x;};
+ function gain(track,x){
+  if(track)track.mix=x;
+  if(track?.voice){track.voice.set(x);return;}
+  const el=track?.audio||master;if(el&&el.volume!==x)el.volume=x;
+ }
  function dispose(t){
   if(!t||t.disposed)return;
   t.disposed=true;
   const a=t.audio;
-  if(a.currentTime>0&&t.heard)resume.set(t.phraseKey,a.currentTime);
-  a.pause();a.removeAttribute?.('src');a.load?.();
+  a.pause();t.voice?.dispose();a.removeAttribute?.('src');a.load?.();
  }
  function stop(){
   dispose(next);dispose(current);
   if(master)gain(null,1);
   master=current=next=fade=requested=requestId=lastTime=blocked=null;
-  softStart=false;level=1;
+  softStart=false;level=1;releaseAt=null;
  }
  function load(name){
   const audio=makeAudio(new URL('../assets/score/'+name+'.mp3',import.meta.url).href);
   const t=next={name,audio,phraseKey:name+":"+phrase,start:phrase,ready:false,age:0,waiting:0,heard:false};
   audio.loop=true;audio.volume=0;audio.playbackRate=1;
-  // Safari may refuse per-element gain changes. Keep the theme alone in that case.
+  // The native master must be able to fade, even if a scene graph is available.
   if(audio.volume>.001){blocked=requestId;dispose(t);next=null;return;}
+  t.mix=0;t.voice=connectVoice(audio,name);
   function fail(){if(!t.disposed){t.failed=true;t.ready=false;}}
   audio.addEventListener?.('error',fail,{once:true});
   audio.addEventListener?.('ended',fail,{once:true});
   audio.addEventListener?.('loadedmetadata',()=>{
    if(t.disposed||audio.duration<=1)return;
-   const offset=resume.get(t.phraseKey)??t.start;
-   if(offset>0&&Number.isFinite(audio.duration))try{audio.currentTime=offset%audio.duration;}catch{}
+   // Replays move on to another phrase, never to a random cut in the
+   // middle of the last note. Plan with the sound playing *now*.
+   const verse=verses.get(t.phraseKey)||0;
+   const other=current&&(!fade||fade.u<.5)?current:null;
+   const at=(other?.audio||master)?.currentTime||0;
+   t.entry=pickup(other?.name||'theme',at,name,t.start+verse*15,other?CHANGE:ENTER);
+   if(t.entry>0&&Number.isFinite(audio.duration))try{audio.currentTime=t.entry%audio.duration;}catch{}
+   if(audio.seeking)t.ready=false;
   },{once:true});
+  audio.addEventListener?.('seeked',()=>{if(!t.disposed&&!t.failed&&!audio.paused&&audio.readyState>=3)t.ready=true;});
   audio.addEventListener?.('waiting',()=>{t.ready=false;});
   audio.addEventListener?.('playing',()=>{if(!t.disposed&&!t.failed)t.ready=true;});
   try{
    Promise.resolve(audio.play()).then(()=>{
     if(t.disposed){audio.pause();return;}
-    if(!t.failed)t.ready=true;
+    if(!t.failed&&!audio.seeking)t.ready=true;
    },fail);
   }catch{fail();}
  }
@@ -111,7 +124,7 @@ export function createSceneScore(makeAudio,clock=s=>s.time,onPhrase=()=>{}){
    requested=cueFor(s);
   }else if(q?.phase!=='listening')requested=null;
   if(current){
-   current.waiting=current.ready?0:current.waiting+dt;
+   current.waiting=current.ready&&(!current.voice||current.voice.awake())?0:current.waiting+dt;
    if(current.failed||current.waiting>.30){
     if(requested===current.name)blocked=requestId;
     if(!fade)fade={to:null,u:0,seconds:.28};
@@ -119,7 +132,7 @@ export function createSceneScore(makeAudio,clock=s=>s.time,onPhrase=()=>{}){
   }
   if(next){
    next.age+=dt;
-   next.waiting=next.ready?0:next.waiting+dt;
+   next.waiting=next.ready&&(!next.voice||next.voice.awake())?0:next.waiting+dt;
    if(next.failed||next.waiting>(next.heard?.35:3)){
     if(next.name===requested)blocked=requestId;
     // A bad download or decode must never strand the theme at zero.
@@ -128,6 +141,7 @@ export function createSceneScore(makeAudio,clock=s=>s.time,onPhrase=()=>{}){
    }
   }
   const want=blocked===requestId?null:requested;
+  if(want||!current)releaseAt=null;
   // If another wish arrives during the return to the theme, fetch its
   // track muted now. Finish only the shorter end of the active envelope.
   if(fade&&!fade.to&&want&&(current?.name!==want||current?.start!==phrase)&&!next)load(want);
@@ -135,7 +149,10 @@ export function createSceneScore(makeAudio,clock=s=>s.time,onPhrase=()=>{}){
    if(next&&(next.name!==want||next.start!==phrase)){dispose(next);next=null;}
    if(want&&(current?.name!==want||current?.start!==phrase)&&!next)load(want);
    if(next?.ready&&next.name===want)fade={to:next,u:0,seconds:current?CHANGE:ENTER};
-   else if(current&&(!want||next?.age>1.6))fade={to:null,u:0,seconds:RETURN};
+   else if(current&&(!want||next?.age>1.6)){
+    releaseAt??=now+releaseDelay(current.name,current.audio.currentTime||0,main.currentTime||0,RETURN);
+    if(now>=releaseAt){fade={to:null,u:0,seconds:RETURN};releaseAt=null;}
+   }
   }
   if(fade){
    const f=fade;
@@ -148,6 +165,7 @@ export function createSceneScore(makeAudio,clock=s=>s.time,onPhrase=()=>{}){
    if(f.to&&f.u>0)f.to.heard=true;
    if(f.to&&f.u>.17&&!back&&!f.to.noted&&matches(f.to)){
     f.to.noted=true;
+    verses.set(f.to.phraseKey,((verses.get(f.to.phraseKey)||0)+1)%4);
     onPhrase(f.to.name,q?.tapePitch??0);
    }
    // With two cues the running master stays silent. There is no third melody.
@@ -166,7 +184,7 @@ export function createSceneScore(makeAudio,clock=s=>s.time,onPhrase=()=>{}){
  }
  function status(){
   const track=next||current;
-  return {cue:track?.name??null,mix:track?.audio.volume??0,ready:!!track?.ready,
+  return {cue:track?.name??null,mix:track?.mix??0,entry:track?.entry??null,voiced:!!track?.voice,ready:!!track?.ready,
    phrase:track?.start??null,from:fade?(current?.name||'theme'):null,to:fade?(fade.to?.name||'theme'):null};
  }
  return{update,stop,status};

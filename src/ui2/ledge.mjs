@@ -3,7 +3,7 @@
 // quick-wish buttons (or the existing suggestion path); the reply slip mirrors the existing
 // receipt (#reactionFeedback) and toast text. Nothing here decides what the town does.
 import {WISH_SUGGESTIONS} from '../wish-suggestions.mjs';
-import {TAPE_LINES} from '../tape-lines.mjs';
+import {TAPE_LINES,TAPE_PERIOD_MS} from '../tape-lines.mjs';
 import {leadToTape} from './first-notes.mjs';
 import {createPluck} from './pluck.mjs';
 import {stateWeights} from '../sky-grade.mjs';
@@ -224,7 +224,6 @@ export function createLedge(){
  function refitHint(){if(hintShown&&!hintSwap)writeHint(hintShown);}
  let stopLead=null,introduction=0,preview=null,previewTimer=0;
  function focusForTyping(){
-  if(plates)input.dataset.invitedFocus='true';
   input.focus({preventScroll:true});
  }
  function startInvite(){
@@ -268,14 +267,16 @@ export function createLedge(){
    if(!entry)return;
    endInvite();
    preview=entry;input.dataset.previewTag=entry.tag;paintHint();
+   // A cursor parked on a plaque must not hold its preview indefinitely.
+   previewTimer=setTimeout(putBack,TAPE_PERIOD_MS);
   },120);
  }
  function takeTape(){
-  userActed=true;delete input.dataset.invitedFocus;
+  userActed=true;
   if(plates){endInvite();putBack();}
  }
  input.addEventListener('pointerdown',takeTape);
- input.addEventListener('blur',()=>{delete input.dataset.invitedFocus;delete input.dataset.composing;});
+ input.addEventListener('blur',()=>{delete input.dataset.composing;});
  input.addEventListener('compositionstart',()=>{input.dataset.composing='true';takeTape();});
  input.addEventListener('compositionend',()=>{delete input.dataset.composing;});
  if(plates){
@@ -633,8 +634,11 @@ export function createLedge(){
   if(plates&&(busy||l.paused)&&preview)putBack();
   form.classList.toggle('is-locked',ready&&(busy||l.paused));
   form.classList.toggle('is-breathing',tapeIn&&(!ready||busy)||ready&&busy);
-  for(const tag of tags){const off=ready&&(busy||l.paused);if(tag.disabled!==off)tag.disabled=off;}
-  const hornOff=ready&&(busy||l.paused)&&!muted;if(horn.disabled!==hornOff&&!listening)horn.disabled=hornOff;
+  const off=ready&&(busy||l.paused);
+  if(form.getAttribute('aria-busy')!==String(busy))form.setAttribute('aria-busy',String(busy));
+  if(tagsBox.getAttribute('aria-disabled')!==String(off))tagsBox.setAttribute('aria-disabled',String(off));
+  for(const tag of tags)if(tag.disabled!==off)tag.disabled=off;
+  const hornOff=ready&&(busy||l.paused);if(horn.disabled!==hornOff&&!listening)horn.disabled=hornOff;
   if(tapeIn&&ready&&!deferred&&!busy&&!l.paused&&performance.now()-swallowAt>650)returnTape();
   if(invite&&(performance.now()>inviteUntil||ready&&busy))endInvite();   // the invitation is spent once something plays
   paintHint();

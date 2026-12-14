@@ -40,13 +40,14 @@ export function smallWish(s){
 // the whole-wish envelope (0..1): in over the first 1.2 s after acceptance, out over the closing bow
 const ease=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
 // The foreground cue can finish while its residents still have errands to
-// complete. Let them go on in view, but return the visitor's paper tape.
+// complete. The framing can relax while the shared controls remain locked.
 // Time is simulation time, so pausing and resuming cannot skip the glide.
 export function releaseCloseUp(s){
  const q=s?.inputSession;
- if(q?.unlockedAt==null||!Number.isFinite(s.time))return 0;
+ const settled=q?.leadSettledAt??q?.unlockedAt;
+ if(settled==null||!Number.isFinite(s.time))return 0;
  const linger=q.staging?.show==='homecoming'?2.8:1.8;
- return ease((s.time-q.unlockedAt-linger)/1.6);
+ return ease((s.time-settled-linger)/1.6);
 }
 export function smallWishEnvelope(s){
  const q=s?.inputSession;if(!smallWish(s))return 0;

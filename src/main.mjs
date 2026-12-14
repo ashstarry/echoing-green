@@ -260,7 +260,7 @@ function paintWishHint(){
  if(!pending&&send.dataset.copy!==label)writeText(send,label);
 }
 rerollWish.addEventListener('pointerdown',()=>wishRotation.interact(performance.now()));rerollWish.addEventListener('click',()=>{if(pending||inputBusy(state)||input.value.trim())return;wishRotation.reroll(performance.now());paintWishHint();rerollAnimation?.cancel();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)rerollAnimation=rerollWish.querySelector('svg').animate([{transform:'rotate(0deg)'},{transform:'rotate(180deg)'}],{duration:260,easing:'ease-out'});});
-input.addEventListener('input',()=>{wishRotation.interact(performance.now());paintWishHint();});input.addEventListener('focus',()=>wishRotation.interact(performance.now()));send.addEventListener('pointerdown',()=>wishRotation.interact(performance.now()));onLocaleChange(paintWishHint);paintWishHint();
+input.addEventListener('input',()=>{wishRotation.interact(performance.now());paintWishHint();});if(!plateMode)input.addEventListener('focus',()=>wishRotation.interact(performance.now()));send.addEventListener('pointerdown',()=>wishRotation.interact(performance.now()));onLocaleChange(paintWishHint);paintWishHint();
 // A tap can straddle a line change. Stop on the ink that was visible
 // on contact, even when the next line has already been queued.
 tapePlay?.addEventListener('pointerdown',e=>{
@@ -268,16 +268,15 @@ tapePlay?.addEventListener('pointerdown',e=>{
  wishRotation.hold(performance.now(),getLocale(),window.koyoiUI?.visibleLine?.());
  paintWishHint();
 });
-// The timing starts at the hand-over, not when the scene begins loading.
-// An automatic focus lets visitors type immediately. A real click or Tab
-// holds the chosen line while the visitor decides what to write.
+// Focus gives one full reading interval. Only an actual draft (including
+// Tab), composition, an active press or a short plaque preview can hold
+// the empty roll. A resting cursor should never stop the clock.
 function rotateTape(){
  const now=performance.now(),root=document.documentElement;
  const hold=plateMode&&(!root.classList.contains('pc-tape-ready')||root.classList.contains('pc-band-off')||
   root.classList.contains('k2-film-on')||!document.querySelector('#k2-drawer')?.hidden||
   document.querySelector('.k2-horn.is-listening,.k2-tape.is-in,.k2-tape.is-arriving')||
-  input.dataset.previewTag||tapePlay?.matches(':active,:focus-visible')||rerollWish.matches(':focus-visible')||
-  matchMedia('(hover:hover)').matches&&(input.matches(':hover')||tapePlay?.matches(':hover')||rerollWish.matches(':hover')));
+  input.dataset.previewTag||tapePlay?.matches(':active')||rerollWish.matches(':active')||input.matches(':active'));
  const pendingWish=pending||inputBusy(state)||state.paused;
  if(pendingWish||document.hidden||input.value||input.dataset.composing){
   wishRotation.interact(now);return;
@@ -287,7 +286,13 @@ function rotateTape(){
  if(hold){
   wishRotation.interact(now);return;
  }
- if(wishRotation.tick(now,{focused:document.activeElement===input&&!input.dataset.invitedFocus}))paintWishHint();
+ if(wishRotation.tick(now,{focused:!plateMode&&document.activeElement===input}))paintWishHint();
+}
+if(plateMode){
+ for(const control of [input,tapePlay,rerollWish]){
+  if(control===input)control.addEventListener('pointerdown',()=>wishRotation.interact(performance.now()));
+  control?.addEventListener('focus',()=>wishRotation.interact(performance.now()));
+ }
 }
 document.addEventListener('visibilitychange',()=>wishRotation.interact(performance.now()));
 setInterval(rotateTape,plateMode?150:500);

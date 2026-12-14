@@ -11,9 +11,17 @@ import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs';
 const terminal=j=>['done','cancelled','failed'].includes(j.status);
 export const INPUT_IDLE_SECONDS=2.8;
 export const scenePlaying=s=>['listening','running','closing'].includes(s.inputSession?.phase);
-export const inputBusy=s=>scenePlaying(s)&&s.inputSession.unlockedAt==null;
-export function beginInput(s,items=[],{source='menu',listening=false}={}){if(inputBusy(s))return{accepted:false,reason:'busy'};for(const item of items){const a=actionAvailability(s,item);if(!a.available)throw Error(a.reason);}const afterglow=s.inputSession?.unlockedAt!=null&&scenePlaying(s)?s.inputSession:null;
- for(const item of items)if(item.kind==='resident'&&RESIDENT_ACTIONS[item.action]?.pose){const a=s.actors.find(a=>a.id===item.target),r=s.residentActions[item.target];if(a?.mobile&&!s.eventGuests?.[item.target]?.active){a.path=[];a.speed=0;a.actualSpeed=0;a.wait=.2;a.mode='idle';a.reservation=a.node;a.localActionUntil=0;a.manualActivity=null;}if(r?.action&&!RESIDENT_ACTIONS[r.action]?.route&&!RESIDENT_ACTIONS[r.action]?.navTask)r.cancelRemaining=.45;}const id='input-'+s.tick+'-'+s.revision;s.inputSession={id,source,weatherAtAcceptance:s.weather,...(afterglow?{afterglow}:{}),phase:listening?'listening':'running',started:s.time,activeAt:s.time,lastProgress:s.time,lastSample:s.time-.25,items:structuredClone(items),observed:{},tracked:{},progressSamples:0,requestIds:[],baseStops:s.movers?.['bicycle.street_bicycle']?.completedStops||0};if(listening)s.inputSession.listenStarts=staggerStarts(s,s.inputSession,true);return{accepted:true,id};}
+// The lead action and its camera can settle before the show is over.
+// Keep the visitor's turn through the last movement and the visible exit.
+// Ambient town life and people walking home afterwards do not hold the tape.
+export function onStage(s,q=s.inputSession){
+ if(!q?.id)return false;
+ const owns=p=>p&&p.end>s.time&&(p.id===q.id||p.id?.startsWith?.(q.id+'/'));
+ return !!(owns(s.setPiece)||owns(s.retiringPiece));
+}
+export const inputBusy=s=>scenePlaying(s)||onStage(s);
+export function beginInput(s,items=[],{source='menu',listening=false}={}){if(inputBusy(s))return{accepted:false,reason:'busy'};for(const item of items){const a=actionAvailability(s,item);if(!a.available)throw Error(a.reason);}
+ for(const item of items)if(item.kind==='resident'&&RESIDENT_ACTIONS[item.action]?.pose){const a=s.actors.find(a=>a.id===item.target),r=s.residentActions[item.target];if(a?.mobile&&!s.eventGuests?.[item.target]?.active){a.path=[];a.speed=0;a.actualSpeed=0;a.wait=.2;a.mode='idle';a.reservation=a.node;a.localActionUntil=0;a.manualActivity=null;}if(r?.action&&!RESIDENT_ACTIONS[r.action]?.route&&!RESIDENT_ACTIONS[r.action]?.navTask)r.cancelRemaining=.45;}const id='input-'+s.tick+'-'+s.revision;s.inputSession={id,source,weatherAtAcceptance:s.weather,phase:listening?'listening':'running',started:s.time,activeAt:s.time,lastProgress:s.time,lastSample:s.time-.25,items:structuredClone(items),observed:{},tracked:{},progressSamples:0,requestIds:[],baseStops:s.movers?.['bicycle.street_bicycle']?.completedStops||0};if(listening)s.inputSession.listenStarts=staggerStarts(s,s.inputSession,true);return{accepted:true,id};}
 export function supersedeAfterglow(s){
  const q=s.inputSession;
  if(q?.afterglow){stopOwned(s,q.afterglow,true);delete q.afterglow;}
@@ -112,25 +120,35 @@ function hasWork(s,q){
  return false;
 }
 export function advanceInput(s,nav){const q=s.inputSession;if(!scenePlaying(s)||q.phase==='listening')return;
- if(q.ripple&&q.unlockedAt==null){
+ // This marker affects acting pace and camera release only.
+ if(q.ripple&&q.leadSettledAt==null){
   const age=s.time-q.activeAt;
   const direct=q.items.length===1&&q.items[0].kind==='resident'&&s.intentRuntime.jobs.some(j=>q.requestIds.includes(j.requestId)&&j.status==='done');
   const lead=[s.paperWorld,s.craftWorld].find(w=>w?.eventId&&w.eventId===q.sceneId)?.jobs[0];
   const keyStep={hang_note:'hang',share_note:'offer',tea_host:'offer',snack_host:'offer',give_parcel:'offer',keep_memory:'place',read_note:'read',collect_note:'stow'}[lead?.recipe];
-  if(age>=8-1e-8||!s.setPiece&&age>=3-1e-8&&(direct||lead?.history.includes(keyStep)))q.unlockedAt=s.time;
+  if(age>=8-1e-8||!s.setPiece&&age>=3-1e-8&&(direct||lead?.history.includes(keyStep)))q.leadSettledAt=s.time;
  }
  if(q.phase==='running'&&!q.sceneId){const e=s.sceneEvent,kind=q.expectedSceneKind??eventKind(Object.fromEntries(q.items.filter(i=>i.kind==='macro').map(i=>[i.target,i.action])));if(kind&&e?.next?.kind===kind){q.sceneId=e.next.id;q.transitionId=e.id;}else if(kind&&e?.kind===kind&&!['closing','release'].includes(e.phase))q.sceneId=e.id;else if(e?.phase==='closing'&&q.items.some(i=>i.kind==='macro'&&['weather','festival','occasion'].includes(i.target)&&['clear','quiet','ordinary'].includes(i.action)))q.sceneId=e.id;}
 
- if(q.phase==='closing'){const packing=[s.paperWorld,s.neighborhoodWorld,s.craftWorld].some(w=>w?.jobs.some(j=>j.status==='running'&&j.cancelClock<2.5));const cloud=q.items.some(i=>i.target==='cloud')&&s.localCloud.phase!=='home',sky=q.sceneId&&s.festivalUntil>s.time,weather=q.sceneId&&Math.max(s.eventWeather.rain,s.eventWeather.snow)>.04,lantern=q.sceneId===s.sceneEvent?.id&&s.sceneEvent?.kind==='lantern'&&s.sceneEvent.phase==='closing';if(s.time-q.closingAt>2.6&&!packing&&!cloud&&!sky&&!weather&&!lantern){q.phase='done';q.ended=s.time;for(const a of s.actors)if(a.interactionLock&&![s.craftWorld,s.paperWorld,s.neighborhoodWorld].some(w=>w.jobs.some(j=>j.id===a.interactionLock&&j.status==='running'))){delete a.interactionLock;delete a.interactionDestination;}}return;}
+ if(q.phase==='closing'){
+  if(onStage(s,q)||q.sceneId&&s.sceneEvent?.id===q.sceneId&&s.sceneEvent.phase==='closing')return;
+  const packing=[s.paperWorld,s.neighborhoodWorld,s.craftWorld].some(w=>w?.jobs.some(j=>j.status==='running'&&j.cancelClock<2.5));const cloud=q.items.some(i=>i.target==='cloud')&&s.localCloud.phase!=='home',sky=q.sceneId&&s.festivalUntil>s.time,weather=q.sceneId&&s.weather==='clear'&&Math.max(s.eventWeather.rain,s.eventWeather.snow)>.04;if(s.time-q.closingAt>2.6&&!packing&&!cloud&&!sky&&!weather){q.phase='done';q.ended=s.time;for(const a of s.actors)if(a.interactionLock&&![s.craftWorld,s.paperWorld,s.neighborhoodWorld].some(w=>w.jobs.some(j=>j.id===a.interactionLock&&j.status==='running'))){delete a.interactionLock;delete a.interactionDestination;}}return;}
  if(s.time-q.lastSample<.2)return;q.lastSample=s.time;const values=sample(s,q);let changed=false;for(const[k,v]of Object.entries(values)){if(q.observed[k]!==undefined&&Math.abs(v-q.observed[k])>(k.includes('actor.')||['boat0','boat1','fox0','fox1'].includes(k)?.025:.015))changed=true;}q.observed=values;if(changed){q.lastProgress=s.time;q.progressSamples++;}
  const jobs=q.requestIds.flatMap(id=>s.intentRuntime.jobs.filter(j=>j.requestId===id));if(jobs.some(j=>j.status==='failed')){close(s,q,'stalled');return;}
  if(q.items.some(i=>i.target==='boat.pond_boat')&&s.boatJourney.blocked>1.8){close(s,q,'stalled');return;}
- if(q.ripple&&q.unlockedAt==null)return;
+ if(onStage(s,q)||q.ripple&&q.leadSettledAt==null)return;
  if(q.sceneId&&s.sceneEvent?.id===q.sceneId&&s.sceneEvent.wish&&['festival','market','supper','rain','snow','quiet','music','reunion','lantern'].includes(s.sceneEvent.kind)&&['gather','active','closing'].includes(s.sceneEvent.phase))return;
  if(!hasWork(s,q)&&s.time-q.activeAt>2.0){close(s,q,q.progressSamples?'completed':'unchanged');return;}
- if(q.unlockedAt!=null&&s.neighborhoodWorld.jobs.some(j=>j.status==='running'&&j.context.returningLantern))return;
- if(q.unlockedAt!=null&&q.sceneId===s.sceneEvent?.id&&['active','gather'].includes(s.sceneEvent?.phase))return;
+ if(q.leadSettledAt!=null&&s.neighborhoodWorld.jobs.some(j=>j.status==='running'&&j.context.returningLantern))return;
+ if(q.leadSettledAt!=null&&q.sceneId===s.sceneEvent?.id&&['active','gather'].includes(s.sceneEvent?.phase))return;
  if(s.time-q.lastProgress>INPUT_IDLE_SECONDS){close(s,q,q.progressSamples?'settled':'no_response');}
 }
 
-export function recoverInput(s){if(s.inputSession?.phase==='listening'){abortInput(s,'not_applied');return;}if(Object.hasOwn(s,'inputSession'))return;s.inputSession=null;const receipt=s.intentRuntime?.lastReceipt,items=receipt?s.intentRuntime.jobs.filter(j=>j.requestId===receipt.id).map(j=>({kind:j.kind,target:j.target,action:j.action})):[];if(receipt&&(s.sceneEvent||items.some(i=>i.target==='cloud'&&s.localCloud?.phase!=='home'||i.target==='boat.pond_boat'&&!['moored','resting'].includes(s.boatJourney?.phase)))){s.inputSession={id:'resume-'+s.tick,source:'resume',phase:'running',started:receipt.started,activeAt:s.time,lastProgress:s.time,lastSample:s.time-.25,items,observed:{},tracked:{},progressSamples:0,requestIds:[receipt.id],sceneId:s.sceneEvent?.id,baseStops:s.movers?.['bicycle.street_bicycle']?.completedStops||0};}}
+export function recoverInput(s){
+ // A saved scene from before the lock change may still have its old
+ // eight-second camera mark. Never use that timestamp to permit commands.
+ if(s.inputSession?.unlockedAt!=null){
+  s.inputSession.leadSettledAt??=s.inputSession.unlockedAt;
+  delete s.inputSession.unlockedAt;
+ }
+ if(s.inputSession?.phase==='listening'){abortInput(s,'not_applied');return;}if(Object.hasOwn(s,'inputSession'))return;s.inputSession=null;const receipt=s.intentRuntime?.lastReceipt,items=receipt?s.intentRuntime.jobs.filter(j=>j.requestId===receipt.id).map(j=>({kind:j.kind,target:j.target,action:j.action})):[];if(receipt&&(s.sceneEvent||items.some(i=>i.target==='cloud'&&s.localCloud?.phase!=='home'||i.target==='boat.pond_boat'&&!['moored','resting'].includes(s.boatJourney?.phase)))){s.inputSession={id:'resume-'+s.tick,source:'resume',phase:'running',started:receipt.started,activeAt:s.time,lastProgress:s.time,lastSample:s.time-.25,items,observed:{},tracked:{},progressSamples:0,requestIds:[receipt.id],sceneId:s.sceneEvent?.id,baseStops:s.movers?.['bicycle.street_bicycle']?.completedStops||0};}}

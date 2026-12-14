@@ -7,6 +7,10 @@ export function interpolateWorld(previous,current,alpha=1){
  // Inspection callers may request the latest completed frame without a fraction.
  const t=Number.isFinite(alpha)?Math.max(0,Math.min(1,alpha)):1;
  const p={...current,time:mix(previous.time,current.time,t),windPhase:mix(previous.windPhase,current.windPhase,t)};
+ if(previous.dayWeights&&current.dayWeights){
+  p.dayWeights={};
+  for(const k of ['dawn','day','dusk','night'])p.dayWeights[k]=mix(previous.dayWeights[k],current.dayWeights[k],t);
+ }
  if(previous.eventWeather&&current.eventWeather)p.eventWeather=Object.fromEntries(Object.entries(current.eventWeather).map(([k,v])=>[k,mix(previous.eventWeather[k],v,t)]));
  p.actors=current.actors.map((b,i)=>{const a=previous.actors[i];return !a||a.id!==b.id?b:{...b,p:vec(a.p,b.p,t),yaw:angleMix(a.yaw,b.yaw,t),walked:mix(a.walked,b.walked,t),gaitWeight:mix(a.gaitWeight,b.gaitWeight,t),
    actualSpeed:mix(a.actualSpeed??0,b.actualSpeed??0,t),

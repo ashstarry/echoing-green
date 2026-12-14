@@ -169,9 +169,14 @@ export function createPlateSky({plates,environment,entities}){
    const treePulse=Math.max(1,Math.min(1+1.1*breath.pulse,TREE_PULSE_CAP/Math.max(.001,Math.max(...out.tree)*treeF)));
    out.tree=out.tree.map(v=>v*treeF*treePulse);
    // PL5b breath: the plaza's own pool and the broad light dip with the lamps (the lamps wave outward in setMany)
-   const age=wishAge(s);if(age>=0){const b=breathWave(age,2.5);for(const k of ['sky','key','fill','sunL','sunH'])out[k]=out[k].map(v=>v*b);
+   // The first response remains visible at dawn, without a second near-black
+   // dip just as the daylight textures come in.
+   const f=s.dayFade;
+   const dawn=f&&(f.to==='day'||f.to==='dawn')?f.from.night+f.from.dusk:0;
+   const waveAt=(age,d)=>1+(breathWave(age,d)-1)*(1-.76*dawn);
+   const age=wishAge(s);if(age>=0){const b=waveAt(age,2.5);for(const k of ['sky','key','fill','sunL','sunH'])out[k]=out[k].map(v=>v*b);
     // the plaza's own pool breathes too: each lamp group by its distance from the tree (the wave goes outward)
-    for(const [k,d] of Object.entries(BREATH_REACH))if(out[k])out[k]=out[k].map(v=>v*breathWave(age,d));}
+    for(const [k,d] of Object.entries(BREATH_REACH))if(out[k])out[k]=out[k].map(v=>v*waveAt(age,d));}
    // PL5b small wishes: the lamp districts come down a little with the house, so the pushed-in picture keeps its
    // highlights (under 1.5 % above 245 at 1.4x)
    {const e=smallWishEnvelope(s);if(e>0){const f=1-SMALL_LAMPS*e;for(const k of LAMP_GROUPS)out[k]=out[k].map(v=>v*f);if(out.win)out.win=out.win.map(v=>v*f);}}
@@ -206,7 +211,7 @@ export function createPlateSky({plates,environment,entities}){
    const windowSky=entries.reduce((n,[k,x])=>n+x*SHOW_SKIES[k].windows,0),lampSky=entries.reduce((n,[k,x])=>n+x*SHOW_SKIES[k].lamps,0);
    const windowShare=entries.reduce((n,[k,x])=>n+x*(SHOW_SKIES[k].windowFrac??1),0),litShare=Math.min(1,glow.windows*(g?1+(windowShare-1)*g:1));
    const plotted=(kind,x,z)=>plot?1+(plotFactor(plot,kind,x,z)-1)*g:1;
-   const wave=it=>age<0?1:breathWave(age,Math.hypot(it.world.x-treePos.x,it.world.z-treePos.z));stats.breath=age<0?null:+age.toFixed(2);
+   const wave=it=>age<0?1:waveAt(age,Math.hypot(it.world.x-treePos.x,it.world.z-treePos.z));stats.breath=age<0?null:+age.toFixed(2);
    // PL5b market cue: shop windows and lamps beyond the market's near pool come up past the light plot's far dimming to
    // about c.warm (x their rest), each as the wave from the tree reaches it; the near pool and the tree keep theirs
    const lift=(it,kind)=>{if(c.kind!=='market'||age<0)return 1;const pf=plotted(kind,it.world.x,it.world.z);if(pf>=c.warm)return 1;

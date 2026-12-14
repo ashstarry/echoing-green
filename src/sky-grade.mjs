@@ -56,7 +56,7 @@ export function createGrade(){
 // Stable per-window choice: which windows stay lit for a given glow.
 export function windowLit(index,fraction){const u=((index*0.6180339887)+.137)%1;return u<fraction?1:0;}
 // VF2 breath: the instant a sentence is sent the house lights dip (0.3 s down), hold until the answer arrives
-// (at most 1.2 s) and come back; the lantern tree's lamps pulse once. Identical for every sentence.
+// (at most 1.2 s) and come back; the lantern tree's lamps pulse once. At night the lamps carry the response while the sky stays legible.
 export const BREATH={dip:.5,down:.3,minHold:.55,maxHold:1.2,up:.45};
 export function breathAmount(s){
  const q=s.inputSession;if(!q?.listenStarts||!Number.isFinite(q.started))return {dip:0,pulse:0};
@@ -65,7 +65,10 @@ export function breathAmount(s){
  const release=Math.min(BREATH.maxHold,Math.max(BREATH.minHold,answered??Infinity));
  const down=ease(age/BREATH.down),up=age<release?0:ease((age-release)/BREATH.up);
  const p=Math.max(0,Math.min(1,(age-.22)/.7));
- return {dip:BREATH.dip*down*(1-up),pulse:Math.sin(Math.PI*p)};
+ // Use the visible sky, including while the wish is still being heard.
+ // Switching at the instant a dawn answer arrives would cause a flash.
+ const dark=(s.dayWeights?.night||0)+.70*(s.dayWeights?.dusk||0);
+ return {dip:BREATH.dip*(1-.78*dark)*down*(1-up),pulse:Math.sin(Math.PI*p)};
 }
 
 // VF3: a show's refined sky (golden / festival / moonlit) blends in over GRADE_SECONDS on top of its base phase.

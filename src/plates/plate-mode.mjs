@@ -1,3 +1,4 @@
+import {layerGain} from '../daylight.mjs';
 import {syncPond} from './pond-light.mjs';
 // PL1: the plate renderer. Everything that never moves is shown as the pre-rendered plate sets; moving things are
 // drawn live and lit from the plates. See outputs/koyoi-2.0-frontend/opus-pl1-plate-renderer-spec.md.
@@ -173,12 +174,21 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
  const liftCam=camera.clone();liftCam.name='plate lift camera';liftCam.matrixAutoUpdate=false;liftCam.matrixWorldAutoUpdate=false;
  /* lead (owner's review: only the middle was sharp): the tilt-shift is off unless asked for (?dof=1); the film is sharp everywhere and the page now matches it */const state={lift:+(q.get('lift')||0),snow:0,weights:{...manifest.night_weights,pit:0},lampF:new Map(),windowF:new Map(),dof:q.get('dof')==='1',hideLive:q.get('plates')==='only'};
  // weight of a group as RGB; extra groups (sunL, sunH, pit) are forced to 0 until their layers are loaded
- const extraState={zeroSince:new Map()};
+ const extraState={zeroSince:new Map(),loaded:new WeakMap()};
  function setMaterialsFor(k){return [mats[k],...(k==='BG'&&jacksMaterial?[jacksMaterial]:[])];}
  function applyWeights(){
+  const now=performance.now();
+  const fade=k=>{
+   const atlas=S[k].arrays[2];
+   if(!atlas)return 0;
+   const t=extraState.loaded.get(atlas);
+   if(t==null)return 1;
+   return layerGain(now-t);
+  };
+  const sunlight={BG:fade('BG'),S:fade('S'),W:fade('W'),P:fade('P')};
   // PL3b: 'boxBG' (when given) is the console's own light on the box plate only (the box group also reaches the stage)
   // PL5 item 4: 'bgScale' (when given) scales every group on the box plate: the film's last frame has a darker surround
-  const val=(g,k)=>{const w=(k==='BG'&&g==='box'&&state.weights.boxBG!=null)?state.weights.boxBG:state.weights[g]??0;const v=Array.isArray(w)?w:[w,w,w];const b=k==='BG'?state.weights.bgScale??1:k==='W'?W_SCALE:1;const cap=k==='BG'?state.weights.bgCap?.[g]:null;const v2=cap==null?v:v.map((x,i)=>Math.min(x,Array.isArray(cap)?cap[i]:cap));return b===1?v2:v2.map(x=>x*b);};
+  const val=(g,k,layer=k)=>{const w=(k==='BG'&&g==='box'&&state.weights.boxBG!=null)?state.weights.boxBG:state.weights[g]??0;const v=Array.isArray(w)?w:[w,w,w];const sun=(g==='sunL'||g==='sunH')?sunlight[layer||'S']:1;const b=sun*(k==='BG'?state.weights.bgScale??1:k==='W'?W_SCALE:1);const cap=k==='BG'?state.weights.bgCap?.[g]:null;const v2=cap==null?v:v.map((x,i)=>Math.min(x,Array.isArray(cap)?cap[i]:cap));return b===1?v2:v2.map(x=>x*b);};
   // PL5c item 3: 'bgCap' (group -> max weight) holds the daylight groups down on the box plate only: the lacquer frame
   // and the console band are the box, lit by the room, never brighter than the town under a bright sky
   for(const k of ['BG','S','W','P']){const set=S[k];
@@ -189,12 +199,17 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
   S.S.layers.forEach((l,i)=>{const v=l.arr===2&&!S.S.arrays[2]?[0,0,0]:capped(l.g,val(l.g));live.plW.value[i].fromArray(v);});
   // fallback for live things away from the stage (cloud, birds, moon): 1.5 x the stage's mean light of every group
   const fb=[0,0,0];S.S.groups.forEach((g,i)=>{const w=val(g);for(let c=0;c<3;c++)fb[c]+=S.S.means[i][c]*w[c]*1.5;});live.plFallback.value.fromArray(fb);
-  const pw=[0,0,0];S.W.groups.forEach((g,i)=>{const w=S.W.layers[i].arr===2&&!S.W.arrays[2]?[0,0,0]:val(g);for(let c=0;c<3;c++)pw[c]+=S.W.means[i][c]*w[c]*.7;});live.plPondLight.value.fromArray(pw);
+  const pw=[0,0,0];S.W.groups.forEach((g,i)=>{const w=S.W.layers[i].arr===2&&!S.W.arrays[2]?[0,0,0]:val(g,undefined,'W');for(let c=0;c<3;c++)pw[c]+=S.W.means[i][c]*w[c]*.7;});live.plPondLight.value.fromArray(pw);
   // load sun/pit layers when their weight leaves zero; free them after 20 s at zero
-  const now=performance.now();
   for(const k of ['BG','S','W','P']){const set=S[k];if(!set.extraGroups.length)continue;
-   const need=set.extraGroups.some(g=>val(g).some(x=>x>0));
-   if(need){extraState.zeroSince.delete(k);if(!set.arrays[2]&&!set._loading)set.loadExtra().then(()=>{bindArrays();applyWeights();});}
+   const need=set.extraGroups.some(g=>{
+    const weight=state.weights[g]??0;
+    return Array.isArray(weight)?weight.some(x=>x>0):weight>0;
+   });
+   if(need){extraState.zeroSince.delete(k);if(!set.arrays[2]&&!set._loading)set.loadExtra().then(()=>{
+    if(S[k]!==set||!set.arrays[2])return;
+    extraState.loaded.set(set.arrays[2],performance.now());bindArrays();applyWeights();
+   });}
    else if(set.arrays[2]){if(!extraState.zeroSince.has(k))extraState.zeroSince.set(k,now);else if(now-extraState.zeroSince.get(k)>20000){set.freeExtra();extraState.zeroSince.delete(k);bindArrays();}}
   }
  }

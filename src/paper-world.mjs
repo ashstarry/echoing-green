@@ -48,7 +48,7 @@ export function advancePaperWorld(s,nav,dt,startDeferred){
   const active=e?.id===job.context.eventId&&['gather','active'].includes(e.phase)&&!e.protectedIds?.includes(job.actor);
   if(!active){job.cancelClock=(job.cancelClock||0)+dt;job.cancelledPose='stow';if(job.cancelClock>=(e?.next?.wish ? .40 : 1.6)){for(const n of w.notes)if(n.owner===job.actor&&['supply','hand'].includes(n.location)){n.location=n.location==='supply'?'archived':'pocket';n.stage='folded';n.placedAt=s.time;}job.status='cancelled';unlock(s,job,e);}continue;}
   advanceInteraction(job,dt,{
-   poseRate:s.inputSession?.phase==='running'&&s.inputSession.unlockedAt==null&&s.inputSession.sceneId===e?.id?1.3:1,
+   poseRate:s.inputSession?.phase==='running'&&s.inputSession.leadSettledAt==null&&s.inputSession.sceneId===e?.id?1.3:1,
    condition(key){if(key==='occupied')return job.context.occupied;if(key==='received')return note.owner===job.actor&&note.location==='hand';if(key==='recipient'){const r=w.jobs.find(j=>j.actor===job.context.recipient);const b=s.actors.find(x=>x.id===job.context.recipient);return r&&b&&b.node===r.context.destinationNode&&!b.path.length&&D(a.p,b.p)<1.2;}return false;},
    enter(step){lock(s,job,e,step.target||((job.step<4&&job.recipe!=='receive_note')?'writing':'destination'));},
    move(target){lock(s,job,e,target);},
