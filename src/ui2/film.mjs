@@ -1,9 +1,9 @@
 // PL3: the opening film is the loading page (plate mode). Everything is read from film/film.json, so swapping the
 // film folder is the only change for a new cut. Keys this player understands (missing ones are simply not used):
 //   fps, frames, movements{E_settle, orthographic_from, last}, short_cut_from_frame,
-//   hold_for_click [from, to]   the held breath. The film never asks for a click (owner's review: "it plays as soon as
-//                                the page opens, no button"): it runs straight through; only if the page's own loads
-//                                are not done yet it waits here, on the still close-up, and goes on by itself
+//   hold_for_click [from, to]   hold here only if town resources are still loading.
+// Opening is automatic where allowed. A rejected first play invites a turn
+// of the winding key before the film starts.
 //   events.music_starts         the page's music begins here (fade 1.2 s); without it, at the hand-over
 //   events.festival_flicker[]   faint far pops (only if sound is already allowed)
 //   events.lid_cracks           a soft swell
@@ -16,7 +16,8 @@
 // opening must still play on opening the page).
 // The film carries its own effects. The WAV remains a single looping player
 // across the splice. Unscored development cuts keep the procedural player.
-import {filmPlayback} from './film-playback.mjs';
+import {windingKey} from './winding-key.mjs';
+import {filmPlayback} from './film-playback.mjs?key=1';
 import {spellsOf,spellAt} from './film-words.mjs';
 import {instrument} from './box-audio.mjs';
 import {createFilmScore} from './film-sound.mjs';
@@ -114,7 +115,7 @@ export function createFilm({root=document.documentElement}={}){
   if(now.creed!==said.creed)creedEl.classList.toggle('is-on',now.creed);
   said=now;pumpKeys();
  }
- poster.src=BASE+(SHORT&&returning?'poster-gate.jpg':'poster.jpg');
+ poster.src=BASE+(SHORT&&returning?'poster-gate.jpg':'poster.jpg')+'?room=2';
  let lastProgress=performance.now(),film=null,frameNo=0,offset=0,gesture=false,soundAllowed=false,pageReady=false,loaded=false,timedOut=false,cranked=false,started=false,soft=false,gated=false,gateOpen=false,gateTimer=0,ended=false,handed=false,music=null,musicTried=false,align=0;
  const canGo=()=>pageReady||loaded;
  let enabled=true;
@@ -130,12 +131,34 @@ export function createFilm({root=document.documentElement}={}){
  function paintSpeaker(){
   if(handed)return;
   const on=enabled&&soundAllowed&&!musicBlocked;
-  soundButton.hidden=!film;
+  soundButton.hidden=!film||wind?.waiting()||!started;
   soundButton.setAttribute('aria-pressed',String(on));
   soundButton.setAttribute('aria-label',on?'Mute sound':'Enable sound');
   window.koyoiSoundWaiting=enabled&&!on;
  }
+ let wind=null,unwind=null;
+ function invite(){
+  if(wind||handed||ended||!enabled||!nativeTrack||frameNo>0||gesture||innerWidth<700)return false;
+  // The idle room can last longer than the film. Do not expose the hidden
+  // console to keyboard navigation or let a tab focus restart the film.
+  const background=[...document.body.children].filter(o=>o!==el&&!o.inert&&o.matches('div,form,button,aside,main,nav,section'));
+  for(const o of background)o.inert=true;
+  unwind=()=>{for(const o of background)o.inert=false;unwind=null;};
+  wind=windingKey({film:el,frame:frameEl,short:offset>0,onDispose:()=>{wind=null;},onTurn(withSound){
+   gesture=true;cranked=withSound;lastProgress=performance.now();
+   // Removing dormancy waits for the gesture, not for the spin to finish.
+   if(withSound)allowSound();
+   else{
+    // A quiet viewing is local to this visit. Only a deliberate speaker
+    // toggle changes the visitor's saved preference.
+    enabled=false;transport.choose(false);transport.play().catch(()=>{});
+   }
+   unwind?.();
+  }});
+  return true;
+ }
  const transport=filmPlayback(video,{
+  onBlocked:invite,
   canPlay:()=>started&&!ended&&!handed&&!(gated&&!gateOpen),
   enabled,
   onChange(status){
@@ -257,8 +280,21 @@ export function createFilm({root=document.documentElement}={}){
  }
  const inputEvents=new AbortController();
  function onGesture(e){
-  if(handed||e.target?.closest?.('.k2-film__skip,.k2-film__sound'))return;
+  if(handed)return;
+  if(wind?.waiting()){
+   if(e.type==='click'&&e.target===el){wind.turn(true);return;}
+   if(e.type==='keydown'&&!e.isComposing&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+    if(e.key==='Tab'){e.preventDefault();wind.tab(e.shiftKey);return;}
+    if(e.key==='Escape'){e.preventDefault();skip();}
+    else if((e.key==='Enter'||e.key===' ')&&!e.target?.closest?.('button')){
+     e.preventDefault();wind.turn(true);
+    }
+    e.stopPropagation();
+   }
+   return;
+  }
   if(e.type==='keydown'&&e.key==='Escape'){skip();return;}
+  if(e.target?.closest?.('.k2-film__skip,.k2-film__sound'))return;
   // Touch activates on release. A mouse activates on press. A click also
   // covers keyboard and accessibility activation of the picture.
   if(e.type==='pointerdown'&&e.pointerType!=='mouse'||e.type==='pointerup'&&e.pointerType==='mouse')return;
@@ -271,7 +307,7 @@ export function createFilm({root=document.documentElement}={}){
  for(const type of ['pointerdown','pointerup','click','keydown'])
   window.addEventListener(type,onGesture,{capture:true,signal:inputEvents.signal});
  skipBtn.addEventListener('click',()=>skip());
- function skip(){if(handed)return;soft=true;gesture=true;allowSound();score?.stop(.35);gated=true;gateOpen=true;clearTimeout(gateTimer);gateLine.hidden=true;ended=false;video.pause();poster.src=BASE+'last.jpg';poster.hidden=false;video.style.opacity='0';align=1;layout();finishVideo();}
+ function skip(){if(handed)return;wind?.dispose();unwind?.();soft=true;gesture=true;allowSound();score?.stop(.35);gated=true;gateOpen=true;clearTimeout(gateTimer);gateLine.hidden=true;ended=false;video.pause();poster.src=BASE+'last.jpg';poster.hidden=false;video.style.opacity='0';align=1;layout();finishVideo();}
  // ---------- end of the film: wait for the page, then cross-fade onto the live canvas ----------
  function finishVideo(){if(ended)return;ended=true;video.pause();if(!pageReady){gateLine.textContent='Winding up…';gateLine.hidden=false;}maybeHandOver();}
  function maybeHandOver(){
@@ -279,7 +315,7 @@ export function createFilm({root=document.documentElement}={}){
   align=1;layout();
   try{localStorage.setItem(SEEN,'1');}catch{}
   if(!film?.events?.music_starts||!music)startMusic();
-  inputEvents.abort();soundButton.hidden=true;
+  wind?.dispose();unwind?.();inputEvents.abort();soundButton.hidden=true;
   score?.stop(.55);ctx?.removeEventListener('statechange',joinScore);window.koyoiSoundWaiting=false;
   // PL5: a returning visitor (a saved town) and Skip cannot match the film's cast: a longer, softer cross-fade
   if(returning)soft=true;
@@ -296,23 +332,27 @@ export function createFilm({root=document.documentElement}={}){
   if(!nativeTrack)allowSound();
   const small=innerWidth*devicePixelRatio<1500;
   const useShort=SHORT&&returning&&j.short_cut_from_frame!=null;offset=useShort?j.short_cut_from_frame:0;
-  video.src=BASE+(useShort?'opening-short-1600.mp4':small?'opening-1280.mp4':'opening-1600.mp4')+(nativeTrack?'?effects=1':'');
+  video.src=BASE+(useShort?'opening-short-1600.mp4':small?'opening-1280.mp4':'opening-1600.mp4')+(nativeTrack?'?effects=1&room=2':'');
   video.addEventListener('playing',()=>{poster.hidden=true;transport.playing();});
   video.addEventListener('waiting',()=>{if(!gated||gateOpen)holdTyping();});video.addEventListener('playing',()=>{if(!gated||gateOpen)releaseTyping();});
   {const need=((j.hold_for_click?.[0]??60)-offset+45)/(j.fps||30);const check=()=>{try{const b=video.buffered;if(b.length&&b.end(b.length-1)>=need)bufferedResolve();}catch{}};
    video.addEventListener('progress',check);video.addEventListener('canplaythrough',()=>bufferedResolve(),{once:true});}
   started=true;
-  // Try the actual film with sound. If permission is missing, the same
-  // element continues muted until it gets a real activation.
+  // Attempt sound first. No fallback clock can consume the invitation.
   let tries=0,asked=false,retry=0;
-  const rolling=()=>!video.paused||(gated&&!gateOpen)||ended;
+  const rolling=()=>wind?.waiting()||!video.paused||(gated&&!gateOpen)||ended;
   const begin=()=>{if(rolling())return;transport.play().then(()=>{if(asked&&!gated)gateLine.hidden=true;asked=false;},()=>{
    if(rolling())return;tries++;clearTimeout(retry);
    if(!document.hidden&&tries>=3&&!asked){asked=true;if(!gated){gateLine.textContent='Click to wind it up';gateLine.hidden=false;}}
    if(tries<40)retry=setTimeout(begin,document.hidden?1500:400);});};
   for(const [t,e] of [[document,'visibilitychange'],[window,'focus'],[window,'pageshow'],[el,'pointerdown'],[window,'keydown']])t.addEventListener(e,()=>{if(started&&!handed)begin();},{signal:inputEvents.signal});
-  begin();
-  watch();
+  // Chrome may decode a poster frame on a rejected play. Starting the
+  // typist on that frame would run the subtitles over a motionless room.
+  video.addEventListener('playing',watch,{once:true});
+  // A direct link to the key for visitors who normally autoplay. Like
+  // the usual opening this respects an explicit saved mute.
+  const showKey=new URLSearchParams(location.search).get('wind')==='1';
+  if(!showKey||!transport.requestTurn())begin();
  }).catch(()=>{bufferedResolve();ended=true;maybeHandOver();});
  return {
   el,handedOver,bufferedToGate,soundEnabled:()=>enabled,
@@ -320,7 +360,7 @@ export function createFilm({root=document.documentElement}={}){
   setPageReady(){pageReady=true;tryGate();maybeHandOver();},
   // every network load of the live page is done (it will be ready long before the film ends)
   setLoaded(){loaded=true;tryGate();},
-  state:()=>({say:typed(),creed:creedEl.classList.contains('is-on'),frame:frameNo,gated,gateOpen,ended,handed,pageReady,loaded,timedOut,cranked,started,soft,gesture,music:!!music,returning,reduced,align,line:gateLine.hidden?'':gateLine.textContent}),
+  state:()=>({awaitingKey:!!wind?.waiting(),say:typed(),creed:creedEl.classList.contains('is-on'),frame:frameNo,gated,gateOpen,ended,handed,pageReady,loaded,timedOut,cranked,started,soft,gesture,music:!!music,returning,reduced,align,line:gateLine.hidden?'':gateLine.textContent}),
   skip,
  };
 }

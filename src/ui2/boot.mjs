@@ -4,7 +4,7 @@
 // would share the line with that font, so it is fetched once the promise's face has arrived (at most 700 ms of
 // waiting; on a fast machine the font is already there and nothing waits).
 // PL3: in plate mode the opening film is the loading page: it starts before anything else (poster first)
-if(document.documentElement.classList.contains('k2-plates')){window.koyoiFilmHold=true;const {createFilm}=await import('./film.mjs');window.koyoiFilm=createFilm();
+if(document.documentElement.classList.contains('k2-plates')){window.koyoiFilmHold=true;const {createFilm}=await import('./film.mjs?key=1');window.koyoiFilm=createFilm();
  // PL5: what the hand-over picture needs (town.glb, the plates, the actors) is requested now, once the film has its
  // first seconds, instead of one after another deep inside main.mjs
  window.koyoiFilm.bufferedToGate.then(()=>import('../plates/prefetch.mjs')).then(m=>m.prefetchFirstFrame()).catch(()=>{});}
