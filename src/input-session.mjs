@@ -6,7 +6,7 @@ import {retractPiece} from './set-pieces.mjs';
 import {startCurtain,staggerStarts,startBow,BOW_DURATION} from './ensemble.mjs';
 import {lanternDisplay} from './lantern-scene.mjs';
 import {actionAvailability} from './action-availability.mjs';
-import {closeRunningEvent,requestSceneEvent,eventKind} from './scene-events.mjs';
+import {closeRunningEvent,requestSceneEvent,eventKind,WEATHER_TAIL} from './scene-events.mjs';
 import {requestCloud} from './local-cloud.mjs';
 import {interactionStep} from './interaction-sequence.mjs';
 import {RESIDENT_ACTIONS} from './resident-actions.mjs';
@@ -162,9 +162,21 @@ export function advanceInput(s,nav){const q=s.inputSession;if(!scenePlaying(s)||
  if(q.phase==='running'&&!q.sceneId){const e=s.sceneEvent,kind=q.expectedSceneKind??eventKind(Object.fromEntries(q.items.filter(i=>i.kind==='macro').map(i=>[i.target,i.action])));if(kind&&e?.next?.kind===kind){q.sceneId=e.next.id;q.transitionId=e.id;}else if(kind&&e?.kind===kind&&!['closing','release'].includes(e.phase))q.sceneId=e.id;else if(e?.phase==='closing'&&q.items.some(i=>i.kind==='macro'&&['weather','festival','occasion'].includes(i.target)&&['clear','quiet','ordinary'].includes(i.action)))q.sceneId=e.id;}
 
  if(q.sceneId&&s.sceneEvent?.id===q.sceneId&&['active','closing'].includes(s.sceneEvent.phase))q.curtainSeen=true;
+ // The bow has already begun in closeEvent. Let the exit fade run
+ // alongside the last glide. Neither the moving deck nor a live lead
+ // (including a festival finale) can be bypassed by a second submission.
+ const e=s.sceneEvent;
+ const solo=s.setPiece?.kind==='sea'&&s.setPiece.id===q.id&&e?.kind==='reunion';
+ const wing=solo?s.setPiece:q.accent?.synced?q.accent:null;
+ if(q.phase==='running'&&wing&&wing.close==null&&e&&e.id===q.sceneId&&
+    (e.phase==='closing'||e.phase==='release')&&!e.next&&q.bow&&
+    s.time+INPUT_EXIT_SECONDS>=wing.end-1e-8&&!q.scoped&&
+    !q.items.some(i=>['journey','cloud','dining'].includes(i.target)||i.action==='ride_once')){
+  close(s,q,'completed');
+ }
  if(q.phase==='closing'){
   if(onStage(s,q)||q.sceneId&&s.sceneEvent?.id===q.sceneId&&s.sceneEvent.phase==='closing')return;
-  const packing=[s.paperWorld,s.neighborhoodWorld,s.craftWorld].some(w=>w?.jobs.some(j=>j.status==='running'&&j.cancelClock<2.5));const cloud=q.items.some(i=>i.target==='cloud')&&s.localCloud.phase!=='home',sky=q.sceneId&&s.festivalUntil>s.time,weather=q.sceneId&&s.weather==='clear'&&Math.max(s.eventWeather.rain,s.eventWeather.snow)>.04;if(s.time-q.closingAt>=INPUT_EXIT_SECONDS-1e-8&&!packing&&!cloud&&!sky&&!weather){q.phase='done';q.ended=s.time;for(const a of s.actors)if(a.interactionLock&&![s.craftWorld,s.paperWorld,s.neighborhoodWorld].some(w=>w.jobs.some(j=>j.id===a.interactionLock&&j.status==='running'))){delete a.interactionLock;delete a.interactionDestination;}}return;}
+  const packing=[s.paperWorld,s.neighborhoodWorld,s.craftWorld].some(w=>w?.jobs.some(j=>j.status==='running'&&j.cancelClock<2.5));const cloud=q.items.some(i=>i.target==='cloud')&&s.localCloud.phase!=='home',sky=q.sceneId&&s.festivalUntil>s.time,weather=q.sceneId&&s.weather==='clear'&&Math.max(s.eventWeather.rain,s.eventWeather.snow)>WEATHER_TAIL;if(s.time-q.closingAt>=INPUT_EXIT_SECONDS-1e-8&&!packing&&!cloud&&!sky&&!weather){q.phase='done';q.ended=s.time;for(const a of s.actors)if(a.interactionLock&&![s.craftWorld,s.paperWorld,s.neighborhoodWorld].some(w=>w.jobs.some(j=>j.id===a.interactionLock&&j.status==='running'))){delete a.interactionLock;delete a.interactionDestination;}}return;}
  if(s.time-q.lastSample<.2)return;q.lastSample=s.time;const values=sample(s,q);let changed=false;for(const[k,v]of Object.entries(values)){if(q.observed[k]!==undefined&&Math.abs(v-q.observed[k])>(k.includes('actor.')||['boat0','boat1','fox0','fox1'].includes(k)?.025:.015))changed=true;}q.observed=values;if(changed){q.lastProgress=s.time;q.progressSamples++;}
  const jobs=q.requestIds.flatMap(id=>s.intentRuntime.jobs.filter(j=>j.requestId===id));if(jobs.some(j=>j.status==='failed')){close(s,q,'stalled');return;}
  if(q.items.some(i=>i.target==='boat.pond_boat')&&s.boatJourney.blocked>1.8){close(s,q,'stalled');return;}

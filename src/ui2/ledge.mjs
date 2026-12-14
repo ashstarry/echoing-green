@@ -406,10 +406,16 @@ export function createLedge(){
   tape.classList.add('is-in');audio.clicks();playWindows();clickPlate();clearTimeout(emptyTimer);emptyTimer=setTimeout(()=>{if(tapeIn)form.classList.add('is-empty');},Math.max(30,330*motion()));
   setTimeout(()=>{horn.classList.remove('is-puff');void horn.offsetWidth;horn.classList.add('is-puff');audio.puff();setTimeout(()=>horn.classList.remove('is-puff'),320);},Math.max(60,350*motion()));
  }
- function returnTape(){
+ function returnTape(fromDrawer=false){
   tapeIn=false;setTape(restoreText??'');restoreText=null;lastLen=input.value.length;
   clearTimeout(emptyTimer);form.classList.remove('is-empty');
-  setTimeout(()=>{if(motion()){tape.classList.add('is-fresh','is-arriving');tape.classList.remove('is-in');void strip.offsetWidth;tape.classList.remove('is-fresh');clearTimeout(arriveTimer);arriveTimer=setTimeout(()=>tape.classList.remove('is-arriving'),440);}else tape.classList.remove('is-in');if(refocus&&!input.disabled)focusForTyping();refocus=false;},Math.max(16,130*motion()));
+  // The drawer has already returned this sheet along with the camera.
+  // No second feed delay. Remove the old slide before accepting typing.
+  if(plates&&fromDrawer){
+   clearTimeout(arriveTimer);tape.classList.remove('is-fresh','is-arriving','is-in');
+   if(refocus&&!input.disabled)focusForTyping();
+   refocus=false;
+  }else setTimeout(()=>{if(motion()){tape.classList.add('is-fresh','is-arriving');tape.classList.remove('is-in');void strip.offsetWidth;tape.classList.remove('is-fresh');clearTimeout(arriveTimer);arriveTimer=setTimeout(()=>tape.classList.remove('is-arriving'),440);}else tape.classList.remove('is-in');if(refocus&&!input.disabled)focusForTyping();refocus=false;},Math.max(16,130*motion()));
   if(opening?.phase==='wish'){opening.phase='done';setTimeout(startInvite,Math.max(80,420*motion()));}
  }
  function doSubmit(){
@@ -639,7 +645,7 @@ export function createLedge(){
   if(tagsBox.getAttribute('aria-disabled')!==String(off))tagsBox.setAttribute('aria-disabled',String(off));
   for(const tag of tags)if(tag.disabled!==off)tag.disabled=off;
   const hornOff=ready&&(busy||l.paused);if(horn.disabled!==hornOff&&!listening)horn.disabled=hornOff;
-  if(tapeIn&&ready&&!deferred&&!busy&&!l.paused&&performance.now()-swallowAt>650)returnTape();
+  if(tapeIn&&ready&&!deferred&&!busy&&!l.paused&&performance.now()-swallowAt>650)returnTape(l.drawer);
   if(invite&&(performance.now()>inviteUntil||ready&&busy))endInvite();   // the invitation is spent once something plays
   paintHint();
   strip.classList.toggle('is-resting',!input.value&&!tapeIn&&document.activeElement!==input&&!input.disabled&&!(ready&&locked()));

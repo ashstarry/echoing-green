@@ -149,8 +149,6 @@ export function advancePiece(s,nav){
   }
   danceStep(s,nav,p);
  }
- // VF5: the reunion that carries the far sea lasts as long as the screen is up; it closes (and bows) as it sinks.
- if(p.kind==='sea'&&s.sceneEvent?.phase==='active'&&s.cueSheet?.id===s.sceneEvent.id)s.sceneEvent.until=Math.max(s.sceneEvent.until,p.end);
  // VF6: a deck watcher sets off up the bridge only once it really stands on its plaza slot (crowds can delay it).
  if(p.kind==='sea')for(const w of p.sea?.deck||[])if(w.reached==null){const a=position(s,w.id);if(a&&distance(a,w.from)<.2)w.reached=+(s.time-p.start).toFixed(4);}
  if(p.kind==='shadow'&&s.cueSheet?.setPiece?.id===p.id)seatAudience(s,nav,p);

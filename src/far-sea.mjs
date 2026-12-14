@@ -72,7 +72,7 @@ export function deckHeight(tris,x,y){
 export const SEA_OPEN={pan:[.2,1.8],wing:[.4,1.8],screen:[1.7,2.55],lighthouse:[2.0,2.9],unfold:[2.45,3.25],strips:[3.25,3.75],stripStep:.14,lamp:[4.2,4.8],fish:[4.4,5.0],fishStep:.7};
 // Physical order: rods down before the strips lie down, the front strips under the lighthouse before it lies on them,
 // every strip down before the side panels fold over the screen, the screen down before the drawer slides in.
-const CLOSE_FULL={fish:[5.3,5.9],fishStep:.3,lamp:[4.9,5.4],strips:[3.65,4.1],stripStep:.13,lighthouse:[3.5,3.95],unfold:[2.9,3.6],screen:[2.1,2.85],wing:[.7,2.05],pan:[.4,1.8]};
+const CLOSE_FULL={fish:[5.3,5.9],fishStep:.3,lamp:[4.9,5.4],strips:[3.65,4.1],stripStep:.13,lighthouse:[3.5,3.95],unfold:[2.9,3.6],screen:[2.1,2.85],wing:[.34,2.05],pan:[.32,1.8]};
 const CLOSE_CUT={fish:[2.05,2.4],fishStep:.03,lamp:[2.0,2.3],strips:[1.45,1.85],stripStep:.045,lighthouse:[1.25,1.5],unfold:[.95,1.3],screen:[.6,.95],wing:[0,.6],pan:[0,1.1]};
 // One pose for a moment of the piece: every value 0..1, opening by age and closing by the time left, whichever is less.
 export function farSeaPose(p,t){

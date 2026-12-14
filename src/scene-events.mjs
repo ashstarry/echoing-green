@@ -14,6 +14,8 @@ import {moverBlocks} from './motion.mjs';
 
 export const EVENT_TIMING={...CRAFT_TIMING,homecoming:{gather:28,active:65,closing:7},prepare:{gather:28,active:70,closing:7},reopen:{gather:20,active:60,closing:7},spring:{gather:24,active:65,closing:7},paper_read:{gather:12,active:18,closing:5},paper_collect:{gather:12,active:22,closing:5},paper_hang:{gather:22,active:45,closing:7},paper_share:{gather:22,active:45,closing:7},snow:{gather:0,active:38,closing:7},rain:{gather:0,active:42,closing:7},lantern:{gather:22,active:32,closing:8},festival:{gather:24,active:38,closing:7},market:{gather:22,active:38,closing:8},supper:{gather:22,active:38,closing:8},reunion:{gather:22,active:34,closing:7},delivery:{gather:3,active:28,closing:5},music:{gather:20,active:18,closing:4},quiet:{gather:16,active:28,closing:6}};
 const activeLengths={festival:18,market:16,supper:16,lantern:14,reunion:14,music:12,quiet:10,rain:16,snow:16};
+export const WEATHER_TAIL=.04;
+const fadeRate={rain:.65,snow:.55};
 function timingFor(e){const base=EVENT_TIMING[e.kind];return e.wish?{gather:1,active:activeLengths[e.kind]??(base.gather+base.active-1),closing:3}:base;}
 const live=j=>!['done','failed','cancelled'].includes(j.status);
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -127,8 +129,28 @@ export function sceneTask(s,a){if(a.interactionLock)return a.interactionTask||'i
 }
 export function holdsEventPlace(s,a){if(a.guestReturnNode!==undefined&&a.node===a.guestReturnNode&&!a.path.length)return true;const e=s.sceneEvent;if(e&&['closing','release'].includes(e.phase)&&e.returnSlots?.[a.id]!==undefined&&a.node===e.returnSlots[a.id]&&!a.path.length)return true;return !!(e&&['gather','active','closing'].includes(e.phase)&&e.slots[a.id]!==undefined&&a.reservation===e.slots[a.id]&&a.node===e.slots[a.id]&&!a.path.length);}
 export function advanceSceneEvent(s,nav,dt,emit){
- ensureSceneEvents(s);const w=s.eventWeather,transition=s.sceneEvent?.phase==='closing'&&!!s.sceneEvent.next;w.rain+=(Number(s.weather==='rain')-w.rain)*Math.min(1,dt*(s.weather==='rain'?1.4:transition?(s.sceneEvent.next.wish?8:1.6):.65));w.snow+=(Number(s.weather==='snow')-w.snow)*Math.min(1,dt*(s.weather==='snow'?1.1:transition?(s.sceneEvent.next.wish?8:1.6):.55));w.cover=Math.max(0,Math.min(.47,w.cover+(s.weather==='snow'?.06:-.055)*dt));
+ ensureSceneEvents(s);const w=s.eventWeather,transition=s.sceneEvent?.phase==='closing'&&!!s.sceneEvent.next;w.rain+=(Number(s.weather==='rain')-w.rain)*Math.min(1,dt*(s.weather==='rain'?1.4:transition?(s.sceneEvent.next.wish?8:1.6):fadeRate.rain));w.snow+=(Number(s.weather==='snow')-w.snow)*Math.min(1,dt*(s.weather==='snow'?1.1:transition?(s.sceneEvent.next.wish?8:1.6):fadeRate.snow));w.cover=Math.max(0,Math.min(.47,w.cover+(s.weather==='snow'?.06:-.055)*dt));
  const e=s.sceneEvent;if(!e)return;assignEventSlots(s,nav,e);adaptGathering(s,nav,e);
+ // A standalone drawer has no second act. The audience takes its bow
+ // during the mechanical fold, while the same show still owns the scene.
+ const wing=s.setPiece;
+ if(e.phase==='active'&&wing?.kind==='sea'&&s.cueSheet?.id===e.id){
+  if(e.kind==='reunion'&&e.wish&&wing.id===s.inputSession?.id&&!e.next)
+   e.until=wing.end-timingFor(e).closing;
+  else e.until=Math.max(e.until,wing.end);
+ }
+ // Match the folding scenery to the lead's existing closing beat. An
+ // accompaniment must never delay the lead or fold before its last cue.
+ const q=s.inputSession,side=q?.accent;
+ if(e.wish&&e.phase==='active'&&q?.phase==='running'&&q.sceneId===e.id&&
+    side?.support&&!side.synced&&side.close==null&&s.time<side.end-6&&
+    ['festival','rain','snow','market','supper','quiet','music'].includes(e.kind)){
+  const rate=fadeRate[e.kind];
+  const tail=rate&&!e.weatherLocked?dt*Math.ceil(Math.log(WEATHER_TAIL)/Math.log1p(-dt*rate)):0;
+  const finish=e.until+Math.max(timingFor(e).closing,tail);
+  side.end=Math.max(side.end,finish,e.kind==='festival'?s.festivalUntil:0);
+  side.synced=true;
+ }
  if(e.phase==='gather'){
   const ids=Object.keys(e.slots);e.ready=ids.filter(id=>{const a=s.actors.find(a=>a.id===id),g=s.eventGuests?.[id];return a?!a.path.length&&a.reservation===e.slots[id]&&distance(a.p,nav.nodes[e.slots[id]])<.18:g?.phase==='hold'&&distance(g.p,nav.nodes[e.slots[id]])<.18;}).length;
   const farGuests=['resident.quiet_reader','resident.water_visitor','resident.water_companion'].filter(id=>ids.includes(id));const enough=ids.length&&e.ready>=Math.ceil(ids.length*.80)&&farGuests.every(id=>s.eventGuests?.[id]?.phase==='hold')&&(e.kind!=='music'||s.musicCircle?.phase==='listen');

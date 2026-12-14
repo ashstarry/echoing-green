@@ -245,6 +245,16 @@ export function plateMaterial(set,shared,{overlay=false}={}){
     col=mix(col,vec3(.003,.004,.011),smoothstep(0.,1.6,extra));
     col*=pTint;col+=pHaze*alb*.35*smoothstep(.9,-.3,st.y);
     {float l=dot(col,vec3(.2126,.7152,.0722));col=mix(col,pInk*l*2.4+col*.31,pInkAmount*.55);}`:''}
+    ${set.name==='S'?`// The pale stone and the recessed joints lose separation in high sun.
+    // Use the existing paving pigment and height, not an overlaid grid.
+    // The overcast, dusk and night plates keep their original lighting.
+    if(plDay.z>.53){
+     float floorBand=smoothstep(.575,.616,world.y)*(1.-smoothstep(.69,.77,world.y));
+     float dryStone=floorBand*smoothstep(.40,.59,a.g)*smoothstep(-.018,.057,a.r-a.b);
+     float sun=smoothstep(.53,.995,plDay.z)*(1.-cov);
+     float joint=1.-smoothstep(.635,.766,a.g);
+     col*=1.-sun*dryStone*(.303+.215*joint);
+    }`:''}
     if(pMode==1)col=vec3(fract(d));
     if(pMode==2)col=alb;
     if(pMode==3)col=L*.2;

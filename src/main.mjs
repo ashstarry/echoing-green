@@ -453,7 +453,7 @@ window.koyoi={pieceReceipt:()=>{
   q.items?.some(i=>i.action==='market')?'The neighbors open the night market.':
   q.items?.some(i=>i.action==='snow')?'Paper snow falls over the town.':null;
  return text?{id:q.id,text}:suggestionReceipt&&q.id===suggestionReceipt.id?suggestionReceipt:null;
-},cue:()=>({cue:plates?.sky?.stats?.().cue??null,tree:plates?.sky?.stats?.().tree??null,sweep:plates?.sweep?.()??null,show:state.inputSession?.staging?.show??null,phase:state.inputSession?.phase??null}),lock:()=>({pending,inputBusy:inputBusy(state),paused:!!state.paused}),suggest:wish=>{if(pending||inputBusy(state)||state.paused)return false;try{performSuggestedWish(wish);return true;}catch(e){feedback.failed(e.message);return false;}}};
+},cue:()=>({cue:plates?.sky?.stats?.().cue??null,tree:plates?.sky?.stats?.().tree??null,sweep:plates?.sweep?.()??null,show:state.inputSession?.staging?.show??null,phase:state.inputSession?.phase??null}),lock:()=>({pending,inputBusy:inputBusy(state),paused:!!state.paused,drawer:state.inputSession?.selectedPiece==='sea'||state.inputSession?.pieceKind==='sea'||!!state.inputSession?.accent}),suggest:wish=>{if(pending||inputBusy(state)||state.paused)return false;try{performSuggestedWish(wish);return true;}catch(e){feedback.failed(e.message);return false;}}};
 // VF7: the whole music box in view (same angle as the page camera): the walnut body with its feet and the town on it,
 // centred in the stage above the console (or the whole page) with `margin` of the frame free on every side. boxView()
 // returns {target:[x,y,z], zoom} and applies it unless apply:false; pushIn() starts there (or from the current view with
