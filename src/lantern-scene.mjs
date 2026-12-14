@@ -65,7 +65,10 @@ export function carriedLamps(s,step){
  return out;
 }
 export function holdsStationLamp(s,id){return !!s.neighborhoodWorld?.props?.some(p=>p.mode==='lantern'&&p.location==='hand'&&p.owner===id);}
-export function carriedLampAt(a,p,yaw=a.yaw){const k=a.scale||1,r=LANTERN_CARRIED_LAMP.right*k,f=LANTERN_CARRIED_LAMP.forward*k,c=Math.cos(yaw),n=Math.sin(yaw);return [p[0]+c*r+n*f,p[1]+n*r-c*f];}
+// In a crowded lane, tip the pole upright before trying to turn. Both
+// views and the street solver shorten the same horizontal projection.
+export const lampExtension=(lift=0)=>Math.sin((1-lift)*1.279)/Math.sin(1.279);
+export function carriedLampAt(a,p,yaw=a.yaw){const k=a.scale||1,x=lampExtension(a.lampLift),r=(-.22-.23*x)*k,f=(.28+.09*x)*k,c=Math.cos(yaw),n=Math.sin(yaw);return [p[0]+c*r+n*f,p[1]+n*r-c*f];}
 // Fixed things a carried lamp must not swing into (x, y, radius): the counter ends of the two market stalls beside the
 // hooks, the four posts of the street lamp ropes (STREET_ROPES in street-dressing.mjs) and the two hook posts.
 export const LANTERN_KEEP_CLEAR=[
@@ -89,7 +92,7 @@ function sceneDepth(q,reach,lo,hi){let sum=0;const cx=Math.floor(q[0]/CLEAR_CELL
 // How deep a carrier's lamp and stick at (p, yaw) go into stall corners, posts and the fixed scene (0 = clear).
 export function lampPoseIntrusion(a,p,yaw=a.yaw){const L=carriedLampAt(a,p,yaw),k=a.scale||1,c=Math.cos(yaw),n=Math.sin(yaw);let worst=lampIntrusion(L)+sceneDepth(L,.22,.30,.78);
  // the stick, from the gripping hand (.22 to the side, .28 ahead) out to the lamp
- for(const f of [.35,.7]){const r=(-.22+(LANTERN_CARRIED_LAMP.right+.22)*f)*k,w=(.28+(LANTERN_CARRIED_LAMP.forward-.28)*f)*k;worst+=sceneDepth([p[0]+c*r+n*w,p[1]+n*r-c*w],.07,.62,.92);}
+ for(const f of [.35,.7]){const u=f*lampExtension(a.lampLift);const r=(-.22+(LANTERN_CARRIED_LAMP.right+.22)*u)*k,w=(.28+(LANTERN_CARRIED_LAMP.forward-.28)*u)*k;worst+=sceneDepth([p[0]+c*r+n*w,p[1]+n*r-c*w],.07,.62,.92);}
  // and the whole stick against the thin garland posts (which the two samples above can step past): from its eye end,
  // which sticks out behind the fist (LANTERN_STICK.grip plus the eye), out to the lamp; .11 leaves room for the fist's
  // sway as the carrier walks
@@ -106,7 +109,7 @@ const umbrellaSide=b=>b.mobile&&b.id?.startsWith('resident.')?.17*(b.scale||1):0
 const lampD=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 // How near q comes to a carried lamp *and its stick*, measured as a distance from the lamp: the stick runs from the
 // carrier's hand to the lamp and is thinner, so being d from the stick counts as d+(lamp radius-.03) from the lamp.
-export function carriedLampDistance(b,q,p=b.p,yaw=b.yaw){const k=b.scale||1,c=Math.cos(yaw),n=Math.sin(yaw),at=(r,f)=>[p[0]+c*r*k+n*f*k,p[1]+n*r*k-c*f*k],L=at(LANTERN_CARRIED_LAMP.right,LANTERN_CARRIED_LAMP.forward),G=at(-.22,.28);
+export function carriedLampDistance(b,q,p=b.p,yaw=b.yaw){const k=b.scale||1,c=Math.cos(yaw),n=Math.sin(yaw),at=(r,f)=>[p[0]+c*r*k+n*f*k,p[1]+n*r*k-c*f*k],L=carriedLampAt(b,p,yaw),G=at(-.22,.28);
  const vx=L[0]-G[0],vy=L[1]-G[1],t=Math.max(0,Math.min(1,((q[0]-G[0])*vx+(q[1]-G[1])*vy)/(vx*vx+vy*vy||1)));return Math.min(lampD(q,L),Math.hypot(q[0]-G[0]-vx*t,q[1]-G[1]-vy*t)+LANTERN_CARRIED_LAMP.radius-.03);}
 const lampReach=b=>LANTERN_CARRIED_LAMP.radius+.3*(b.scale||1)+umbrellaSide(b);
 // Closer than this the paper would touch the person (lamp radius plus a body's half width, and a little air).
@@ -127,7 +130,7 @@ function lampsInHand(s){return (s.neighborhoodWorld?.props||[]).filter(p=>p.mode
 // fox-behavior; the cat (small, low) is a point. Distances as in carriedLampDistance.
 const FOX_ID='animal.garden_fox';
 export function creatureLampGap(id,m,b,p=b.p,yaw=b.yaw){if(id!==FOX_ID)return carriedLampDistance(b,m.p,p,yaw);const c=Math.cos(m.yaw),n=Math.sin(m.yaw),at=q=>{const dx=q[0]-m.p[0],dy=q[1]-m.p[1],u=dx*c+dy*n,v=-dx*n+dy*c;return Math.hypot(u-Math.max(-.70,Math.min(.72,u)),v);};
- const k=b.scale||1,cy=Math.cos(yaw),ny=Math.sin(yaw),pt=(r,f)=>[p[0]+cy*r*k+ny*f*k,p[1]+ny*r*k-cy*f*k],L=pt(LANTERN_CARRIED_LAMP.right,LANTERN_CARRIED_LAMP.forward),G=pt(-.22,.28);
+ const k=b.scale||1,cy=Math.cos(yaw),ny=Math.sin(yaw),pt=(r,f)=>[p[0]+cy*r*k+ny*f*k,p[1]+ny*r*k-cy*f*k],L=carriedLampAt(b,p,yaw),G=pt(-.22,.28);
  let best=at(L);for(const f of [0,.5])best=Math.min(best,at([G[0]+(L[0]-G[0])*f,G[1]+(L[1]-G[1])*f])+LANTERN_CARRIED_LAMP.radius-.03);return best;}
 const creatureBerth=id=>id===FOX_ID?.38:LANTERN_CARRIED_LAMP.radius+.23+.03;
 export function lampBlocks(s,who,from,to,yaw0=who.yaw,yaw1=yaw0,nav=null,loose=false){

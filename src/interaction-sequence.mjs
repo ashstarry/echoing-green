@@ -5,6 +5,8 @@ export const INTERACTION_PRIMITIVES=Object.freeze({
 });
 export const INTERACTION_RECIPES=Object.freeze({
  company_companion:[{action:'approach',target:'supply'},{action:'welcome',waitFor:'recipient',seconds:2.2},{action:'pair_walk',target:'destination'},{action:'welcome',seconds:3.5},{action:'admire',seconds:1.6}],
+ garden_wave:[{action:'welcome',seconds:1.72},{action:'admire',seconds:2.65}],
+ home_call:[{action:'welcome',seconds:2.25},{action:'admire',seconds:1.55}],
  home_return:[{action:'approach',target:'destination'},{action:'open'},{action:'welcome'},{action:'admire'}],
  // A station lamp on its carrying stick: reaching up, sliding the stick's eye off the hook and swinging it out takes
  // a little longer than picking up a cup, so it can be followed from the whole-town view.

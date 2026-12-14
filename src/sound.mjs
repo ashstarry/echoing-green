@@ -94,6 +94,7 @@ export function createSound(button){
  return{
   sync(s){worldPaused=!!s.paused;const next=wanted();if(next!==shouldPlay){shouldPlay=next;if(next)start();else stop();}},
   update(s){effects.update(s);if(shouldPlay&&!filmOwns()&&!blocked)score.update(s,audio);},
+  playhead:name=>shouldPlay&&!blocked?score.playhead(name):null,
   muteNow(){shouldPlay=false;stop();},
   status
  };

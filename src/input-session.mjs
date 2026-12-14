@@ -1,3 +1,7 @@
+import {SWALLOWS,ROOF_PASS} from './roof-flight.mjs';
+import {POND_PASS} from './duck-passage.mjs';
+import {momentFor} from './season-moments.mjs';
+import {bookDrawer,dismissDrawer} from './wing-casting.mjs';
 import {retractPiece} from './set-pieces.mjs';
 import {startCurtain,staggerStarts,startBow,BOW_DURATION} from './ensemble.mjs';
 import {lanternDisplay} from './lantern-scene.mjs';
@@ -10,6 +14,16 @@ import {PROFILES} from './community.mjs';
 import {FIREWORK_BURSTS,FIREWORK_FLIGHT} from './firework-score.mjs';
 const terminal=j=>['done','cancelled','failed'].includes(j.status);
 export const INPUT_IDLE_SECONDS=2.8;
+const stagedCrowds=new Set(['market','supper','festival','music','reunion','rain','snow','quiet','lantern']);
+// An applause gesture that is still queued after a crowd has dispersed
+// must not let background walking keep the input disabled indefinitely.
+function curtainFinished(s,q){
+ if(!q.sceneId||!stagedCrowds.has(q.expectedSceneKind)||!q.curtainSeen)return false;
+ if(s.sceneEvent?.id===q.sceneId&&s.sceneEvent.phase!=='release')return false;
+ if(s.sceneEvent?.next?.id===q.sceneId||s.festivalUntil>s.time||q.scoped)return false;
+ if(q.items.some(i=>i.target==='journey'||i.target==='cloud'||i.target==='dining'||i.action==='ride_once'))return false;
+ return ![s.paperWorld,s.neighborhoodWorld,s.craftWorld].some(w=>w?.eventId===q.sceneId&&w.jobs.some(j=>j.status==='running'));
+}
 // Return the tape as soon as the last bow and its light fade have finished.
 // Active props, rain and the departing cast still own the stage below.
 export const INPUT_EXIT_SECONDS=BOW_DURATION+.1;
@@ -20,7 +34,7 @@ export const scenePlaying=s=>['listening','running','closing'].includes(s.inputS
 export function onStage(s,q=s.inputSession){
  if(!q?.id)return false;
  const owns=p=>p&&p.end>s.time&&(p.id===q.id||p.id?.startsWith?.(q.id+'/'));
- return !!(owns(s.setPiece)||owns(s.retiringPiece));
+ return !!(owns(s.setPiece)||owns(s.retiringPiece)||owns(q.accent));
 }
 export const inputBusy=s=>scenePlaying(s)||onStage(s);
 export function beginInput(s,items=[],{source='menu',listening=false}={}){if(inputBusy(s))return{accepted:false,reason:'busy'};for(const item of items){const a=actionAvailability(s,item);if(!a.available)throw Error(a.reason);}
@@ -52,12 +66,18 @@ export function activateInput(s,items,requestId,options={}){const q=s.inputSessi
  }
  if(q.staging?.guard.othersUnchanged)q.scoped=true;
  if(q.staging?.show==='stillness')q.mood='quiet';
- if(options.scenery)q.scenery=options.scenery;
+ bookDrawer(s,q,plan);
+ const moment=momentFor(q);if(moment)q.moment=moment;
+ if(!only&&plan?.resolution?.choice==='duckCall'&&s.boatJourney?.phase==='moored')q.moment='duckCall';
+ if(!only&&plan?.resolution?.choice==='eaves')q.moment='eaves';
+ else if(plan?.resolution?.choice==='flock')q.scenery={style:'salute',flight:true,lamps:false,tint:false};
+ else if(options.scenery)q.scenery=options.scenery;
  else if(kind==='market'&&!q.scoped&&!options.preserveOthers)q.scenery={style:'kitchen',lamps:true,tint:false};
  if(kind&&s.sceneEvent?.next?.kind===kind){q.sceneId=s.sceneEvent.next.id;q.transitionId=s.sceneEvent.id;}else if(kind&&s.sceneEvent?.kind===kind&&!['closing','release'].includes(s.sceneEvent.phase))q.sceneId=s.sceneEvent.id;if(requestId)q.requestIds.push(requestId);}
-export function abortInput(s,reason='not_applied'){if(s.inputSession?.afterglow){s.inputSession=s.inputSession.afterglow;return;}if(s.inputSession){if(s.setPiece?.id===s.inputSession.id)retractPiece(s);s.inputSession.phase='done';s.inputSession.ended=s.time;s.inputSession.outcome=reason;}}
+export function abortInput(s,reason='not_applied'){if(s.inputSession?.afterglow){s.inputSession=s.inputSession.afterglow;return;}if(s.inputSession){dismissDrawer(s,s.inputSession);if(s.setPiece?.id===s.inputSession.id)retractPiece(s);s.inputSession.phase='done';s.inputSession.ended=s.time;s.inputSession.outcome=reason;}}
 export function runInput(s,items,run,options={}){const opened=beginInput(s,items,options);if(!opened.accepted)throw Error('小镇还在回应上一句话，请等这一段结束。');try{supersedeAfterglow(s);const result=run();if(result?.accepted===false){abortInput(s,result.reason);return result;}activateInput(s,items,result?.receipt?.id,options);return result;}catch(error){abortInput(s,'not_applied');throw error;}}
 function stopOwned(s,q,replacing=false){
+ dismissDrawer(s,q);
  if(q.items.some(i=>['cloud','weather'].includes(i.target))&&s.craftWorld.background?.started>=q.started-.1)s.craftWorld.background.phase='closing';
  if(q.sceneId&&s.sceneEvent?.next?.id===q.sceneId)s.sceneEvent.next=null;
  for(const j of s.intentRuntime.jobs)if(q.requestIds.includes(j.requestId)&&!terminal(j)){j.status='cancelled';j.reason='这一段互动已经收束';j.updated=s.time;}
@@ -77,6 +97,8 @@ function sample(s,q){const values={},ids=new Set(q.items.filter(i=>i.kind==='res
   if(e.kind==='festival'&&s.festivalUntil>s.time){const age=s.time-s.festivalStarted,stop=s.festivalStop===null?Infinity:s.festivalStop-s.festivalStarted;if(FIREWORK_BURSTS.some(at=>at-FIREWORK_FLIGHT<=stop&&age>=at-FIREWORK_FLIGHT&&age<at+5.8))put('firework',Math.floor(age*4));}
   for(const kind of['rain','snow','cover'])put('weather.'+kind,s.eventWeather[kind]);
  }
+ if(q.moment==='eaves')for(const id of SWALLOWS)point(id,s.movers?.[id]?.p);
+ if(q.moment==='duckCall')for(const id of ['animal.duck_0','animal.duck_1'])point(id,s.movers?.[id]?.p);
  if(q.scenery?.flight)for(const [id,m] of Object.entries(s.movers||{}))if(m.wishOffset)point('flight.'+id,m.wishOffset);
  if(ownScene&&e.kind==='reunion')for(const pair of e.conversations||[])put('reply.'+pair.first,Math.min(s.time-pair.since,7));
  if(q.items.some(i=>i.target==='tree.lantern_tree'&&i.action==='rustle'))for(const p of s.blossomDrift?.petals||[])if(p.born>=q.activeAt)put('fall.'+p.seed,s.time-p.born);
@@ -107,6 +129,8 @@ function sample(s,q){const values={},ids=new Set(q.items.filter(i=>i.kind==='res
  return values;
 }
 function hasWork(s,q){
+ if(q.moment==='duckCall'&&s.time-q.activeAt<POND_PASS)return true;
+ if(q.moment==='eaves'&&s.time-q.activeAt<ROOF_PASS)return true;
  if(q.scenery?.flight&&s.time-q.activeAt<7.85&&Object.values(s.movers||{}).some(m=>m.wishOffset))return true;
  if(q.items.some(i=>i.target==='tree.lantern_tree'&&i.action==='rustle')&&s.time-q.activeAt<7.2&&s.blossomDrift?.petals.some(p=>p.born>=q.activeAt))return true;
  const macro=new Set(q.items.filter(i=>i.kind==='macro').map(i=>i.target));
@@ -134,6 +158,7 @@ export function advanceInput(s,nav){const q=s.inputSession;if(!scenePlaying(s)||
  }
  if(q.phase==='running'&&!q.sceneId){const e=s.sceneEvent,kind=q.expectedSceneKind??eventKind(Object.fromEntries(q.items.filter(i=>i.kind==='macro').map(i=>[i.target,i.action])));if(kind&&e?.next?.kind===kind){q.sceneId=e.next.id;q.transitionId=e.id;}else if(kind&&e?.kind===kind&&!['closing','release'].includes(e.phase))q.sceneId=e.id;else if(e?.phase==='closing'&&q.items.some(i=>i.kind==='macro'&&['weather','festival','occasion'].includes(i.target)&&['clear','quiet','ordinary'].includes(i.action)))q.sceneId=e.id;}
 
+ if(q.sceneId&&s.sceneEvent?.id===q.sceneId&&['active','closing'].includes(s.sceneEvent.phase))q.curtainSeen=true;
  if(q.phase==='closing'){
   if(onStage(s,q)||q.sceneId&&s.sceneEvent?.id===q.sceneId&&s.sceneEvent.phase==='closing')return;
   const packing=[s.paperWorld,s.neighborhoodWorld,s.craftWorld].some(w=>w?.jobs.some(j=>j.status==='running'&&j.cancelClock<2.5));const cloud=q.items.some(i=>i.target==='cloud')&&s.localCloud.phase!=='home',sky=q.sceneId&&s.festivalUntil>s.time,weather=q.sceneId&&s.weather==='clear'&&Math.max(s.eventWeather.rain,s.eventWeather.snow)>.04;if(s.time-q.closingAt>=INPUT_EXIT_SECONDS-1e-8&&!packing&&!cloud&&!sky&&!weather){q.phase='done';q.ended=s.time;for(const a of s.actors)if(a.interactionLock&&![s.craftWorld,s.paperWorld,s.neighborhoodWorld].some(w=>w.jobs.some(j=>j.id===a.interactionLock&&j.status==='running'))){delete a.interactionLock;delete a.interactionDestination;}}return;}
@@ -142,6 +167,7 @@ export function advanceInput(s,nav){const q=s.inputSession;if(!scenePlaying(s)||
  if(q.items.some(i=>i.target==='boat.pond_boat')&&s.boatJourney.blocked>1.8){close(s,q,'stalled');return;}
  if(onStage(s,q)||q.ripple&&q.leadSettledAt==null)return;
  if(q.sceneId&&s.sceneEvent?.id===q.sceneId&&s.sceneEvent.wish&&['festival','market','supper','rain','snow','quiet','music','reunion','lantern'].includes(s.sceneEvent.kind)&&['gather','active','closing'].includes(s.sceneEvent.phase))return;
+ if(curtainFinished(s,q)){close(s,q,'completed');return;}
  if(!hasWork(s,q)&&s.time-q.activeAt>2.0){close(s,q,q.progressSamples?'completed':'unchanged');return;}
  if(q.leadSettledAt!=null&&s.neighborhoodWorld.jobs.some(j=>j.status==='running'&&j.context.returningLantern))return;
  if(q.leadSettledAt!=null&&q.sceneId===s.sceneEvent?.id&&['active','gather'].includes(s.sceneEvent?.phase))return;

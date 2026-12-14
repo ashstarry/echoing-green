@@ -12,6 +12,7 @@ import {relay,district} from '../district-relay.mjs';
 //   per lamp    = the classic lamp-paper factor (sky, glow, plot, tree pulse, lantern night, street-lamp wave);
 //                 lamps that belong to a registry entity follow that entity's own paper (object controls)
 import * as THREE from 'three';
+import {windowResponse,momentLevel} from '../season-moments.mjs';
 import {smallWishEnvelope} from '../small-wish.mjs';import {createWishCues} from '../wish-cues.mjs';
 import {SHOW_SKIES,SKY_BASE,stateWeights,GLOW,windowLit,breathAmount,lightPlot,plotFactor,wetness,showOf} from '../sky-grade.mjs';
 import {streetLampWave} from '../wish-scenery.mjs';
@@ -202,6 +203,31 @@ export function createPlateSky({plates,environment,entities}){
      out[group]=out[group].map((v,i)=>v+extra*tint[i]*Math.max(v,.24));
     }
    }
+   const moment=s.inputSession,accent=momentLevel(moment,s.time);
+   const mAge=s.time-(moment?.activeAt??s.time);
+   const season=moment?.moment==='maple'?accent:0;
+   plates.setSeason?.(season,-17+Math.min(1,mAge/4.75)*36);
+   if(season>0){
+    const w=season*Math.min(1,mAge/2.8);
+    out.sunL=out.sunL.map((v,i)=>v+w*[.57,.23,.026][i]);
+    out.sky=out.sky.map((v,i)=>v*(1-w*[.15,.29,.26][i]));
+   }
+   if(moment?.moment==='stillWater'&&accent>0){
+    const w=accent*Math.min(1,mAge/2.45);
+    for(const k of ['sky','key','fill','sunH','sunL'])out[k]=out[k].map(x=>x*(1-w*.33));
+    for(const k of ['tea','station','hill','west'])out[k]=out[k].map(x=>x*(1-w*.22));
+   }
+   if(c.kind==='sunrise'||c.kind==='market'){
+    // The original window light and the district response overlap for
+    // a beat. Reduce that extra lift without changing the idle exposure.
+    const peak=Math.min(1,Math.max(0,mAge/.85))*Math.max(0,Math.min(1,(4.9-mAge)/2.6));
+    for(const k of ['station','win','tea'])out[k]=out[k].map(v=>v*(1-peak*(k==='station'?.24:.145)));
+   }
+   if(moment?.moment==='coolAir'&&accent>0){
+    const u=accent*Math.min(1,mAge/1.5);
+    out.sky=out.sky.map((v,i)=>v*(1+u*[-.32,.08,.36][i]));
+    out.garden=out.garden.map((v,i)=>v*(1+u*[.04,.42,.78][i]));
+   }
    if(BG_CAP)out.bgCap=BG_CAP;
    if(LIVE_CAP)out.liveCap=LIVE_CAP;
    stats.tree=+Math.max(...out.tree).toFixed(3);
@@ -225,7 +251,7 @@ export function createPlateSky({plates,environment,entities}){
     return 1+district(lampPath,zone)*.8;
    };
    plates.lamps.setMany(it=>{
-    if(it.kind==='window'){const lit=windowLit(it.index,litShare);const f=(1+((windowSky*(.16+.84*lit))-1)*g)*plotted('windows',it.world.x,it.world.z)*wave(it)*lift(it,'windows')*responseAt(it);return Math.round(f*128)/128;}
+    if(it.kind==='window'){const lit=windowLit(it.index,litShare);const f=(1+((windowSky*(.16+.84*lit))-1)*g)*plotted('windows',it.world.x,it.world.z)*wave(it)*lift(it,'windows')*responseAt(it)*windowResponse(s.inputSession,s.time,it.world.x,it.world.z,it.index);return Math.round(f*128)/128;}
     const p=paper.get(it.entity);
     if(p&&p.ref){let r=0;p.ms.forEach((m,i)=>r=Math.max(r,(m.emissiveIntensity||0)/p.ref[i]));return Math.round(r*wave(it)*128)/128;}
     const pos=[it.world.x,it.world.y,it.world.z];

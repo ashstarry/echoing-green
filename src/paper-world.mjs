@@ -1,3 +1,4 @@
+import {streetDistance} from './errand-distance.mjs';
 import {recentParticipationPenalty,returnKindness} from './wish-memory.mjs';
 import {moverBlocks} from './motion.mjs';
 import {createInteraction,advanceInteraction,interactionStep,INTERACTION_RECIPES} from './interaction-sequence.mjs';
@@ -24,11 +25,15 @@ function startPaper(s,nav,e){
  const care=e.kind==='paper_share'?returnKindness(s,candidates):null;
  const count=e.kind==='paper_share'?Math.min(1,Math.floor(candidates.length/2)):Math.min(1,candidates.length);
  const routeLength=(a,b)=>{const route=pathTo(nav,a,b);return route.length?route.reduce((v,n,i)=>v+(i?D(nav.nodes[route[i-1]],nav.nodes[n]):0),0):Infinity;};
+ // Choose a writer by the real path to the desk. A resident visible on
+ // the other side of the station or the tree can be much farther on foot.
+ const walk=streetDistance(s,nav);
+ const approachCost=(a,n)=>walk(a,n)+recentParticipationPenalty(s,a.id);
  const occupied=p=>Object.entries(s.movers||{}).some(([id,m])=>['ride','creature_walk'].includes(nav.activities?.clips[id]?.motion)&&moverBlocks(p,m,nav.activities.clips[id],.24));
- const stations=STATIONS.map((c,station)=>{const write=nearest(nav,c.write),hang=nearest(nav,c.hang),receive=nearest(nav,c.receive);return{station,score:Math.min(...candidates.map(a=>routeLength(a.node,write)))+routeLength(write,hang)+s.actors.filter(a=>D(a.p,nav.nodes[hang])<.9).length+([write,hang,...(e.kind==='paper_share'?[receive]:[])].some(n=>occupied(nav.nodes[n]))?100:0)};}).sort((a,b)=>a.score-b.score).slice(0,count);
+ const stations=STATIONS.map((c,station)=>{const write=nearest(nav,c.write),hang=nearest(nav,c.hang),receive=nearest(nav,c.receive);return{station,score:Math.min(...candidates.map(a=>approachCost(a,write)))+routeLength(write,hang)+s.actors.filter(a=>D(a.p,nav.nodes[hang])<.9).length+([write,hang,...(e.kind==='paper_share'?[receive]:[])].some(n=>occupied(nav.nodes[n]))?100:0)};}).sort((a,b)=>a.score-b.score).slice(0,count);
  for(const {station} of stations){
   const config=STATIONS[station],writingNode=nearest(nav,config.write),destinationNode=nearest(nav,config.hang);
-  const actor=(care&&candidates.find(a=>a.id===care.to&&D(a.p,nav.nodes[writingNode])<6))||candidates.filter(a=>!used.has(a.id)).sort((a,b)=>D(a.p,nav.nodes[writingNode])+recentParticipationPenalty(s,a.id)-D(b.p,nav.nodes[writingNode])-recentParticipationPenalty(s,b.id))[0];if(!actor)continue;used.add(actor.id);
+  const actor=(care&&candidates.find(a=>a.id===care.to&&D(a.p,nav.nodes[writingNode])<6))||candidates.filter(a=>!used.has(a.id)).sort((a,b)=>approachCost(a,writingNode)-approachCost(b,writingNode))[0];if(!actor)continue;used.add(actor.id);
   const ids=w.notes.filter(n=>n.location==='anchor').map(n=>n.slot),options=[station*2,station*2+1],slot=options.find(x=>!ids.includes(x))??options.sort((a,b)=>(w.notes.find(n=>n.location==='anchor'&&n.slot===a)?.placedAt||0)-(w.notes.find(n=>n.location==='anchor'&&n.slot===b)?.placedAt||0))[0];
   const old=w.notes.find(n=>n.location==='anchor'&&n.slot===slot),id='paper-note-'+w.next++,anchor=paperAnchor(nav,station,slot,actor.scale),note={id,purpose:e.kind,author:actor.id,owner:actor.id,side:'left',location:'supply',stage:'blank',color:(w.next-2)%6,message:String(e.sourceText||'').slice(0,160),created:s.time,slot:null,anchor:null,station};
   w.notes.push(note);let recipient=null,recipientNode=null;
@@ -52,7 +57,11 @@ export function advancePaperWorld(s,nav,dt,startDeferred){
    condition(key){if(key==='occupied')return job.context.occupied;if(key==='received')return note.owner===job.actor&&note.location==='hand';if(key==='recipient'){const r=w.jobs.find(j=>j.actor===job.context.recipient);const b=s.actors.find(x=>x.id===job.context.recipient);return r&&b&&b.node===r.context.destinationNode&&!b.path.length&&D(a.p,b.p)<1.2;}return false;},
    enter(step){lock(s,job,e,step.target||((job.step<4&&job.recipe!=='receive_note')?'writing':'destination'));},
    move(target){lock(s,job,e,target);},
-   arrived(target){const goal=job.context[target+'Node'],partnerId=job.context.recipient||job.context.sender,other=w.jobs.find(j=>j.actor===partnerId),b=s.actors.find(a=>a.id===partnerId),partnerPoint=other?(other.step>=(other.recipe==='share_note'?5:1)&&b?.interactionStand?b.interactionStand:nav.nodes[other.context.destinationNode]):null,closeEnough=target!=='destination'||!partnerPoint||D(a.p,partnerPoint)<1.14;if((target==='writing'||['share_note','receive_note'].includes(job.recipe))&&D(a.p,nav.nodes[goal])<.22&&closeEnough){const actual=nearest(nav,a.p);job.context[target+'Node']=actual;a.node=actual;a.path=[];a.mode='idle';a.actualSpeed=0;a.speed=0;a.interactionStand=a.p.slice();e.slots[a.id]=actual;a.reservation=actual;return true;}return a.node===goal&&!a.path.length&&a.mode==='idle'&&D(a.p,nav.nodes[goal])<.08;},
+   arrived(target){const goal=job.context[target+'Node'],partnerId=job.context.recipient||job.context.sender,other=w.jobs.find(j=>j.actor===partnerId),b=s.actors.find(a=>a.id===partnerId),partnerPoint=other?(other.step>=(other.recipe==='share_note'?5:1)&&b?.interactionStand?b.interactionStand:nav.nodes[other.context.destinationNode]):null,closeEnough=target!=='destination'||!partnerPoint||D(a.p,partnerPoint)<1.14;// Notes are written in hand. A reader can use either end of the
+    // desk, but the actual handover still needs the two hands close.
+    const desk=target==='writing'&&a.crowd?.goal===goal&&
+      s.time-(a.crowd.goalProgressAt??s.time)>1&&Math.abs(a.p[2]-nav.nodes[goal][2])<.08;
+    if((target==='writing'||['share_note','receive_note'].includes(job.recipe))&&D(a.p,nav.nodes[goal])<(desk?.58:.22)&&closeEnough){const actual=nearest(nav,a.p);job.context[target+'Node']=actual;a.node=actual;a.path=[];a.mode='idle';a.actualSpeed=0;a.speed=0;a.interactionStand=a.p.slice();e.slots[a.id]=actual;a.reservation=actual;return true;}return a.node===goal&&!a.path.length&&a.mode==='idle'&&D(a.p,nav.nodes[goal])<.08;},
    commit(step){
     if(step.action==='take'){note.location='hand';note.owner=job.actor;}
     if(step.action==='write')note.stage='written';

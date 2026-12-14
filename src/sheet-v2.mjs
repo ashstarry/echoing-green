@@ -197,17 +197,17 @@ export function localStaging(text,state={}){
  const scene=explicitScene(text),w=explicitWeather(text);
  // On a dropped connection keep the familiar cast and the right score.
  // A train shouldn't call rain, nor a teacup the rain for tears.
- const patterns={fireworks:/fireworks?|victory|celebrat|烟花|花火|焰火/i,far_sea:/\b(?:seas?|ocean|waves|beach|shore|harbou?r|ships?|boats?|sail|lighthouse|whales?|tide|horizon)\b|far away|faraway|somewhere far|take me away|大海|看海|海边|海浪|远方/i,sky_lanterns:/\bwish(?:es)?\b|\bhope\b|许愿|孔明灯/i,bon_dance:/danc|drum|起舞|跳舞|庆典/i,lantern_night:/lantern|welcome|灯笼|点灯|灯火/i,
- market:/market|stalls?|food|hungr|bread|夜市|晚市|小吃|肚子饿/i,
- shadow_play:/dragon|dream|puppet|giant|皮影|怪兽|巨龙/i,
- train:/\b(?:trains?|tram(?:s|way)?|railway|railroad|station|travel|goodbye)\b|电车|列车|站台|火车/i,
+ const patterns={fireworks:/fireworks?|victory|celebrat|烟花|花火|焰火/i,far_sea:/\b(?:seas?|ocean|waves|beach|shore|harbou?r|ships?|boats?|sail|lighthouse|whales?|tide|horizon)\b|far away|faraway|somewhere far|take me away|大海|看海|海边|海浪|远方/i,sky_lanterns:/\bwish(?:es)?\b|\bhope\b|许愿|孔明灯/i,bon_dance:/danc|drum|起舞|跳舞|跳支舞|庆典/i,lantern_night:/lantern|welcome|灯笼|点灯|灯火/i,
+ market:/market|stalls?|food|hungr|lunch|breakfast|bread|夜市|晚市|小吃|饿了|肚子饿|吃点什么|开饭|饭香|吃碗|吃饭了/i,
+ shadow_play:/dragon|dream|puppet|giant|皮影|怪兽|巨龙|龙的故事/i,
+ train:/\b(?:trains?|tram(?:s|way)?|railway|railroad|station|travel|goodbye)\b|电车|列车|站台|火车|末班车/i,
  paper_snow:/snow|winter|cold|雪|冬天/i,
- umbrella_bloom:/\brain\w*|\btears?\b|drizzle|umbrella|小雨|雨团|打伞|细雨|下雨|雨落|撑(?:开|起)?[^，。！？]{0,4}伞/i,
- music:/music|song|guitar|lullaby|吉他|唱歌|琴声/i,
- paper_note:/\b(?:miss(?:ing|ed)?|letters?|notes?|memory|memories|remember|nostalgia)\b|想念|思念|怀念|想家|想你|寄信|纸笺|纸条/i,
- reunion:/company|friend|lonely|朋友|孤单|团圆/i,tea:/tired|\btea\b|喝茶|热茶|累了/i,homecoming:/home|回家|归来|晚归/i,
- spring:/spring|flower|petal|春天|开花|花瓣/i,morning:/morning|dawn|sunrise|清晨|晨曦|日出/i,
- rest:/sleep|calm|quiet|安静|睡觉|歇一会/i,play:/play|kite|fun|\bfox(?:es)?\b|狐狸|风筝|玩耍/i};
+ umbrella_bloom:/\brain\w*|\btears?\b|drizzle|umbrella|pouring|downpour|雨真大|大雨|小雨|雨团|打伞|细雨|下雨|雨落|撑(?:开|起)?[^，。！？]{0,4}伞/i,
+ music:/music|song|guitar|lullaby|吉他|听歌|唱歌|琴声|音乐|欢快的歌/i,
+ paper_note:/\b(?:miss(?:ing|ed)?|letters?|notes?|memory|memories|remember|nostalgia)\b|想念|思念|怀念|想家|想你|寄信|纸笺|纸条|写.{0,5}纸上|写.{0,4}信/i,
+ reunion:/company|friend|lonely|朋友|孤单|团圆/i,tea:/tired|喝点热|\btea\b|泡.{0,4}茶|喝茶|热茶|杯茶|茶水|红茶|绿茶|抹茶|花茶|累了/i,homecoming:/home|porch light|到家|回家|归来|晚归/i,
+ spring:/spring|flower|petal|春天|樱花|春日|sakura|开花|花开|鲜花|百花|开满花|花瓣|blossoms?|in bloom/i,morning:/morning|dawn|sunrise|sun rise|天亮|清晨|晨曦|日出/i,
+ rest:/sleep|calm|quiet|peace|休息|睡不着|安静|睡觉|歇一会|夜深了/i,play:/play|kite|fun|\bfox(?:es)?\b|狐狸|风筝|玩耍|放学|出来玩/i};
  // PL5: times of day and supper have their own scenes (a keyword table; the model does this when it is reachable)
  // A time-of-day modifier must not swallow the event (e.g. 'a
  // warm night market'). Keep the explicit weather and time-of-day rules.

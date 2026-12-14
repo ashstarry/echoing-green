@@ -285,23 +285,34 @@ export function propMaterial(set,shared){
   pEps:{value:.03},pCut:{value:.35},pMode:{value:0}};
  return new THREE.ShaderMaterial({
   name:'plate props P',uniforms,side:THREE.DoubleSide,
-  vertexShader:/* glsl */`attribute vec3 plateRest;varying vec3 vRest;varying vec3 vWorld;varying vec3 vN;uniform float plRestPose;
-   void main(){vRest=plateRest;vec4 w=plRestPose>.5?vec4(plateRest,1.):modelMatrix*vec4(position,1.);vWorld=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
+  vertexShader:/* glsl */`attribute vec4 plateRest;varying vec4 vRest;varying vec3 vWorld;varying vec3 vN;uniform float plRestPose;
+   void main(){vRest=plateRest;vec4 w=plRestPose>.5?vec4(plateRest.xyz,1.):modelMatrix*vec4(position,1.);vWorld=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:/* glsl */`precision highp float;precision highp sampler2DArray;
    #include <packing>
    ${PLATE_COMMON}
    ${lightSum(n,'s')}
    uniform sampler2D pAlb;uniform vec4 pRect;uniform float pEps,pCut;uniform int pMode;
-   varying vec3 vRest;varying vec3 vWorld;varying vec3 vN;
+   varying vec4 vRest;uniform vec2 plSeason;varying vec3 vWorld;varying vec3 vN;
    void main(){
-    vec2 uv=vec2(dot(vRest,plR),dot(vRest,plU));
+    vec2 uv=vec2(dot(vRest.xyz,plR),dot(vRest.xyz,plU));
     vec3 nn=normalize(vN);if(dot(nn,plF)>0.)nn=-nn;
     vec2 st=plST(uv,pRect);
     vec4 a=plAlbedo(pAlb,st);
     if(a.a<pCut)discard;
     vec3 kp;
     vec3 L=sLightR(uv,plKeyShadow(vWorld),plTreeShadow(vWorld),plRimF(vWorld),kp)*plContact(vWorld)*plSweepF(vWorld)+plDeferred(vWorld,nn);
-    vec3 alb=a.rgb*a.rgb;alb=mix(alb,vec3(.83,.86,.83),plSnowCover(vWorld,nn.y)*.85);
+    vec3 alb=a.rgb*a.rgb;
+    if(vRest.w>.0&&plSeason.x>.001){
+     // Only the actual planted surfaces change dye, never the roofs,
+     // coats or paving seen between them.
+     float edge=1.-smoothstep(plSeason.y-3.,plSeason.y+3.,vRest.x+.48*vRest.z);
+     float height=vRest.w>.6?smoothstep(1.02,1.82,vRest.y):.61;
+     float vein=clamp(.41+.29*sin(vRest.x*3.3-vRest.z*1.8)+.23*nn.y+.19*cos(vRest.z*8.),0.,1.);
+     float tone=.51+.87*dot(alb,vec3(.26,.60,.14));
+     vec3 leaf=mix(vec3(.5,.017,.007),vec3(.96,.27,.018),vein);
+     alb=mix(alb,leaf*tone,plSeason.x*edge*height);
+    }
+    alb=mix(alb,vec3(.83,.86,.83),plSnowCover(vWorld,nn.y)*.85);
     vec3 col=max(alb,vec3(pEps))*L;
     if(pMode==2)col=a.rgb*a.rgb;
     if(pMode==5)col=vec3(0.);

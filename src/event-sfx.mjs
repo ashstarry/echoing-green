@@ -29,6 +29,9 @@ export function scheduleCue(ctx,destination,cue,at=ctx.currentTime){
   const pitch=[329.63,369.99,415.30,493.88,554.37][Math.abs(cue.variant||0)%5];
   tone(pitch,.054,0,.39,'sine');
   tone(659.25,.036,.125,.42,'sine');
+ }else if(cue.type==='wind_glass'){
+  const f=cue.variant?987.77:1318.51;
+  tone(f,.056,0,1.23);tone(f*2.013,.011,.004,.58);tone(f*(cue.variant?1.334:.749),.03,.22,1.56);
  }else if(cue.type==='market_open'){
   for(const row of marketBell)tone(...row);
  }else if(cue.type==='neighborhood_chime'){
@@ -67,7 +70,7 @@ export function createEventSfx({contextFactory=()=>{const C=window.AudioContext|
     if(cue.type.startsWith('market')&&time-lastAccent<1.8)continue;
     if(active.size>=2&&cue.type!=='listening_pluck')continue;
     // Reserve one source for a newly accepted show, including a silent-to-audible transition.
-    const needed={market_open:4,tram_bell:4,listening_pluck:2,neighborhood_chime:2,market_close:2}[cue.type]??1;
+    const needed={wind_glass:3,market_open:4,tram_bell:4,listening_pluck:2,neighborhood_chime:2,market_close:2}[cue.type]??1;
     let occupied=0;for(const g of active)if(!g.signature)occupied+=g.voices.length;
     if(occupied+needed>5)continue;
     const group=scheduleCue(ctx,master,cue,time+.008);active.add(group);let remaining=group.voices.length;

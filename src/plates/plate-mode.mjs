@@ -74,7 +74,7 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
  const keyDir=toThree(KEY_DIR_BLENDER),sunL=toThree(SUN_L_BLENDER),sunH=toThree(SUN_H_BLENDER);
  const lamps=createLampMaps({renderer,manifest,rect:S.S.rectHi,basis});
  const shared={
-  plDay:{value:new THREE.Vector3()},plR:{value:basis.R},plU:{value:basis.U},plF:{value:basis.F},
+  plDay:{value:new THREE.Vector3()},plSeason:{value:new THREE.Vector2()},plR:{value:basis.R},plU:{value:basis.U},plF:{value:basis.F},
   plLampRect:{value:lamps.rect},plLampA:{value:lamps.textures[0]},plLampB:{value:lamps.textures[1]},plLampOn:{value:0},
   plKeyMap:{value:blank},plContactMap:{value:blank},plKeyMatrix:{value:new THREE.Matrix4()},plContactMatrix:{value:new THREE.Matrix4()},
   plKeyTexel:{value:new THREE.Vector2(1/2048,1/2048)},plContactTexel:{value:new THREE.Vector2(1/1024,1/1024)},plKeyOn:{value:0},plContactOn:{value:0},
@@ -114,9 +114,10 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
   if(!id){o.layers=new FrameHiddenLayers(o.layers.mask);o.castShadow=false;o.receiveShadow=false;counts.static++;return;}
   if(P.has(id)&&!o.userData.foldedLotus){
    if(geomUse.get(o.geometry)>1){o.geometry=o.geometry.clone();}
-   const pos=o.geometry.attributes.position,rest=new Float32Array(pos.count*3),v=new THREE.Vector3();
-   for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);rest[i*3]=v.x;rest[i*3+1]=v.y;rest[i*3+2]=v.z;}
-   o.geometry.setAttribute('plateRest',new THREE.BufferAttribute(rest,3));
+   const pos=o.geometry.attributes.position,rest=new Float32Array(pos.count*4),v=new THREE.Vector3();
+   const plant=id.startsWith('tree.')?1:id.startsWith('plant.')?.36:0;
+   for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);v.toArray(rest,i*4);rest[i*4+3]=plant;}
+   o.geometry.setAttribute('plateRest',new THREE.BufferAttribute(rest,4));
    o.userData.plateOriginalMaterial=o.material;o.material=Array.isArray(o.material)?o.material.map(()=>mats.P):mats.P;
    o.castShadow=false;o.receiveShadow=false;o.userData.plateSkip=true;propMeshes.add(o);counts.props++;counts.propVertices+=pos.count;return;
   }
@@ -320,9 +321,7 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
  }
  // ---- the lid's moon and stars (PL3): the page's own sky layout (celestial phases, twinkle, avoid-the-DOM), laid out
  // on the part of the lid's lining that the rest frame shows, at the lining's depth, so they pan and zoom with the
- // box; drawn with the box (BG pass), not with the lifted town. The frame reaches 0.9 units below the lining's edge: the
- // box's back rim stands in front of the lining there, so a low moon rises from behind it. If that is shallower than 0.9 units the
- // classic clear-sky layout is kept (the report gives the numbers).
+ // box; draw on the upright lining only when the whole disc fits above its lacquered trim.
  const lidSky=boxParts?.parts?.lid_sky,BACK_WALL_DEPTH=+(q.get('skywall')||((boxParts?.parts?.well?.depth?.[1]??9.6)-.5));
  const lid={items:[],lining:null,frame(){}};
  for(const [id,o] of entities)if(/^(moon|star)\./.test(id)){lid.items.push(o);bgScene.attach(o);}
@@ -347,11 +346,15 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
   // in front of the felt deck at the item's lowest point (the deck rises toward the back wall), never behind the wall
   const deck=boxParts?.parts?.deck,wallDepth=v=>deck?Math.min(BACK_WALL_DEPTH,deck.depth[0]+(v-deck.v[0])/(deck.v[1]-deck.v[0])*(deck.depth[1]-deck.depth[0])-.35):BACK_WALL_DEPTH;
   environment.setSkyFrame(fr=>{
-   const bottom=lidSky.v[0]-.9,top=fr.top-.08,left=Math.max(fr.left,lidSky.u[0]+.5),right=Math.min(fr.right,lidSky.u[1]-.5);
+   const bottom=lidSky.v[0]+.10,top=fr.top-.08,left=Math.max(fr.left,lidSky.u[0]+.5),right=Math.min(fr.right,lidSky.u[1]-.5);
    lid.lining={units:+(top-bottom).toFixed(2),top:+fr.top.toFixed(2),liningFrom:lidSky.v[0]};
    // PL3b: no lining in frame (16:10, 16:9): the classic corner layout, anchored on a plane just in front of the
    // box's inner back wall (the dark felt deck and wall read as night there), so they still pan and zoom with the box
-   if(top-bottom<.9||right-left<4){lid.lining.mode='back wall';return {frame:fr,depth:wallDepth};}
+   // With a narrow slice of lining (landscape tablet) neither the
+   // crescent nor the lower edge of the sun should touch the red hinge.
+   if(top-bottom<2.12||right-left<4){
+    lid.lining.mode='back wall';return {frame:{...fr,top:Math.min(fr.top,10.16)},depth:wallDepth};
+   }
    lid.lining.mode='lining';
    return {frame:{left,right,top,bottom},depth:depthAt(lidSky.v[0])-.3,layout:liningLayout};
   });
@@ -377,6 +380,7 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
   manifest,sets:S,materials:mats,quads,pipeline,shared,live,lit,lamps,stats:()=>({...stats,lit:lit.stats,lamps:lamps.stats()}),bgScene,liftCam,keyLight,contactLight,treeLight,treeLamp,
   render,compare,
   async prepareCompile(){hideThreeLights();lit.scan(scene);},
+  setSeason(amount,front){shared.plSeason.value.set(amount,front);},
   setDaylight(amount,disc){shared.plDay.value.set(disc?.x||0,disc?.y||0,amount);},
   setWeights(w){
    Object.assign(state.weights,w);applyWeights();

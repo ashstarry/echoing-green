@@ -52,7 +52,7 @@ export function createNeighborhoodView({shimmer=()=>1,scene,entities,parts,socke
   let lanternWeight=null,lanternPole=null;
   const lanternTake=lantern&&step?.action==='take'&&p.location!=='hand';
   if(lantern&&p.owner===id&&(p.location==='hand'||lanternTake)){
-   const e=entities.get(id),phase=lanternTake?'take':step?.action==='place'&&!j.cancelledPose?'place':'carry',pose=lanternStickPose(lantern,e,phase,lanternStepProgress(j,lanternTake?step.seconds||INTERACTION_PRIMITIVES.take.seconds:duration));
+   const e=entities.get(id),phase=lanternTake?'take':step?.action==='place'&&!j.cancelledPose?'place':'carry',pose=lanternStickPose(lantern,e,phase,lanternStepProgress(j,lanternTake?step.seconds||INTERACTION_PRIMITIVES.take.seconds:duration),j.context.lampLift);
    right=null;left=e.worldToLocal(pose.grip.clone()).toArray();lanternWeight=pose.reach;lanternPole=lanternElbowPole(pose.elbowOut);
    // Reaching for the stick (and letting go of it after the place), the hand rises close in front of the body and
    // then moves out to the stick above the lamp, so it never passes through the lamp that hangs below the stick.

@@ -1,30 +1,52 @@
 // Folding scenery on the existing walnut rails. All coordinates below are
 // relative to the hinge. Motion is a function of the saved performance time.
 import * as T from 'three';
+import {scenesA} from './extra-repertoire.mjs';
+import {scenesB} from './drama-scenes.mjs';
 import {WING as W} from '../far-sea.mjs';
 import {joint,paperKit,tau,clamp,ease} from './paper-props.mjs';
 
 const golden='#ebb658',ivory='#ffe8b3',ink='#20304c',wood='#703c30',red='#c73422',pine='#18535a',ice='#b1d7dc';
 const frac=x=>x-Math.floor(x);
-function screenPrint(kind,track){
+function screenPrint(kind,track,raining=false){
  if(!globalThis.document?.createElement)return null;
  const c=document.createElement('canvas');if(!c.getContext)return null;
  c.width=1024;c.height=576;const g=c.getContext('2d');if(!g)return null;
- const [a,b,f]=({railsky:['#0e1b51','#81508b','#3a3162'],garden:['#467e8a','#f7c886','#49786a'],
+ const [a,b,f]=raining?['#25365a','#7199a3','#244260']:({
+ fair:['#131e46','#a4444c','#68394c'],firefly:['#132b49','#32767a','#14365b'],
+ balloon:['#36789a','#ffa455','#447781'],mill:['#517799','#efa569','#4c6a64'],
+ reef:['#327fa4','#0b2843','#2b7986'],band:['#491531','#af422d','#752245'],
+ railsky:['#0e1b51','#81508b','#3a3162'],garden:['#467e8a','#f7c886','#49786a'],
  winter:['#563866','#e98768','#41476e'],planet:['#081340','#154d6a','#082440']})[kind];
  const sky=g.createLinearGradient(0,0,0,580);sky.addColorStop(0,a);sky.addColorStop(.85,b);
  g.fillStyle=sky;g.fillRect(0,0,1024,576);
  // Stationary print on the three panels. The foreground is freestanding.
- const night=kind==='railsky'||kind==='planet';
+ const night=['railsky','planet','fair','firefly','band'].includes(kind);
  for(let i=0;i<190;i++){
   const x=frac(i*.6181)*1024,y=frac(i*.3812+i*i*.00091)*498;
-  if(!night&&i>35)break;
+  if(raining||!night&&i>35)break;
   const r=i%9===0?4:1.6;
   g.fillStyle=i%2?'#fff2ca':'#f1c48a';g.globalAlpha=i%3?.8:.5;
   g.fillRect(x-r,y-1,2*r,2);g.fillRect(x-1,y-r*1.4,2,r*2.8);
  }
  g.globalAlpha=1;
- if(kind==='planet'){
+ if(kind==='reef'){
+  for(let j=0;j<9;j++){
+   const x=j*121;g.fillStyle='rgba(132,234,212,.16)';
+   g.beginPath();g.moveTo(x,0);g.lineTo(x+19,0);g.lineTo(x-107,576);g.lineTo(x-227,576);g.fill();
+  }
+  g.strokeStyle='#a7ece2';g.lineWidth=2;
+  for(let j=0;j<39;j++){g.globalAlpha=.40+.22*Math.sin(j*8);g.beginPath();g.arc(56+911*frac(j*.733),462*frac(j*.412),4+8*frac(j*.316),0,tau);g.stroke();}
+ }else if(kind==='band'){
+  for(let i=0;i<26;i++){
+   const x=41*i;g.fillStyle=i%2?'rgba(70,12,34,.3)':'rgba(252,139,67,.18)';g.fillRect(x,0,23,576);
+   g.fillStyle='#ffdb89';g.beginPath();g.arc(x+12,17+72*Math.abs(Math.sin(i*.36)),6,0,tau);g.fill();
+  }
+  for(let j=0;j<3;j++){
+   g.fillStyle='#631a37';g.strokeStyle='#f5b74d';g.lineWidth=6;
+   g.beginPath();g.arc(170+j*341,-32,164,0,Math.PI);g.stroke();g.fill();
+  }
+ }else if(kind==='planet'){
   g.strokeStyle='#e1bd70';g.lineWidth=1.6;
   for(const r of [125,149,171,256,263,276]){
    g.beginPath();g.arc(512,310,r,0,tau);g.stroke();
@@ -35,14 +57,27 @@ function screenPrint(kind,track){
   }
  }else{
   g.fillStyle=kind==='winter'?'#ffcd77':'#ffefbc';
-  g.beginPath();g.arc(kind==='railsky'?604:435,132,kind==='winter'?83:58,0,tau);g.fill();
+  if(raining){
+   // A second print inside the same folding frame. Overlapping washi
+   // edges leave a thread of warm light between the hill and the clouds.
+   for(let j=0;j<3;j++){
+    g.fillStyle=['#2c4264','#385877','#56758b'][j];
+    g.beginPath();g.moveTo(0,170-j*39);
+    for(let i=0;i<=32;i++)g.lineTo(i*32,149-j*37+23*Math.cos(.27*i+j*1.78)+7*Math.sin(i*.98));
+    g.lineTo(1024,0);g.lineTo(0,0);g.closePath();g.fill();
+   }
+   g.strokeStyle='#d9b885';g.lineWidth=4;g.globalAlpha=.82;
+   g.beginPath();g.moveTo(156,212);g.lineTo(496,212);g.lineTo(638,216);g.stroke();g.globalAlpha=1;
+  }else{
+   g.beginPath();g.arc(kind==='railsky'?604:kind==='fair'?617:435,132,kind==='winter'?83:kind==='fair'?37:58,0,tau);g.fill();
+  }
   for(let k=0;k<3;k++){
    g.fillStyle=[f,'#273e58','#1d3746'][k];g.globalAlpha=.68;
    g.beginPath();g.moveTo(0,576);
    for(let x=0;x<=1040;x+=32)g.lineTo(x,296+k*78+54*Math.cos(.015*x+k*4.5)+22*Math.sin(.029*x+k));
    g.lineTo(1024,576);g.fill();
   }
-  g.strokeStyle='#ffe5ad';g.lineCap='round';g.globalAlpha=.56;
+  g.strokeStyle=raining?'#aecbd4':'#ffe5ad';g.lineCap='round';g.globalAlpha=raining?.29:.56;
   for(let i=0;i<9;i++){g.lineWidth=4+2*(i%3);g.beginPath();const x=14+i*111,y=90+(i*71)%203;g.moveTo(x,y);g.lineTo(x+76+i%4*39,y);g.stroke();}
  }
  g.globalAlpha=.09;for(let i=0;i<4000;i++){
@@ -77,7 +112,7 @@ function house(b,x,y,z,s,tone,roof){
 // Inlays stay flat on the deck. Only the items above them fold up.
 function floorInlay(parent,node,kind){
  const garden=kind==='garden',dark=kind==='planet';
- const c=garden?'#396553':dark?'#102746':kind==='winter'?'#738eab':'#194563';
+ const c=({firefly:'#113359',balloon:'#527653',fair:'#512f44',band:'#462137',reef:'#0b3852',mill:'#207393'})[kind]||(garden?'#396553':dark?'#102746':kind==='winter'?'#738eab':'#194563');
  node(parent,b=>{
   const rim=(x,y,z,w,d,color)=>b.box(x,y,z,w,.024,d,color);
   const base=[[-1.72,.26],[1.72,.26],[3.60,2.35],[3.60,5.28],[-3.96,5.28],[-3.96,2.67]];
@@ -276,7 +311,7 @@ function orrery({root,node,stamp}){
   for(let i=0;i<22;i++)stamp(sparks,i,-3.2+6.4*frac(i*.618),1.24+frac(i*.53)*3.35,1.94+i%4*.2,.57+.46*Math.sin(t*2.3+i*2.9),t*.3+i);
  };
 }
-const plays={railsky:express,winter:village,garden:orchard,planet:orrery};
+const plays={...scenesA,...scenesB,railsky:express,winter:village,garden:orchard,planet:orrery};
 export function createDrawerScenes(drawer,track,paper){
  const cache=new Map();
  const mat=track(new T.MeshBasicMaterial({map:paper||null,vertexColors:true,side:T.DoubleSide,toneMapped:false}));
@@ -291,14 +326,37 @@ export function createDrawerScenes(drawer,track,paper){
    const root=joint(base);
    floorInlay(base,kit.node,kind);
    root.name='Koyoi cut-paper stage '+kind;
-   const update=build({root,...kit});
-   cache.set(kind,{root,base,update,kind,print:screenPrint(kind,track)});
+   const update=build({root,...kit,mountain,fir,house});
+   cache.set(kind,{root,base,update,kind,clear:screenPrint(kind,track)});
   }
   active=cache.get(kind);active.base.visible=true;
+  const wet=pose.showers&&['mill','garden','fair','winter','firefly','balloon'].includes(kind);
+  if(wet&&!Object.hasOwn(active,'overcast')){
+   active.overcast=screenPrint(kind,track,true);
+   const kit=paperKit(track,mat,'effect.wing.drizzle');
+   active.drops=kit.node(active.root,b=>b.line(-.015,-.10,.015,.10,0,.023,'#bbd9e2'),47);
+   active.drops.name='Rain in the wings';active.placeDrop=kit.stamp;
+  }
+  active.print=wet?active.overcast:active.clear;
+  if(active.drops)active.drops.visible=!!wet;
   const up=pose.strips[0];
   active.root.visible=up>.001;
   active.root.rotation.x=(1-up)*Math.PI*.46;
-  if(active.root.visible)active.update(Math.max(0,pose.age-3.24));
+  if(active.root.visible){
+   const t=Math.max(0,pose.age-3.24);
+   const action=pose.accent??(.5+.5*Math.cos(t*3.33));
+   active.update(t,action,pose.scoreTime);
+   if(wet){
+    // Two parallax layers. Drops taper at the waterline and enter
+    // only after the frame has opened. The hinges hide them on exit.
+    for(let i=0;i<47;i++){
+     const n=frac(i*.418103),u=frac(t*(.55+.40*n)+i*.7221);
+     active.placeDrop(active.drops,i,(frac(i*.61804)-.5)*6.58+.54*(.5-u),
+      .08+(1-u)*4.89,i%3===0?4.43:1.61,
+      (.70+.61*n)*ease(t/.37)*ease(u/.079)*ease((1-u)/.13));
+    }
+   }
+  }
   return active;
  }
  return {frame,active:()=>active};

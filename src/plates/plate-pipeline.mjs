@@ -8,6 +8,30 @@ import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 const FINAL_FS=/* glsl */`precision highp float;
 uniform sampler2D tColor,tDepth,tLut;uniform vec2 res;uniform float near,far,focusZ,band,bandNear,dofPerUnit,dofMax,dofOn,exposure,dither,sharpBelow,clampBelow,frontFrom,frontTo;uniform int lutNearest,showCoc;uniform mat4 camWorld;uniform vec4 camBox;uniform vec3 frontAxis;
 varying vec2 vUv;
+// Both contributions use the visible surface position, reconstructed from
+// the same depth buffer as the painted houses, real actors and paving.
+uniform vec4 leadA,leadB;
+vec2 sideLight(vec3 w,vec4 actor){
+ if(actor.w<=0.)return vec2(0.);
+ vec3 d=w-actor.xyz;
+ vec3 axis=vec3(-.64,1.,-.23);
+ vec2 foot=d.xz-axis.xz*clamp(d.y-.48,0.,1.6);
+ vec2 slope=vec2(dot(foot,vec2(.91,.414))*.64,dot(foot,vec2(-.414,.91)));
+ float reach=1.-smoothstep(.03,1.83,dot(slope,slope));
+ float pool=reach*smoothstep(-.68,-.13,d.y)*(1.-smoothstep(1.68,2.3,d.y));
+ // Integrate a soft slant of dust in the light. Foreground roofs occlude
+ // it. No screen sprite, hard edge or light painted across the scenery.
+ vec3 eye=camWorld[2].xyz;
+ vec3 projected=axis-eye*dot(axis,eye);
+ float h=dot(projected,d)/max(.1,dot(projected,projected));
+ vec3 nearest=d-h*axis;
+ float z=dot(nearest,eye);
+ float width=max(.20,1.13-h*.155);
+ vec3 normal=nearest-eye*z;
+ float haze=(1.-smoothstep(.035,1.05,dot(normal,normal)/(width*width)))
+   *smoothstep(.25,1.24,h)*(1.-smoothstep(2.15,5.9,h))*(1.-smoothstep(-.25,.81,z));
+ return actor.w*vec2(pool,haze);
+}
 float viewZ(vec2 uv){return near+texture2D(tDepth,uv).r*(far-near);}
 // PL5: in FRONT of the plaza the rails, tram and station (the nearest, most detailed things) stay sharp; the far back
 // and the rim plants at the very front edge still soften. Without a front gate (frontTo<=frontFrom) bandNear is used.
@@ -43,7 +67,19 @@ void main(){
   c=acc/wsum;
  }
  c*=exposure;
+ float veil=0.,house=0.;
+ if((leadA.w+leadB.w)>.001 && vUv.y>clampBelow){
+  vec3 w=(camWorld*vec4(mix(camBox.x,camBox.y,vUv.x),mix(camBox.z,camBox.w,vUv.y),-zc,1.)).xyz;
+  vec2 light=max(sideLight(w,leadA),sideLight(w,leadB));
+  float k=max(leadA.w,leadB.w);
+  c*=vec3(1.)-k*vec3(.22,.195,.154)+light.x*vec3(.82,.62,.34);
+  veil=light.y;
+  house=.115*k*(1.-smoothstep(.0,.9,light.x))*(1.-.55*light.y);
+ }
  vec3 o=lut(c)+(ign(gl_FragCoord.xy)-.5)/255.*dither;
+ // Ivory on dust, exposed by the lens. Suppress it on bright fabric.
+ o*=1.-house*smoothstep(.17,.64,max(o.r,max(o.g,o.b)));
+ o+=veil*vec3(.375,.307,.181)*(1.-clamp(o,0.,1.));
  // Compress the upper shoulder in display space. The hue and all middle
  // values survive, including the blue fill between warm lanterns.
  float peak=max(o.r,max(o.g,o.b));
@@ -70,7 +106,7 @@ export function createPlatePipeline({renderer,lut}){
  target.texture.name='plate scene (linear)';
  const bloom=new UnrealBloomPass(new THREE.Vector2(size.x,size.y),.32,.35,3.2);
  const final=new FullScreenQuad(new THREE.ShaderMaterial({
-  uniforms:{tColor:{value:target.texture},tDepth:{value:depthTexture},tLut:{value:lut},res:{value:size.clone()},near:{value:.1},far:{value:200},
+  uniforms:{leadA:{value:new THREE.Vector4(0,0,0,0)},leadB:{value:new THREE.Vector4(0,0,0,0)},tColor:{value:target.texture},tDepth:{value:depthTexture},tLut:{value:lut},res:{value:size.clone()},near:{value:.1},far:{value:200},
    focusZ:{value:40},band:{value:1.6},bandNear:{value:1.6},dofPerUnit:{value:2.2},dofMax:{value:7},dofOn:{value:1},exposure:{value:1},dither:{value:1},lutNearest:{value:0},showCoc:{value:0},sharpBelow:{value:-1},clampBelow:{value:-1},frontFrom:{value:0},frontTo:{value:0},camWorld:{value:new THREE.Matrix4()},camBox:{value:new THREE.Vector4()},frontAxis:{value:new THREE.Vector3()}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FINAL_FS,depthTest:false,depthWrite:false}));
  const u=final.material.uniforms;
@@ -88,7 +124,8 @@ export function createPlatePipeline({renderer,lut}){
   try{draw();}finally{renderer.autoClear=auto;}
   if(bloomOn&&bloom.strength>0){bloom.render(renderer,null,target,0,false);}
   u.near.value=camera.near;u.far.value=camera.far;
-  if(camera.isOrthographicCamera){u.camWorld.value.copy(camera.matrixWorld);u.camBox.value.set(camera.left/camera.zoom,camera.right/camera.zoom,camera.bottom/camera.zoom,camera.top/camera.zoom);}
+  if(camera.isOrthographicCamera){u.camWorld.value.copy(camera.matrixWorld);const m=camera.projectionMatrixInverse.elements;
+   u.camBox.value.set(m[12]-m[0],m[12]+m[0],m[13]-m[5],m[13]+m[5]);}
   renderer.setRenderTarget(out);final.render(renderer);
   renderer.setRenderTarget(prev);renderer.setClearColor(cc,ca);
  }

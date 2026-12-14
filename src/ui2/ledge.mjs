@@ -435,6 +435,18 @@ export function createLedge(){
  plate.addEventListener('click',()=>doSubmit());q('.k2-slot__lip')?.addEventListener('click',()=>doSubmit());   // UI5b: the lip (above the paper) is the slot's click target
  strip.addEventListener('pointerdown',e=>{if(e.target!==input&&!input.disabled){e.preventDefault();input.focus({preventScroll:true});}});
 
+ // Try disables itself for a performance, leaving focus on the page.
+ // Enter can play the next visible line without refocusing the tape.
+ if(plates)document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.defaultPrevented||e.repeat||e.isComposing||e.keyCode===229||
+     e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||input.dataset.composing||input.disabled||
+     !ready||locked()||tapeIn||!drawer.hidden||!root.classList.contains('pc-tape-ready')||
+     root.classList.contains('k2-film-on')||root.classList.contains('pc-band-off'))return;
+  const a=document.activeElement;
+  if(a&&a!==document.body&&a!==document.documentElement&&a.tagName!=='CANVAS')return;
+  if(!input.value.trim()&&!hintShown)return;
+  e.preventDefault();doSubmit();
+ });
  // One unmodified Tab accepts the visible example. The very next Tab
  // advances normally. An edited example immediately becomes free text.
  if(plates)document.addEventListener('keydown',e=>{

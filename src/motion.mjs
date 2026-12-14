@@ -1,4 +1,6 @@
 import {holdGroundAnimal,forbidden} from './stage-clearance.mjs';
+import {settleAboveStation} from './roof-flight.mjs';
+import {bridgeSwim} from './duck-passage.mjs';
 import {wishFlight} from './wish-scenery.mjs';
 import {advanceMusicFox,musicRoaming} from './music-circle.mjs';
 import {avoidBoat} from './boat-world.mjs';
@@ -58,6 +60,7 @@ export function advanceMovers(s,activities,dt,nav=null,requestGesture=()=>{}){fo
  const override=s.objectControls?.[id];const desired=wantsRest&& !override||aheadBlocked||(m.blocked&&m.clearTime<.7)?0:override?override.value:feeding?.12:1;m.speed=clamp(m.speed+clamp(desired-m.speed,-.9*dt,.55*dt),0,1);
  const clock=(m.clock+dt*m.speed)%clip.duration,candidate=sampleClip(clip,clock);const blocked=ground&&(nearActor(candidate.p)||Object.entries(s.movers).some(([other,b])=>other!==id&&['creature_walk','ride'].includes(activities.clips[other].motion)&&Math.hypot(candidate.p[0]-b.p[0],candidate.p[1]-b.p[1])<radius+(activities.clips[other].radius||.5)+.04));
  m.strideWeight+=((blocked?0:Math.min(1,m.speed/.55))-m.strideWeight)*Math.min(1,dt*7);m.blocked=blocked||aheadBlocked;m.wait=m.blocked?m.wait+dt:0;m.intent=feeding?'nibble':blocked||aheadBlocked?'yield':wantsRest?(clip.motion==='creature_walk'?'sniff':'rest'):clip.motion;
+ if(!blocked && clip.motion==='swim')bridgeSwim(s,id,m,candidate,dt);
  if(!blocked && clip.motion==='fly'){
   const arc=wishFlight(s,id),prior=m.wishOffset||[0,0,0];
   if(arc||m.wishOffset){
@@ -69,6 +72,15 @@ export function advanceMovers(s,activities,dt,nav=null,requestGesture=()=>{}){fo
    candidate.yaw=m.yaw+clamp(Math.atan2(Math.sin(desiredYaw-m.yaw),Math.cos(desiredYaw-m.yaw)),-dt*2.6,dt*2.6);
    for(let k=0;k<3;k++)candidate.p[k]+=offset[k];
    if(!arc&&Math.hypot(...offset)<.002)delete m.wishOffset;else m.wishOffset=offset;
+  }
+  settleAboveStation(s,id,m,candidate,dt);
+  const visit=s.inputSession;
+  if(id==='bird.paper_bird_0'&&m.roofPass?.u>.73&&visit?.moment==='eaves'&&
+    visit.phase==='running'&&!visit.wavedAtStation&&!visit.scoped){
+   visit.wavedAtStation=true;
+   const watcher='resident.station_attendant';
+   if(s.residents?.[watcher]&&!s.residentActions?.[watcher]?.queuedByUser)
+    requestGesture(watcher,'watch_sky');
   }
  }
  if(!blocked){m.distance+=Math.hypot(m.p[0]-candidate.p[0],m.p[1]-candidate.p[1]);m.clock=clock;Object.assign(m,candidate);}else m.speed=Math.max(0,m.speed-.9*dt);

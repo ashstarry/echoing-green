@@ -1,3 +1,4 @@
+import {FIREWORK_BURSTS} from './firework-score.mjs';
 import {createDrawerScenes} from './plates/drawer-scenes.mjs';
 import {paperKit} from './plates/paper-props.mjs';
 import {cabinetEast} from './cabinet-outline.mjs';
@@ -171,7 +172,7 @@ export function waveMotion(i,age,slide){
   heave:.019+.137*crest+.039*Math.cos(b),rise:.205*Math.sin(a)+.082*Math.cos(b)};
 }
 export function createFarSeaView({scene,camera,support=null}){
- let rig=null,glide=null,lastGlide=null;const live={inFrame:0};
+ let rig=null,glide=null,lastGlide=null,scoreTime=null;const live={inFrame:0};
  const R=new T.Vector3(),U=new T.Vector3(),F=new T.Vector3();
  function basis(){camera.updateMatrixWorld(true);camera.matrixWorld.extractBasis(R,U,F);}
  function build(){
@@ -327,7 +328,8 @@ export function createFarSeaView({scene,camera,support=null}){
   // The glide: camera right (and up) by the page's pan distance, eased by the piece's pan beat. Zero without a piece.
   const pan=p?farSeaPose(p,s.time).pan:0;
   if(glide){basis();const {dx,dy}=seaPan({left:camera.left,right:camera.right,top:camera.top,bottom:camera.bottom});
-   const v=new T.Vector3().addScaledVector(R,dx*pan).addScaledVector(U,dy*pan);if(!lastGlide||lastGlide.distanceToSquared(v)>1e-10){glide(v);lastGlide=v;}}
+   const space=p?.support&&camera.zoom<1?(camera.right-camera.left)*.5*(1/camera.zoom-1):0;
+   const v=new T.Vector3().addScaledVector(R,Math.max(0,dx*pan-space)).addScaledVector(U,dy*pan);if(!lastGlide||lastGlide.distanceToSquared(v)>1e-10){glide(v);lastGlide=v;}}
   if(!p){if(rig)rig.root.visible=false;frontAt(0);return;}
   if(!rig)rig=build();
   const r=rig,t=s.time,pose=farSeaPose(p,t),W=WING;
@@ -337,6 +339,22 @@ export function createFarSeaView({scene,camera,support=null}){
   // Screen lifts from lying forward to upright, then the side panels swing open toward the room.
   r.screen.rotation.x=(1-pose.screen)*Math.PI/2;
   const open=W.screen.open;for(const w of r.wings){const fold=Math.PI;const phi=open+(1-pose.unfold)*(fold-open);w.g.rotation.y=w.side<0?phi:-phi;}
+  if(p.support){
+   // A co-performance borrows the town's rhythm, never another player.
+   const lead=p.lead;
+   const phase=t-(s.inputSession?.activeAt??p.start);
+   const beat=lead==='bon_dance'?96:lead==='music'?76:lead==='market'?80:70;
+   pose.accent=Math.pow(.5+.5*Math.cos(phase*beat*tau/60),4);
+   if(lead==='fireworks'&&s.festivalUntil>t){
+    const age=t-s.festivalStarted;
+    pose.accent=FIREWORK_BURSTS.reduce((v,b)=>Math.max(v,Math.exp(-Math.pow((age-b)/.26,2))),0);
+   }
+   if(lead==='umbrella_bloom'){
+    pose.showers=true;
+    pose.accent=Math.max(pose.accent,s.eventWeather?.rain||0);
+   }
+  }
+  if(p.sea?.variant==='band')pose.scoreTime=scoreTime?.('band')??null;
   const play=r.shows.frame(p.sea?.variant,pose);
   r.deckMat.color.set(play?'#fff1d5':'#408dd1');
   const sky=skyOf(s),print=play?.print||r.papers[sky];
@@ -435,5 +453,5 @@ export function createFarSeaView({scene,camera,support=null}){
   for(const t of r.resources)if(t?.isTexture)renderer.initTexture?.(t);
   try{await renderer.compileAsync?.(r.root,camera,scene);}finally{r.root.visible=false;}
  }
- return {frame,warm,ids:farSeaIds,onGlide:fn=>{glide=fn;lastGlide=null;},state:()=>rig?{visible:rig.root.visible,drawer:rig.drawer.position.x}:null,rig:()=>rig};
+ return {frame,warm,ids:farSeaIds,onScore:clock=>{scoreTime=clock;},onGlide:fn=>{glide=fn;lastGlide=null;},state:()=>rig?{visible:rig.root.visible,drawer:rig.drawer.position.x}:null,rig:()=>rig};
 }

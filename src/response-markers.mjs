@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {createPavingSupport} from './foot-support.mjs';
 import {actionSubjects,subjectAlpha} from './action-subjects.mjs';
+import {smallWish} from './small-wish.mjs';
 import {createResponseSignals,responseGlowAlpha,GLOW_SECONDS,MAX_GLOWS} from './response-signals.mjs';
 const supported=new Set(['animal','duck','fish','boat','bicycle','parked_bicycle','tram','windmill','door','plant','tree','water_lantern']);
 export function createResponseMarkers({scene,entities,parts=new Map(),registry={entities:[]},nav}){
@@ -44,14 +45,15 @@ export function createResponseMarkers({scene,entities,parts=new Map(),registry={
   point.y+=base.offset+.012;if(id==='animal.garden_fox'&&s.movers?.[id]){const floor=paving?.highest([point.x-.12,point.x+.12,-point.z-.12,-point.z+.12]);point.y=floor===null||floor===undefined||Math.abs(floor-s.movers[id].p[2]-.03)>.18?s.movers[id].p[2]+.042:floor+.012;}const kind=id.startsWith('animal.duck_')?'duck':rows.get(id)?.kind;if(['fish','duck','water_lantern'].includes(kind))point.y=Math.max(point.y,.64);return base;
  }
  function visible(id,s){if(['inside','enter'].includes(s.diners?.[id]?.phase))return false;if(s.passengers?.[id]?.phase==='riding')return false;let root=entities.get(id);for(let o=root;o;o=o.parent)if(!o.visible)return false;return !!root;}
- return{setEnabled(value){enabled=!!value;},request(id,action,key){signals.request(id,action,key);},frame(s){
+ return{setEnabled(value){enabled=!!value;},request(id,action,key){signals.request(id,action,key);},frame(s,litCast=false){
   material.uniforms.time.value=s.time;
   if(s.time<lastTime)marks.clear();lastTime=s.time;const subjects=actionSubjects(s),busy=['running','closing'].includes(s.inputSession?.phase);
   for(const signal of signals.collect(s)){const id=resolve(signal.id,s);if(!busy&&id&&!marks.has(id)&&marks.size<MAX_GLOWS)marks.set(id,{start:signal.time});}
   for(const raw of subjects){const id=resolve(raw,s);if(!id)continue;let m=marks.get(id);if(!m)marks.set(id,m={start:s.time});m.activeAt=s.time;m.subject=true;}
   if(busy)for(const[id,m]of marks)if(!m.subject)marks.delete(id);
   for(const l of spots)l.intensity=0;let spot=0;
-  let i=0;for(const[id,m]of marks){const age=s.time-m.start,after=s.time-(m.activeAt??m.start);if((m.subject?after>1.4:age>=GLOW_SECONDS)||!entities.has(id)){marks.delete(id);continue;}const alpha=m.subject?subjectAlpha(age,s.time)*Math.max(0,1-after/1.4):responseGlowAlpha(age);if(alpha<=0||!visible(id,s))continue;const root=entities.get(id),bounds=support(id,root,s);if(m.subject&&spot<spots.length){spots[spot].position.copy(point).add(new THREE.Vector3(-.28,1.15,.35));spots[spot].intensity=Math.min(.62,alpha*1.8);spot++;}dummy.position.copy(point);dummy.rotation.set(0,0,0);dummy.scale.set(bounds.width,1,bounds.depth);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);alphas.setX(i,alpha);i++;}
+  const lit=litCast&&!!smallWish(s);
+  let i=0;for(const[id,m]of marks){const age=s.time-m.start,after=s.time-(m.activeAt??m.start);if((m.subject?after>1.4:age>=GLOW_SECONDS)||!entities.has(id)){marks.delete(id);continue;}const alpha=m.subject?subjectAlpha(age,s.time)*Math.max(0,1-after/1.4):responseGlowAlpha(age);if(alpha<=0||!visible(id,s)||lit&&m.subject)continue;const root=entities.get(id),bounds=support(id,root,s);if(m.subject&&spot<spots.length){spots[spot].position.copy(point).add(new THREE.Vector3(-.28,1.15,.35));spots[spot].intensity=Math.min(.62,alpha*1.8);spot++;}dummy.position.copy(point);dummy.rotation.set(0,0,0);dummy.scale.set(bounds.width,1,bounds.depth);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);alphas.setX(i,alpha);i++;}
   mesh.count=i;mesh.visible=enabled&&i>0;mesh.instanceMatrix.needsUpdate=true;alphas.needsUpdate=true;
  },snapshot:()=>[...marks.keys()],diagnostics:()=>({appearance:'paper-petals',enabled,subjects:[...marks].map(([id,m])=>({id,...m})),count:mesh.count,alpha:Array.from(alphas.array).slice(0,mesh.count),points:Array.from({length:mesh.count},(_,i)=>{const m=new THREE.Matrix4();mesh.getMatrixAt(i,m);return new THREE.Vector3().setFromMatrixPosition(m).toArray();})}),resources:()=>({geometry:1,material:1,maxInstances:MAX_GLOWS,unshadowedLights:2})};
 }

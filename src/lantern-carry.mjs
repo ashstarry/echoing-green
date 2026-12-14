@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {LANTERN_STICK,LANTERN_CARRY,lanternHookPath} from './lantern-scene.mjs';
+import {LANTERN_STICK,LANTERN_CARRY,lanternHookPath,lampExtension} from './lantern-scene.mjs';
 // One pose of a station lamp's carrying stick, shared by the arm (neighborhood-view, which puts the carrier's hand on
 // `grip`) and the lamp itself (lantern-view, which draws the stick from `grip` along `dir` and hangs the lamp from its
 // tip). Both read the same function of the carrier's root and the step's progress, so the hand really closes on the
@@ -12,10 +12,15 @@ function onHook(c,off){
  const S=LANTERN_STICK,top=c.anchor[2]+S.cord+S.length;
  return {grip:v().set(c.anchor[0]+off[0],top-S.grip+off[2],-(c.anchor[1]+off[1])),dir:DOWN.clone()};
 }
-function carried(root,scale){
+function carried(root,lift=0){
  const grip=root.localToWorld(v().fromArray(LANTERN_CARRY.grip));
  const q=root.getWorldQuaternion(new THREE.Quaternion());
- return {grip,dir:v().fromArray(LANTERN_CARRY.dir).normalize().applyQuaternion(q)};
+ const dir=v().fromArray(LANTERN_CARRY.dir).normalize();
+ if(lift>0){
+  const k=lampExtension(lift);
+  dir.x*=k;dir.z*=k;dir.y=Math.sqrt(Math.max(0,1-dir.x*dir.x-dir.z*dir.z));
+ }
+ return {grip,dir:dir.applyQuaternion(q)};
 }
 // Between hanging on the stand and the carry, the lamp itself moves only a little (up about .2, a few centimetres
 // sideways): the stick turns about its tip, from hanging straight down above the lamp to pointing forward and up from
@@ -29,7 +34,7 @@ function blend(a,b,u){
 // action: 'hook' (hanging on the stand), 'take', 'place', or anything else for carried. f = 0..1 through the step.
 // `reach` is how far the hand has gone to the stick (0 = still at the side, 1 = closed on it). `elbowOut` (0..1) turns
 // the elbow out to the side while the stick hangs upright, so the forearm comes in level and square to the stick.
-export function lanternStickPose(c,root,action,f){
+export function lanternStickPose(c,root,action,f,lift=0){
  if(action==='hook')return {...onHook(c,[0,0,0]),reach:0,held:false,elbowOut:1};
  if(action==='take'){
   if(f<.3)return {...onHook(c,[0,0,0]),reach:ease(f/.3),held:f>.27,elbowOut:1};
@@ -38,11 +43,11 @@ export function lanternStickPose(c,root,action,f){
  }
  if(action==='place'){
   const low=onHook(c,lanternHookPath(c,'place',.66).off);
-  if(f<.45)return {...blend(carried(root),low,ease(f/.45)),reach:1,held:true,elbowOut:ease(f/.45)};
+  if(f<.45)return {...blend(carried(root,lift),low,ease(f/.45)),reach:1,held:true,elbowOut:ease(f/.45)};
   if(f<.7){const path=lanternHookPath(c,'place',.66+.34*(f-.45)/.25);return {...onHook(c,path.off),reach:1,held:true,elbowOut:1};}
   return {...onHook(c,[0,0,0]),reach:1-ease((f-.7)/.3),held:f<.73,elbowOut:1};
  }
- return {...carried(root),reach:1,held:true,elbowOut:0};
+ return {...carried(root,lift),reach:1,held:true,elbowOut:0};
 }
 // How far through its step a lamp job is (0..1). If the job is called off while the stick is still being taken off
 // its peg, the take runs backwards in a third of a second: the stick goes back onto the peg and the hand lets go,

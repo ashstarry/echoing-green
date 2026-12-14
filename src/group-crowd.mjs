@@ -105,6 +105,15 @@ export function advanceGroupCrowd(s,nav,dt){
   if(c.intentKey!==(e?.id||'')+':'+home){c.intentKey=(e?.id||'')+':'+home;c.relocations=0;c.bestRemaining=D(a.p,target);c.goalProgressAt=s.time;c.direction=null;c.passUntil=0;c.watchAt=s.time;c.watchP=a.p.slice();c.watchDistance=a.walked;c.waitFor=[];}
   if(c.goal!==goal){c.bestRemaining=D(a.p,target);c.goalProgressAt=s.time;c.waitFor=[];c.direction=null;c.passUntil=0;c.watchAt=s.time;c.watchP=a.p.slice();c.watchDistance=a.walked;}
   if(D(a.p,target)<(c.bestRemaining??Infinity)-.08){c.bestRemaining=D(a.p,target);c.goalProgressAt=s.time;}
+  // Tiny sideways steps can reset the ordinary blocked timer for a lamp
+  // carrier without getting any closer. Count real progress along the route.
+  if(a.interactionLock&&s.time-c.goalProgressAt>1.5&&holdsStationLamp(s,a.id)){
+   c.lampStuck=Math.max(c.lampStuck||0,1.4);
+   if(s.time>=(c.lampRoomAt||0)){
+    c.passUntil=0;c.route=[];c.lampRoomAt=s.time+1.36;
+    const hand=carriedLampAt(a,a.p);makeRoom(s,nav,a,[hand[0],hand[1],a.p[2]]);
+   }
+  }
   const settle=(face=true)=>{a.actualSpeed=0;a.speed=0;a.crowdV=[0,0];a.mode='yield';a.path=[goal];a.gaitWeight+=(0-a.gaitWeight)*Math.min(1,dt*10);a.turnVelocity=0;if(face&&Number.isFinite(c.aheadYaw))steer(s,a,c.aheadYaw,dt,1.6);};
   if(!cue&&e?.kind!=='music'&&!a.interactionLock&&a.courtesyDestination===undefined&&!home&&e&&['gather','active'].includes(e.phase)&&s.time-(c.goalProgressAt||0)>2.5&&(c.relocations||0)<1&&s.time>=(c.relocationCheckAt||0)){
    c.relocationCheckAt=s.time+1.2;
@@ -157,11 +166,12 @@ export function advanceGroupCrowd(s,nav,dt){
     !holdsStationLamp(s,a.id)&&(!s.setPiece||s.setPiece.kind==='bloom')&&e.kind!=='music'&&!home;
   const baseSpeed=cruise*(careful?readStreet(s,a,people,yaw,cruise,D(a.p,target),dt):1);
   const pass=careful&&a.socialPass?.until>s.time?a.socialPass:null;
+  const mindFox=a.interactionLock&&(e?.kind==='spring'||holdsStationLamp(s,a.id));
   let best=null;
   for(const offset of [0,.30,-.30,.60,-.60,.95,-.95,1.3,-1.3,Math.PI/2,-Math.PI/2])for(const factor of [1,.55]){
    if(c.passUntil>s.time&&Math.abs(offset)>.2&&Math.sign(offset)!==c.passSide)continue;
    const theta=yaw+offset,alignment=Math.max(.08,Math.cos(theta+Math.PI/2-a.steerYaw)),velocity=[Math.cos(theta)*baseSpeed*factor*alignment,Math.sin(theta)*baseSpeed*factor*alignment],p=[a.p[0]+velocity[0]*dt,a.p[1]+velocity[1]*dt,a.p[2]],probeTime=Math.min(.22,D(a.p,next)/baseSpeed),probe=[a.p[0]+velocity[0]*probeTime,a.p[1]+velocity[1]*probeTime,a.p[2]],n=nodeAt(nav,p),nn=nodeAt(nav,probe);if(!ringStep(s.setPiece,a.id,a.p,p)||!theatreStep(s.setPiece?.theatre,a.p,p)||n===undefined||nn===undefined||graph.components[n]!==graph.components[a.node]||Math.abs(nav.nodes[n][2]-a.p[2])>.17||(!moverClear(p)&&moverClear(a.p)))continue;
-   if(a.interactionLock&&e?.kind==='spring'){
+   if(mindFox){
     const fox=s.movers['animal.garden_fox'];
     if(fox&&D(fox.p,p)<1.25){
      const after=foxSeparation(fox.p,fox.yaw,p);

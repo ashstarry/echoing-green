@@ -71,7 +71,7 @@ export function createFollowSpot({scene,entities}){
   const only=kind==='only',small=kind==='small';
   // A low lantern: it lights the people and the ground around them, never the canopy or roof above.
   // (small: a pool of about SMALL_SPOT_RADIUS around the participants, from a little higher)
-  light.angle=only?.46:small?Math.atan(SMALL_SPOT_RADIUS/SPOT_HIGH):.62;const w=s.dayWeights||{dusk:1},sky=(w.night||0)+.85*(w.dusk||0)+.75*(w.dawn||0)+.6*(w.day||0);const tea=s.inputSession?.staging?.show==='tea';light.color.setHex(tea?0xffb262:0xffc684);light.intensity=alpha*(only?3:small?SMALL_SPOT_GAIN:tea?8:6)*sky;light.visible=true;
+  light.angle=only?.46:small?Math.atan(SMALL_SPOT_RADIUS/SPOT_HIGH):.62;const w=s.dayWeights||{dusk:1},sky=(w.night||0)+.85*(w.dusk||0)+.75*(w.dawn||0)+.6*(w.day||0);const tea=s.inputSession?.staging?.show==='tea';light.color.setHex(tea?0xffb262:0xffc684);light.intensity=alpha*(only?3:small?SMALL_SPOT_GAIN*(.39+.38*ease((s.time-s.inputSession.activeAt-2.2)/2)):tea?8:6)*sky;light.visible=true;
   const hgt=small?SPOT_HIGH:2.15;light.position.set(at.x+.12,at.y+hgt,at.z+.22);target.position.set(at.x,at.y,at.z);target.updateMatrixWorld();
   return alpha;
  },state:()=>({alpha,at:at.toArray().map(v=>+v.toFixed(2))})};

@@ -1,3 +1,4 @@
+import {streetDistance} from './errand-distance.mjs';
 import {wishSpeed} from './ensemble.mjs';
 import {recentParticipationPenalty} from './wish-memory.mjs';
 import {rainingAt} from './local-cloud.mjs';
@@ -11,7 +12,7 @@ export function ensureCraft(s){return s.craftWorld??={next:1,jobs:[],props:[],to
 export function craftProp(s,id){return ensureCraft(s).props.find(p=>p.id===id);}
 function nearest(nav,p,used=[]){const g=navigationGraph(nav),main=g.components[nav.actors[0].entry.at(-1)];return nav.nodes.map((q,i)=>({i,p:q,d:D(p,q)})).filter(x=>g.components[x.i]===main&&!nav.noStopping.has(x.i)&&used.every(n=>D(x.p,nav.nodes[n])>.68)).sort((a,b)=>a.d-b.d)[0]?.i;}
 function release(s,j,e){const a=s.actors.find(a=>a.id===j.actor);delete s.residents[j.actor]?.craftLock;if(!a||a.interactionLock!==j.id)return;delete a.interactionLock;delete a.interactionLook;delete a.interactionStand;delete a.interactionTask;delete a.interactionDestination;if(e?.id===j.context.eventId)delete e.slots[a.id];a.reservation=null;a.path=[];a.target=null;a.taskRevision=-1;a.wait=.5;if(s.residentActions[j.actor])s.residentActions[j.actor].nextAt=s.time+1.5;}
-function lock(s,j,e,key){const a=s.actors.find(a=>a.id===j.actor);s.residents[j.actor].craftLock=j.id;if(!a||j.context.fixed)return;const node=j.context[key+'Node'];if(node===undefined)return;a.interactionLock=j.id;a.interactionTask=['approach','carry','pair_walk'].includes(interactionStep(j)?.action)?'stroll':'inspect';a.interactionLook=(key==='supply'?j.context.supplyLook:j.context.look).slice();a.interactionDestination=node;a.reservation=node;a.manualActivity=null;a.localActionUntil=0;e.slots[a.id]=node;}
+function lock(s,j,e,key){const a=s.actors.find(a=>a.id===j.actor);s.residents[j.actor].craftLock=j.id;if(!a||j.context.fixed)return;const node=j.context[key+'Node'];if(node===undefined)return;a.interactionLock=j.id;a.interactionTask=['approach','carry','pair_walk'].includes(interactionStep(j)?.action)?'stroll':'inspect';if(a.interactionTask==='stroll')delete a.interactionStand;a.interactionLook=(key==='supply'?j.context.supplyLook:j.context.look).slice();a.interactionDestination=node;a.reservation=node;a.manualActivity=null;a.localActionUntil=0;e.slots[a.id]=node;}
 export function addCraftProp(s,type,owner,anchor,extra={}){const w=ensureCraft(s);const p={id:'craft-'+w.next++,type,owner,author:owner,location:'supply',anchor:anchor.slice(),source:anchor.slice(),open:0,created:s.time,...extra};w.props.push(p);return p;}
 function pairRoute(s,nav,alternate=false){
  // Two parallel lanes on existing umbrella-clear paving. Both feet paths are checked.
@@ -40,7 +41,27 @@ function pairRoute(s,nav,alternate=false){
 function startCraft(s,nav,e,emit){const w=ensureCraft(s);w.eventId=e.id;w.kind=e.kind;w.jobs=[];w.phase='working';w.pair=null;w.steamerTarget=0;w.started=s.time;e.slots={};e.slotsAssigned=true;e.openRideLane=true;e.craftStarted=true;
  for(const p of w.props)if(!['display','hung','vehicle','boarding','unloading'].includes(p.location)&&p.id!==w.delivery?.prop)p.retireAt??=s.time;
  const used=new Set(),spots=[],candidates=s.actors.filter(a=>nav.grid[`${Math.round((a.p[0]-nav.origin[0])/nav.step)},${Math.round((a.p[1]-nav.origin[1])/nav.step)}`]!==undefined&&a.mobile&&!a.eventOnly&&!a.manual&&!e.protectedIds?.includes(a.id)&&!s.residentActions[a.id]?.requested);
- const pick=(where,id)=>{const a=id?s.actors.find(a=>a.id===id):candidates.filter(a=>adults.includes(a.id)&&!used.has(a.id)).sort((a,b)=>D(a.p,where)+recentParticipationPenalty(s,a.id)-D(b.p,where)-recentParticipationPenalty(s,b.id))[0];if(a)used.add(a.id);return a;};
+ // The fixed view looks through the near side of the lantern tree.
+ // Prefer walkers whose upper bodies are already visible and who can
+ // approach their own lane without crossing the other companion.
+ const walk=['leaf_sweep','tea_service'].includes(e.kind)?streetDistance(s,nav):null;
+ const stops=new Map();
+ function castingDistance(a,where){
+  if(walk&&!stops.has(where))stops.set(where,nearest(nav,where));
+  let cost=(walk?walk(a,stops.get(where)):D(a.p,where))+recentParticipationPenalty(s,a.id);
+  if(e.kind==='company_walk'||e.kind==='umbrella_walk'){
+   const [x,y,z]=a.p,u=.97815*x+.20791*y,v=-.1418*x+.6671*y+.73135*(z+.69);
+   const crown=Math.hypot((u+.37)/2.24,(v-1.79)/1.19);
+   if(y>-.35)cost+=Math.min(3,Math.max(0,1.26-crown)*7);
+   if(x<-1.8&&where[0]>1.55)cost+=1.4;
+   for(const id of used){
+    const other=s.actors.find(a=>a.id===id);
+    if(other&&Math.abs(other.p[0]-x)<.57&&D(a.p,other.p)<1.3)cost+=.85;
+   }
+  }
+  return cost;
+ }
+ const pick=(where,id)=>{const a=id?s.actors.find(a=>a.id===id):candidates.filter(a=>adults.includes(a.id)&&!used.has(a.id)).sort((a,b)=>castingDistance(a,where)-castingDistance(b,where))[0];if(a)used.add(a.id);return a;};
  function job(recipe,where,target,{actor=null,fixed=false,prop=null,type=null,anchor=null,context={}}={}){const a=fixed?null:pick(where,actor);const id=fixed?actor:a?.id;if(!id||!s.residents[id])return null;const supplyNode=nearest(nav,where,spots),destinationNode=nearest(nav,target,spots);if(supplyNode===undefined||destinationNode===undefined)return null;if(!fixed)spots.push(destinationNode,supplyNode);const p=nav.nodes[destinationNode],dest=anchor||[p[0],p[1]+.58,p[2]+.02];if(!prop&&type)prop=addCraftProp(s,type,id,dest,{source:[nav.nodes[supplyNode][0],nav.nodes[supplyNode][1]+.38,nav.nodes[supplyNode][2]+.08]});const j=createInteraction({id:e.id+':'+id+':'+w.jobs.length,recipe,actor:id,prop:prop?.id||null,context:{eventId:e.id,pace:s.inputSession?.phase==='running'?1.18:1,fixed,supplyNode,destinationNode,supplyLook:[nav.nodes[supplyNode][0],nav.nodes[supplyNode][1]+1,1.3],look:dest.slice(),anchor:dest.slice(),...context}});w.jobs.push(j);if(a){a.path=[];a.wait=.15;a.reservation=null;a.taskRevision=-1;delete a.courtesyDestination;delete a.courtesyExpires;delete a.courtesyArrivedAt;}const r=s.residentActions[id];if(r){r.action=null;r.queued=null;r.cancelRemaining=0;}const first=INTERACTION_RECIPES[recipe][0];lock(s,j,e,first.target||'destination');return j;}
  if(e.kind==='tea_service'){
   const c=CRAFT_PLACES.tea,p=addCraftProp(s,e.snack?'snack_plate':'tea_cup',c.vendor,c.cup,{source:c.cup.slice()});
@@ -65,10 +86,14 @@ function startCraft(s,nav,e,emit){const w=ensureCraft(s);w.eventId=e.id;w.kind=e
  }else if(e.kind==='umbrella_walk'){
   const route=pairRoute(s,nav);if(route){const p0=nav.nodes[route[0][0]],p1=nav.nodes[route[0][1]],end0=nav.nodes[route.at(-1)[0]],end1=nav.nodes[route.at(-1)[1]];
    const giver=job('umbrella_lender',p0,end0,{type:'umbrella',context:{routeSide:0}}),receiver=job('umbrella_borrower',p1,end1,{prop:craftProp(s,giver?.prop),context:{routeSide:1}});
-   if(giver&&receiver){giver.context.supplyNode=route[0][0];giver.context.destinationNode=route.at(-1)[0];receiver.context.supplyNode=route[0][1];receiver.context.destinationNode=route.at(-1)[1];giver.context.partner=receiver.actor;receiver.context.partner=giver.actor;giver.context.look=p1.slice(0,3);receiver.context.look=p0.slice(0,3);w.pair={ids:[giver.actor,receiver.actor],route,at:1,done:false};lock(s,giver,e,'supply');lock(s,receiver,e,'supply');}
+   if(giver&&receiver){
+    if(s.inputSession?.phase==='running')giver.context.pace=receiver.context.pace=1.69;
+    giver.context.supplyNode=route[0][0];giver.context.destinationNode=route.at(-1)[0];receiver.context.supplyNode=route[0][1];receiver.context.destinationNode=route.at(-1)[1];giver.context.partner=receiver.actor;receiver.context.partner=giver.actor;giver.context.look=p1.slice(0,3);receiver.context.look=p0.slice(0,3);w.pair={ids:[giver.actor,receiver.actor],route,at:1,done:false,
+     // The small shower belongs to the lane, not to either caller.
+     lane:p0.slice(0,3).map((v,i)=>(v+p1[i]+end0[i]+end1[i])/4)};lock(s,giver,e,'supply');lock(s,receiver,e,'supply');}
   }else emit('这时街上没有合适的并排行走空间，先把伞留在手边。');
  }else if(e.kind==='leaf_sweep'){
-  w.leaves=[];const leafPlaces=CRAFT_PLACES.leaves.slice().sort((a,b)=>{const score=c=>Math.min(...candidates.map(p=>D(p.p,c.work)))+s.actors.filter(p=>D(p.p,c.work)<1.1).length*.8;return score(a)-score(b);}).slice(0,1);for(const [i,c]of leafPlaces.entries()){const j=job('sweep_leaves',c.work,c.work,{type:'broom',anchor:c.center,context:{patch:i,gatherStart:w.leaves[i]?.gather||0}});if(j&&(!w.leaves[i]||w.leaves[i].collected))w.leaves[i]={id:e.id+'-leaves-'+i,center:c.center.slice(),started:s.time,amount:1,gather:0,collected:false};}
+  w.leaves=[];const leafPlaces=CRAFT_PLACES.leaves.slice().sort((a,b)=>{const score=c=>Math.min(...candidates.filter(p=>adults.includes(p.id)).map(p=>castingDistance(p,c.work)))+s.actors.filter(p=>D(p.p,c.work)<1.1).length*.8;return score(a)-score(b);}).slice(0,1);for(const [i,c]of leafPlaces.entries()){const j=job('sweep_leaves',c.work,c.work,{type:'broom',anchor:c.center,context:{patch:i,gatherStart:w.leaves[i]?.gather||0}});if(j&&(!w.leaves[i]||w.leaves[i].collected))w.leaves[i]={id:e.id+'-leaves-'+i,center:c.center.slice(),started:s.time,amount:1,gather:0,collected:false};}
  }else if(['memory_keep','memory_read','memory_putaway'].includes(e.kind)){
   const c=CRAFT_PLACES.memory,remember=e.kind==='memory_keep';let p,j;
   if(remember){const slot=w.tokens.length<6?Array.from({length:6},(_,i)=>i).find(i=>!w.tokens.some(t=>t.slot===i)):w.tokens.slice().sort((a,b)=>a.created-b.created)[0].slot,old=w.tokens.find(t=>t.slot===slot),source=s.lastWish||{},message=String(/刚才|刚刚|之前|just now|that moment/i.test(e.sourceText||'')?source.text||e.sourceText:e.sourceText||source.text||'记住这一阵晚风').slice(0,160),design=source.kind==='journey'?'ticket':source.kind==='leaves'?'leaf':source.kind==='spring'?'flower':'note',anchor=c.spots[slot].anchor.slice();
@@ -126,7 +151,47 @@ export function advanceCraft(s,nav,dt,request,emit){const w=ensureCraft(s);if(w.
    condition(key){const other=w.jobs.find(x=>x.actor===j.context.partner),b=s.actors.find(a=>a.id===j.context.partner);if(key==='has_second')return (j.context.props?.length||0)>1;if(key==='preceding')return !j.context.afterActor||w.jobs.find(x=>x.actor===j.context.afterActor)?.status==='done';if(key==='occupied')return j.context.occupied;if(key==='leaves_spread')return (j.context.gatherStart||0)<.95;if(key==='recipient')return !!other&&(other.context.fixed||b?.node===other.context.supplyNode&&!b.path.length||b?.node===other.context.destinationNode&&!b.path.length);if(key==='lender')return !!other&&interactionStep(other)?.action==='receive';if(key==='received'||key==='returned')return p?.owner===j.actor&&p.location==='hand';return true;},
    enter(step){if(j.recipe==='company_companion'&&step.action==='welcome'){const other=s.actors.find(a=>a.id===j.context.partner);if(other){j.context.look=other.p.slice();j.context.supplyLook=other.p.slice();}}if(step.target)j.context.station=step.target;if(step.action==='open')w.steamerTarget=1;if(step.action==='pair_walk'&&a){e.slots[a.id]=a.node;a.path=[];a.mode='idle';return;}lock(s,j,e,step.target||j.context.station||'destination');},
    move(target){if(interactionStep(j)?.action!=='pair_walk')lock(s,j,e,target);},
-   arrived(target){if(interactionStep(j)?.action==='pair_walk')return !!w.pair?.done;if(j.context.fixed)return true;return !!a&&a.node===j.context[target+'Node']&&!a.path.length&&a.mode==='idle'&&D(a.p,nav.nodes[j.context[target+'Node']])<.10;},
+   arrived(target){
+    if(interactionStep(j)?.action==='pair_walk')return !!w.pair?.done;
+    if(j.context.fixed)return true;
+    if(!a)return false;
+    const goal=j.context[target+'Node'],spot=nav.nodes[goal];
+    if(!spot)return false;
+    const gap=D(a.p,spot);
+    // Neighbours may meet a fraction of a paving stone to one side.
+    // Keep their actual feet there instead of fighting over the exact centre.
+    const sideBySide=w.pair&&target==='supply';
+    if(j.recipe==='sweep_leaves'&&target==='destination'&&Math.abs(spot[2]-a.p[2])<.08&&
+      gap<.53&&D(a.p,w.leaves[j.context.patch].center)<.97&&s.time-(a.crowd?.goalProgressAt??s.time)>1.12){
+     const stone=nearest(nav,a.p);
+     if(stone!==undefined){
+      j.context.destinationNode=stone;e.slots[a.id]=stone;a.reservation=stone;
+      a.interactionStand=a.p.slice();a.node=stone;a.path=[];a.mode='idle';a.target=null;
+      a.speed=a.actualSpeed=0;a.crowdV=[0,0];a.interactionTask='inspect';return true;
+     }
+    }
+    const guest=['tea_guest','snack_guest'].includes(j.recipe);
+    if((sideBySide||guest)&&a.crowd?.goal===goal&&Math.abs(spot[2]-a.p[2])<.08){
+     const pause=s.time-(a.crowd.goalProgressAt??s.time);
+     const counterGap=guest?D(a.p,CRAFT_PLACES.tea.cup):Infinity;
+     const byCounter=guest&&pause>.82&&
+      (gap<.529&&counterGap<1.09||gap<.80&&counterGap<.84);
+     const near=byCounter||gap<(sideBySide?.24:.18)&&(a.mode==='yield'||pause>.46);
+     const friend=sideBySide&&pause>1.15&&s.actors.find(b=>b.id===j.context.partner);
+     const callDistance=j.recipe==='company_companion'?1.54:1.02;
+     const stalledStroll=j.recipe==='company_companion'&&pause>2.45;
+     const together=friend&&gap<(stalledStroll?1.26:.86)&&D(a.p,friend.p)<callDistance&&D(a.p,friend.p)>(j.recipe==='company_companion'?.47:.53)&&
+      Math.abs(a.p[2]-friend.p[2])<.08&&D(a.p,nav.nodes[w.pair.route[1][j.context.routeSide]])<(stalledStroll?1.45:1.10);
+     if(near||together){
+      const stone=gap>.14?nearest(nav,a.p):goal;
+      if(stone===undefined)return false;
+      j.context[target+'Node']=stone;e.slots[a.id]=stone;a.reservation=stone;
+      a.interactionStand=a.p.slice();a.node=stone;a.path=[];a.mode='idle';a.target=null;
+      a.speed=a.actualSpeed=0;a.crowdV=[0,0];a.interactionTask='inspect';return true;
+     }
+    }
+    return a.node===goal&&!a.path.length&&a.mode==='idle'&&gap<.10;
+   },
    commit(step){
     if(step.action==='take'&&p){p.owner=j.actor;p.location='hand';}
     if(step.action==='offer'&&p&&j.context.partner){p.owner=j.context.partner;p.location='hand';p.transferAt=s.time;}
@@ -151,6 +216,7 @@ export function advanceCraft(s,nav,dt,request,emit){const w=ensureCraft(s);if(w.
   if(gift?.location==='placed')w.delivery.phase='delivered';
   else w.delivery.cancel=true;
  }
+ if(live&&e.kind==='umbrella_walk'&&w.pair?.done)w.pair.rainEnd??=s.time;
  if(live&&e.craftStarted&&w.jobs.every(j=>j.status!=='running')){if(!e.craftComplete){e.craftComplete=true;w.phase='done';w.history.push({kind:e.kind,at:s.time,completed:w.jobs.filter(j=>j.status==='done').length});w.history=w.history.slice(-16);for(const j of w.jobs)release(s,j,e);if(e.kind==='parcel_handoff'&&w.delivery)w.delivery.phase=w.delivery.cancel?'cancelled':'delivered';emit(e.kind==='company_walk'?'两位街坊聊过这一段晚风，互相道别，回到各自的日常。':CRAFT_NAMES[e.kind]+'完成，街坊收好手里的东西。');}if(e.phase==='gather'){e.phase='active';e.phaseAt=s.time;}e.until=Math.min(e.until,s.time+3);}
  for(const p of w.props)if(!live&&!['display','hung','vehicle','boarding','unloading'].includes(p.location)&&p.id!==w.delivery?.prop)p.retireAt??=s.time+8;w.props=w.props.filter(p=>!p.retireAt||s.time-p.retireAt<3);if(!live&&w.jobs.every(j=>j.status!=='running'))w.phase='idle';
 }

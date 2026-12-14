@@ -141,7 +141,7 @@ export function createLanternView({shimmer=()=>1,scene,entities,parts,sockets}){
    const p=s.neighborhoodWorld?.props.find(p=>p.mode==='lantern'&&p.stockSlot===i),j=p&&s.neighborhoodWorld.jobs.find(j=>j.prop===p.id&&j.status==='running'),step=interactionStep(j);
    const owner=p&&entities.get(p.owner),action=step?.action,duration=step?.seconds??(action==='place'?2.4:1.2);
    const carried=!!(p&&j&&owner&&(p.location==='hand'||p.location==='supply'&&action==='take'));
-   const pose=carried?lanternStickPose(c,owner,['take','place'].includes(action)?action:'carry',lanternStepProgress(j,duration)):lanternStickPose(c,null,'hook',0);
+   const pose=carried?lanternStickPose(c,owner,['take','place'].includes(action)?action:'carry',lanternStepProgress(j,duration),j.context.lampLift):lanternStickPose(c,null,'hook',0);
    if(carried)fitToHand(pose,p.owner);
    placeStick(i,pose,s,carried);
    dummy.updateMatrix();lamps.setMatrixAt(positions.length+i,dummy.matrix);finishLamp(positions.length+i,s);

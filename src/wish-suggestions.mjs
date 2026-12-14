@@ -25,11 +25,15 @@ export const WISH_SUGGESTIONS=[
  ['pond','给池塘里的小鱼儿一点心意。','Let a neighbor feed the little pond fish.',[resident('resident.water_visitor','feed_pond')],'resident.water_visitor'],
  ['night','纸灯沿街亮起，留一晚温柔的光。','Let paper lanterns brighten a gentle night.',[macro('day_phase','night'),macro('light','warm')],'tree.lantern_tree']
 ].map(([id,zh,en,items,focus])=>({id,zh,en,items,focus}));
-export function createWishRotation(now=0,{random=Math.random,state=()=>null,entries=WISH_SUGGESTIONS,period=WISH_PERIOD_MS}={}){
+export function createWishRotation(now=0,{random=Math.random,state=()=>null,entries=WISH_SUGGESTIONS,period=WISH_PERIOD_MS,alternate=false}={}){
  let index=0,nextAt=now+period,recent=[0],offered=null,lastOffer=null;
  // Sharing one deck between automatic turns, the wheel and the replies
  // keeps a manual turn from replaying a line the visitor just saw.
- const seen=new Set([0]);
+ const seen=new Set([0]),read=new Set([0]);
+ const lines=entries.map((e,i)=>alternate&&e.alternate&&(Math.floor(i/5)%2===alternate%2)?e.alternate:e);
+ const all=entries.flatMap(e=>e.alternate?[e,e.alternate]:[e]);
+ const locate=id=>entries.findIndex(e=>e.id===id||e.alternate?.id===id);
+ const switchLine=i=>{const e=entries[i];if(e.alternate&&read.has(i))lines[i]=lines[i]===e?e.alternate:e;read.add(i);};
  const remember=i=>{
   if(i<0)return;
   seen.add(i);
@@ -40,14 +44,21 @@ export function createWishRotation(now=0,{random=Math.random,state=()=>null,entr
   return !world||line.words||line.items.every(item=>actionAvailability(world,item).available);
  };
  const select=(next,time)=>{
-  offered=null;index=next;remember(index);nextAt=time+period;
-  return entries[index];
+  offered=null;index=next;switchLine(index);remember(index);nextAt=time+period;
+  return lines[index];
  };
  function remaining(){
   const eligible=entries.map((_,i)=>i).filter(i=>!recent.includes(i)&&available(i));
   const fresh=eligible.filter(i=>!seen.has(i));
-  if(fresh.length||!eligible.length)return fresh;
-  seen.clear();return eligible;
+  const pool=fresh.length?fresh:eligible;
+  if(!fresh.length&&eligible.length)seen.clear();
+  // A contextual reply may already have used the next town scene.
+  // Preserve breathing room on the automatic roll as well as the wheel.
+  if(recent.slice(-3).some(i=>entries[i].alternate)){
+   const plain=pool.filter(i=>!entries[i].alternate);
+   if(plain.length)return plain;
+  }
+  return pool;
  }
  function advance(time){
   const choices=remaining();
@@ -56,12 +67,12 @@ export function createWishRotation(now=0,{random=Math.random,state=()=>null,entr
   nextAt=time+period;return false;
  }
  return {
-  current:()=>offered||entries[index],
+  current:()=>offered||lines[index],
   offer(line,time){offered=lastOffer=line;nextAt=time+period;},
   finished(act,line,time){
-   const i=entries.findIndex(e=>e.id===act);
+   const i=locate(act);
    remember(i);
-   const j=line?entries.findIndex(e=>e.id===line.act):-1;
+   const j=line?locate(line.act):-1;
    if(j>=0&&!seen.has(j)&&!recent.includes(j)&&available(j)){
     remember(j);offered=lastOffer=line;nextAt=time+period;
    }else{
@@ -74,15 +85,16 @@ export function createWishRotation(now=0,{random=Math.random,state=()=>null,entr
    nextAt=time+period;
    if(!visible)return;
    if(lastOffer&&lastOffer[locale==='zh'?'zh':'en']===visible){offered=lastOffer;return;}
-   const i=entries.findIndex(w=>w[locale==='zh'?'zh':'en']===visible);
+   const old=all.find(w=>w[locale==='zh'?'zh':'en']===visible);
+   const i=old?locate(old.id):-1;
    if(i<0||i===index||!available(i))return;
-   if(recent.at(-2)===i)seen.delete(recent.pop());
+   if(recent.at(-2)===i){const skipped=recent.pop();seen.delete(skipped);read.delete(skipped);}
    else remember(i);
-   index=i;
+   index=i;lines[i]=old;
   },
   reroll(time){
    const choices=remaining();
-   if(!choices.length)return select(index,time);
+   if(!choices.length){nextAt=time+period;return lines[index];}
    const pick=Math.min(choices.length-1,Math.max(0,Math.floor(random()*choices.length)));
    return select(choices[pick],time);
   },
@@ -95,8 +107,8 @@ export function createWishRotation(now=0,{random=Math.random,state=()=>null,entr
    if(text)return{source:'words',text};
    // The outgoing line still owns Enter until the ink actually changes.
    const lang=locale==='zh'?'zh':'en';
-   const hit=visible&&entries.find(w=>w[lang]===visible);
-   const hint=hit||(visible&&lastOffer?.[lang]===visible?lastOffer:null)||offered||entries[index];
+   const hit=visible&&all.find(w=>w[lang]===visible);
+   const hint=hit||(visible&&lastOffer?.[lang]===visible?lastOffer:null)||offered||lines[index];
    if(hint.words)return{source:'words',text:hint[lang],example:hint.id};
    return{source:'suggestion',id:hint.id,text:hint[lang],items:hint.items.map(x=>({...x})),focus:hint.focus};
   }

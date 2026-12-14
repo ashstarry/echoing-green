@@ -31,11 +31,24 @@ export function cueFor(s){
   const q=s.inputSession;
   if(!q||q.phase!=='running'||q.keepMusic||q.staging?.guard?.othersUnchanged||q.staging?.guard?.musicUnchanged)return null;
   if(q.items?.some(item=>item.target==='music'&&item.action==='rest'))return null;
-  if(['railsky','winter','planet','garden','gull'].includes(q.staging?.wing))return q.staging.wing;
+  if(q.scenery?.flight&&q.items?.some(i=>i.target==='birds'))return 'balloon';
+  if(q.moment==='drizzle')return 'rain';
+  if(q.moment==='eaves')return 'canopy';
+  if(q.moment==='duckCall')return 'paddles';
+  if(q.moment==='coolAir')return q.accent?'reef':'chimes';
+  if(q.moment==='celebration')return 'ribbon';
+  if(q.moment==='rainbow')return 'rainbow';
+  if(q.moment==='maple')return 'maple';
+  if(q.moment==='comets')return 'starlace';
+  if(q.moment==='stillWater')return 'slumber';
+  if(q.moment==='supper'&&!q.accent)return 'supper';
+  if(q.accent?.sea?.variant==='band'&&q.staging?.show==='music')return 'band';
+  if(['railsky','winter','planet','garden','gull','fair','reef','balloon','mill','firefly','band'].includes(q.staging?.wing))return q.staging.wing;
   if(q.items?.some(item=>item.target==='cloud'))return 'cloud';
   if(q.items?.some(item=>item.target==='craft'&&item.action==='company'))return 'together';
   if(q.items?.some(item=>item.target==='animal.garden_fox'&&['greet','play'].includes(item.action)))return 'fox';
   const kind=q.staging?.show || q.expectedSceneKind || (q.sceneId&&q.sceneId===s.sceneEvent?.id?s.sceneEvent.kind:null);
+  if(kind==='music'&&!q.accent)return 'parlor';
   if(Object.hasOwn(scores,kind))return scores[kind];
   // Ordinary local actions without a full theatrical staging still have a voice.
   if(q.staging?.show==='stillness')return null;
@@ -190,5 +203,8 @@ export function createSceneScore(makeAudio,clock=s=>s.time,onPhrase=()=>{},conne
   return {cue:track?.name??null,mix:track?.mix??0,entry:track?.entry??null,voiced:!!track?.voice,ready:!!track?.ready,
    phrase:track?.start??null,from:fade?(current?.name||'theme'):null,to:fade?(fade.to?.name||'theme'):null};
  }
- return{update,stop,status};
+ return{update,stop,status,playhead(name){
+  const p=current?.name===name?current:next?.name===name?next:null;
+  return p?.ready&&!p.audio.paused&&p.mix>.12&&Number.isFinite(p.audio.currentTime)?p.audio.currentTime:null;
+ }};
 }

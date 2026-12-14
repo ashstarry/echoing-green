@@ -14,6 +14,10 @@ export function createCueTracker(){
   const show=Object.hasOwn(signatureScores,kind)&&!session?.staging?.guard?.musicUnchanged&&!session?.scoped?kind:null;
   if(session?.phase==='running'&&show&&!session.staging?.precise?.length&&(previous?.session!==session.id||previous?.sessionPhase!=='running'))
    emit(session.id+':signature','signature',show);
+  if(session?.phase==='running'&&session.moment==='coolAir'&&!session.keepMusic&&!session.staging?.guard?.musicUnchanged){
+   const age=s.time-session.activeAt;
+   for(const [i,t] of [1.82,7.46].entries())if(continuous&&age>=t&&previous.time<session.activeAt+t)emit(session.id+':glass:'+i,'wind_glass',i);
+  }
   if(session?.phase==='listening')emit(session.id+':pluck','listening_pluck',session.tapePitch??0);
   if(e&&['market','supper'].includes(e.kind)){
    const signedMarket=show==='market'&&!session.staging?.precise?.length&&(session.sceneId===e.id||e.started>=session.activeAt);

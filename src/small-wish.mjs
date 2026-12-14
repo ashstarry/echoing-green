@@ -3,6 +3,7 @@
 // Seen from the whole page such a wish is too small to notice, so while it plays the house dims (house-lights.mjs),
 // the follow spot sits on its participants (follow-spot.mjs) and the camera eases in by itself (view-director.mjs
 // autoFrame, driven from main.mjs). Town-wide scenes, weather, times of day and set pieces are never small.
+import {SWALLOWS,ARRIVAL,LEAVING} from './roof-flight.mjs';
 import {actionSubjects} from './action-subjects.mjs';
 
 // town-wide scene events (the whole street gathers): never small
@@ -19,6 +20,10 @@ const isSmallItem=i=>i.kind==='object'||i.kind==='resident'||(i.kind==='macro'&&
 // null, or {ids:[up to three entity ids carrying the wish, possibly empty while the cast is still being chosen]}
 export function smallWish(s){
  const q=s?.inputSession;if(!q||!['running','closing'].includes(q.phase)||q.source==='resume')return null;
+ if(q.moment==='eaves'){
+  const age=s.time-q.activeAt;
+  return age>=ARRIVAL&&age<LEAVING?{ids:SWALLOWS.slice()}:null;
+ }
  const st=q.staging;if(st&&st.guard?.othersUnchanged&&!st.precise?.length)return null;
  if(s.setPiece&&s.setPiece.id===q.id)return null;
  const e=s.sceneEvent;if(e&&q.sceneId===e.id&&TOWN_EVENTS.has(e.kind))return null;
@@ -27,7 +32,7 @@ export function smallWish(s){
  const show=st?.show||null;if(show&&!SMALL_SHOWS.has(show))return null;
  const core=items.filter(i=>!(i.kind==='macro'&&(MODIFIERS.has(i.target)||show&&TOWN_MACROS.has(i.target))));
  if(!show&&items.some(i=>i.kind==='macro'&&TOWN_MACROS.has(i.target)))return null;
- if(!show&&(!core.length||!core.every(isSmallItem)))return null;
+ if(!show&&q.moment!=='duckCall'&&(!core.length||!core.every(isSmallItem)))return null;
  const objects=core.filter(i=>i.kind==='object').map(i=>i.target),residents=core.filter(i=>i.kind==='resident').map(i=>i.target);
  if(new Set(objects).size>1&&!residents.length)return null;
  if(new Set(residents).size>3)return null;
@@ -44,13 +49,19 @@ const ease=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
 // Time is simulation time, so pausing and resuming cannot skip the glide.
 export function releaseCloseUp(s){
  const q=s?.inputSession;
- const settled=q?.leadSettledAt??q?.unlockedAt;
+ let settled=q?.leadSettledAt??q?.unlockedAt;
+ if(q?.moment==='drizzle'&&q.phase==='running'&&s.craftWorld?.pair){
+  const end=s.craftWorld.pair.rainEnd;
+  if(end==null)return 0;
+  settled=Math.max(end-.9,settled??0);
+ }
  if(settled==null||!Number.isFinite(s.time))return 0;
  const linger=q.staging?.show==='homecoming'?2.8:1.8;
  return ease((s.time-settled-linger)/1.6);
 }
 export function smallWishEnvelope(s){
  const q=s?.inputSession;if(!smallWish(s))return 0;
+ if(q.moment==='eaves')return ease((s.time-q.activeAt-ARRIVAL)/.95)*ease((LEAVING+q.activeAt-s.time)/1.1);
  const fin=ease((s.time-(q.activeAt??s.time))/1.2);
  const fout=q.phase==='closing'?1-ease((s.time-(q.closingAt??s.time))/1.6):1;
  return fin*Math.min(fout,1-releaseCloseUp(s));

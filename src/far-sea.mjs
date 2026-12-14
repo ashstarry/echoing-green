@@ -88,7 +88,12 @@ export function farSeaPose(p,t){
  return {age:a,pan,wing,screen,unfold,strips,lighthouse,lamp,fish,visible:wing>1e-4};
 }
 // The live and retiring far-sea pieces, if any.
-export function seaPieces(s){return [s.setPiece,s.retiringPiece].filter(p=>p?.kind==='sea');}
+export function seaPieces(s){
+ const plays=[s.setPiece,s.retiringPiece].filter(p=>p?.kind==='sea');
+ const a=s.inputSession?.accent;
+ if(!plays.length&&a?.support&&a.kind==='sea'&&s.time>=a.start&&s.time<a.end)plays.push(a);
+ return plays;
+}
 // How far the camera has glided east for the sea (0 home .. 1 the stage view); the paper sky moves with it.
 export function seaGlide(s){let w=0;for(const p of seaPieces(s))w=Math.max(w,farSeaPose(p,s.time).pan);return w;}
 export const seaSkyWeight=seaGlide;
