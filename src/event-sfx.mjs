@@ -25,7 +25,10 @@ export function scheduleCue(ctx,destination,cue,at=ctx.currentTime){
  }
  function tone(frequency,volume,delay,duration,type='sine',end=frequency){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(frequency,at+delay);o.frequency.exponentialRampToValueAtTime(end,at+delay+duration*.85);return envelope(o,volume,delay,duration);}
  if(cue.type==='listening_pluck'){
-  [392,440,523.25,587.33,659.25].forEach((hz,i)=>tone(hz,.035,i*.10,.28));
+  // A question on two teeth. Leave room for the answer from the scene.
+  const pitch=[329.63,369.99,415.30,493.88,554.37][Math.abs(cue.variant||0)%5];
+  tone(pitch,.054,0,.39,'sine');
+  tone(659.25,.036,.125,.42,'sine');
  }else if(cue.type==='market_open'){
   for(const row of marketBell)tone(...row);
  }else if(cue.type==='neighborhood_chime'){
@@ -64,7 +67,7 @@ export function createEventSfx({contextFactory=()=>{const C=window.AudioContext|
     if(cue.type.startsWith('market')&&time-lastAccent<1.8)continue;
     if(active.size>=2&&cue.type!=='listening_pluck')continue;
     // Reserve one source for a newly accepted show, including a silent-to-audible transition.
-    const needed={market_open:4,tram_bell:4,listening_pluck:5,neighborhood_chime:2,market_close:2}[cue.type]??1;
+    const needed={market_open:4,tram_bell:4,listening_pluck:2,neighborhood_chime:2,market_close:2}[cue.type]??1;
     let occupied=0;for(const g of active)if(!g.signature)occupied+=g.voices.length;
     if(occupied+needed>5)continue;
     const group=scheduleCue(ctx,master,cue,time+.008);active.add(group);let remaining=group.voices.length;

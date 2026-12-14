@@ -11,6 +11,7 @@ import {experienceContext} from './wish-memory.mjs';
 import {liveWishFocus} from './wish-focus.mjs';
 import {actionAvailability,resolveActionItems,showFollowOns} from './action-availability.mjs';
 import {createWishRotation} from './wish-suggestions.mjs';
+import {priorAct,nextLine,connectWords} from './second-line.mjs';
 import {TAPE_LINES,TAPE_PERIOD_MS} from './tape-lines.mjs';
 import {CRAFT_NAMES} from './craft-design.mjs';
 import {FOX_PHASE_LABELS} from './fox-behavior.mjs';
@@ -221,7 +222,15 @@ const wishRotation=createWishRotation(performance.now(),{
 });
 const rerollWish=document.querySelector('#rerollWish');
 const tapePlay=document.querySelector('.pc-play'),playLabel=tapePlay?.querySelector('span');
-let rerollAnimation=null;
+let rerollAnimation=null,lastInvitation=null;
+function offerNextLine(){
+ const q=state.inputSession;
+ if(!plateMode||!q||q.id===lastInvitation||inputBusy(state)||input.value||q.phase==='listening')return;
+ if(lastInvitation){wishRotation.offer(null,performance.now());lastInvitation=null;}
+ const offer=nextLine(priorAct(state));
+ if(!offer)return;
+ lastInvitation=q.id;wishRotation.offer(offer,performance.now());
+}
 // Identical DOM writes still invalidate style and awaken observers on the console.
 function updateFlag(element,field,next){
  if(element[field]!==next)element[field]=next;
@@ -231,14 +240,16 @@ function paintWishHint(){
  updateFlag(rerollWish,'hidden',hasDraft||busy);
  updateFlag(rerollWish,'disabled',busy);
  input.parentElement.classList.toggle('has-draft',hasDraft);
+ offerNextLine();
  const lang=getLocale(),hint=wishRotation.current(),placeholder=hint[lang];
  if(tapePlay&&plateMode){
   updateFlag(tapePlay,'disabled',busy||state.paused);
   const title=lang==='zh'?'写下你的话，或按回车试试这一句':'Type your own words, or press Enter to try this line';
   if(input.title!==title)input.title=title;
-  const label=lang==='zh'?(hasDraft?'送出':'试试'):(hasDraft?'Send':'Try');
+  const own=hasDraft&&input.dataset.heldLine!==input.value;
+  const label=lang==='zh'?(own?'送出':'试试'):(own?'Send':'Try');
   if(playLabel.textContent!==label)playLabel.textContent=label;
-  const action=lang==='zh'?(hasDraft?'把这句话送给小镇':'试试纸带上的这一句'):(hasDraft?'Send your words':'Try the words on the tape');
+  const action=lang==='zh'?(own?'把这句话送给小镇':'试试纸带上的这一句'):(own?'Send your words':'Try the words on the tape');
   if(tapePlay.title!==action){tapePlay.title=action;tapePlay.setAttribute('aria-label',action);}
  }
  if(input.placeholder!==placeholder)input.placeholder=placeholder;
@@ -282,7 +293,13 @@ document.addEventListener('visibilitychange',()=>wishRotation.interact(performan
 setInterval(rotateTape,plateMode?150:500);
 function performSuggestedWish(wish){const before=captureControls(state);if(wish.items.some(x=>x.target==='craft'||x.target==='journey'&&x.action==='deliver'))pendingCraftFocus={afterId:state.craftWorld?.eventId,action:wish.items.find(x=>x.target==='craft'||x.target==='journey').action};const result=queueIntent(state,wish.items,{source:'suggestion',sourceText:wish.text},movableCatalog);if(!result.accepted)throw Error('活动暂未安排，请再试一次');lastUndo=before;undo.disabled=false;wishRotation.interact(performance.now());feedback.announce('小镇开始回应',wish.text);suggestionReceipt=HINT_REPLIES[wish.id]&&state.inputSession?.id?{id:state.inputSession.id,text:HINT_REPLIES[wish.id]}:null;event(state,wish.text);showFocusSuggestion(wish.focus||null);save();updateEvents();}
 document.querySelector('#poemForm').onsubmit=async e=>{
- e.preventDefault();if(pending||inputBusy(state)||state.paused)return;const submitted=wishRotation.capture(input.value,getLocale(),plateMode?window.koyoiUI?.visibleLine?.():null);wishRotation.interact(performance.now());if(submitted.source==='suggestion'){try{performSuggestedWish(submitted);}catch(error){feedback.failed(error.message);}return;}beginInput(state,[],{source:'words',listening:true});sound.sync(state);sound.update(state);pending=true;paintWishHint();send.disabled=true;writeText(send,'在听…');feedback.pending();const revision=state.revision,utterance=submitted.text;
+ e.preventDefault();if(pending||inputBusy(state)||state.paused)return;
+ const previousAct=priorAct(state);
+ const held=plateMode&&input.value&&input.value===input.dataset.heldLine?input.value:null;
+ const submitted=wishRotation.capture(held?'':input.value,getLocale(),held||(plateMode?window.koyoiUI?.visibleLine?.():null));
+ wishRotation.interact(performance.now());if(submitted.source==='suggestion'){try{performSuggestedWish(submitted);}catch(error){feedback.failed(error.message);}return;}beginInput(state,[],{source:'words',listening:true});
+ state.inputSession.tapePitch=Array.from(submitted.text).reduce((n,c)=>(n*31+c.codePointAt(0))%5,0);
+ sound.sync(state);sound.update(state);pending=true;paintWishHint();send.disabled=true;writeText(send,'在听…');feedback.pending();const revision=state.revision,utterance=submitted.text;
  try{
   const listen=listenMode(location.search,localStorage.getItem('koyoi.listen'));
   const current={history:state.wishMemory.listenHistory,air:state.inputSession?.afterglow?.staging?.air,running_show:state.inputSession?.afterglow?.staging?.show||state.sceneEvent?.kind,completed_trips:state.passengers['resident.station_traveler'].completedTrips,scene_direction:1,shore_companion:bridgeObserverReady(state,'resident.water_companion'),shore_ready:bridgeObserverReady(state,'resident.water_visitor'),experience_context:experienceContext(state,nav),individual_overrides:{light:Object.values(state.objectControls).some(c=>['light','star','celestial'].includes(c.kind)),breeze:Object.values(state.objectControls).some(c=>['windmill','plant','tree','hanging_ornament'].includes(c.kind))},memory_count:state.craftWorld?.tokens.length||0,paper_count:state.paperWorld?.notes.filter(n=>n.location==='anchor').length||0,music:state.music,street:state.street,weather:state.weather,day_phase:state.day_phase,light:state.light,breeze:state.breeze,occasion:state.occasion,reader_book:state.residentActions['resident.quiet_reader'].bookTarget>.5?'open':'closed',festival_auto:state.festivalAuto,festival:state.worldEvent.kind==='festival'?'fireworks':'quiet',train:state.trainPolicy,selected_entity:selectedObject||selectedEntity||null,train_at_station:state.train.mode==='dwell',traveler_available:!state.eventGuests?.['resident.station_traveler']?.active&&(!state.craftWorld?.delivery||['cancelled','delivered'].includes(state.craftWorld.delivery.phase)),passenger_phase:state.passengers['resident.station_traveler']?.phase==='waiting'?'waiting':'riding'};
@@ -294,6 +311,7 @@ document.querySelector('#poemForm').onsubmit=async e=>{
     event(state,'Late model reply ignored for '+session.id+'; the local reply already played.');
     save();
    }});
+  result.plan=connectWords(result.plan,utterance,previousAct,current);
   const spoken=result.plan.staging?{plan:result.plan}:prepareSpokenWish(result.plan,state,utterance,current.selected_entity,scoped.keep);result.plan=spoken.plan;
   lastDecision={id:result.id,ms:result.ms,model:result.model,plan:result.plan};
   if(result.plan.staging&&!result.plan.items.length){

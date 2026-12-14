@@ -26,13 +26,13 @@ export const WISH_SUGGESTIONS=[
  ['night','纸灯沿街亮起，留一晚温柔的光。','Let paper lanterns brighten a gentle night.',[macro('day_phase','night'),macro('light','warm')],'tree.lantern_tree']
 ].map(([id,zh,en,items,focus])=>({id,zh,en,items,focus}));
 export function createWishRotation(now=0,{random=Math.random,state=()=>null,entries=WISH_SUGGESTIONS,period=WISH_PERIOD_MS}={}){
- let index=0,nextAt=now+period,recent=[0];
+ let index=0,nextAt=now+period,recent=[0],offered=null,lastOffer=null;
  const available=i=>{
   const world=state(),line=entries[i];
   return !world||line.words||line.items.every(item=>actionAvailability(world,item).available);
  };
  const select=(next,time)=>{
-  index=next;recent=[...recent,index].slice(-3);nextAt=time+period;
+  offered=null;index=next;recent=[...recent,index].slice(-3);nextAt=time+period;
   return entries[index];
  };
  function advance(time){
@@ -43,12 +43,14 @@ export function createWishRotation(now=0,{random=Math.random,state=()=>null,entr
   nextAt=time+period;return false;
  }
  return {
-  current:()=>entries[index],
-  refresh:time=>!available(index)&&advance(time),
+  current:()=>offered||entries[index],
+  offer(line,time){offered=lastOffer=line;nextAt=time+period;},
+  refresh:time=>!offered&&!available(index)&&advance(time),
   interact(time){nextAt=time+period;},
   hold(time,locale,visible){
    nextAt=time+period;
    if(!visible)return;
+   if(lastOffer&&lastOffer[locale==='zh'?'zh':'en']===visible){offered=lastOffer;return;}
    const i=entries.findIndex(w=>w[locale==='zh'?'zh':'en']===visible);
    if(i<0||i===index||!available(i))return;
    if(recent.at(-2)===i)recent.pop();
@@ -71,7 +73,7 @@ export function createWishRotation(now=0,{random=Math.random,state=()=>null,entr
    // The outgoing line still owns Enter until the ink actually changes.
    const lang=locale==='zh'?'zh':'en';
    const hit=visible&&entries.find(w=>w[lang]===visible);
-   const hint=hit||entries[index];
+   const hint=hit||(visible&&lastOffer?.[lang]===visible?lastOffer:null)||offered||entries[index];
    if(hint.words)return{source:'words',text:hint[lang],example:hint.id};
    return{source:'suggestion',id:hint.id,text:hint[lang],items:hint.items.map(x=>({...x})),focus:hint.focus};
   }

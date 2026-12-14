@@ -34,7 +34,7 @@ function startPaper(s,nav,e){
   w.notes.push(note);let recipient=null,recipientNode=null;
   if(e.kind==='paper_share'){recipient=(care&&actor.id===care.to&&candidates.find(a=>a.id===care.from&&!used.has(a.id)))||candidates.filter(a=>!used.has(a.id)).sort((a,b)=>D(a.p,nav.nodes[destinationNode])-D(b.p,nav.nodes[destinationNode]))[0];if(!recipient)continue;used.add(recipient.id);const p=nav.nodes[destinationNode];recipientNode=nearest(nav,config.receive);}
   if(care&&actor.id===care.to&&recipient?.id===care.from)e.returningKindness=true;
-  const context={eventId:e.id,pace:s.inputSession?.phase==='running'?1.18:1,writingNode,destinationNode,station,slot,anchor,oldNote:old?.id||null,occupied:!!old,recipient:recipient?.id||null,writeLook:[nav.nodes[writingNode][0],nav.nodes[writingNode][1]-1,.9],look:recipient?nav.nodes[recipientNode].slice(0,3):anchor};
+  const context={eventId:e.id,pace:s.inputSession?.phase==='running'?(e.kind==='paper_hang'?2.35:1.18):1,writingNode,destinationNode,station,slot,anchor,oldNote:old?.id||null,occupied:!!old,recipient:recipient?.id||null,writeLook:[nav.nodes[writingNode][0],nav.nodes[writingNode][1]-1,.9],look:recipient?nav.nodes[recipientNode].slice(0,3):anchor};
   w.jobs.push(createInteraction({id:e.id+':'+actor.id,recipe:recipient?'share_note':'hang_note',actor:actor.id,prop:id,context}));
   if(recipient){w.jobs.push(createInteraction({id:e.id+':'+recipient.id,recipe:'receive_note',actor:recipient.id,prop:id,context:{...context,writingNode:recipientNode,destinationNode:recipientNode,look:nav.nodes[destinationNode].slice(0,3),sender:actor.id,occupied:false}}));}
  }

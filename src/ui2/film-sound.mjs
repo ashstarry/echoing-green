@@ -22,7 +22,7 @@ function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return
 export function buildCues(film){
  const ev=film?.events||{},mv=film?.movements||{},fps=film?.fps||30,cues=[],r=rng(20261207);
  const add=(f,kind,o={})=>cues.push({f:Math.round(f),kind,len:0,...o});
- const rushA=mv.B_rush??45,rushB=mv.C_stop??121,bloom=mv.D_bloom??146,risen=ev.town_risen??mv.F_showcase??216,settle=mv.E_settle??318,ortho=mv.orthographic_from??366;
+ const rushA=mv.B_rush??45,rushB=mv.C_stop??121,bloom=mv.D_bloom??146,risen=ev.town_risen??mv.F_showcase??216,ortho=mv.orthographic_from??366;
  const lamps=ev.lamps_on||[232,268],lidA=ev.lid_cracks??148,lidB=ev.lid_open??190;
  add(0,'room',{len:(ortho-0),sustain:true});
  // the wall clock, once a second while nothing else moves; once more in the held breath before the lid
@@ -54,7 +54,7 @@ export function buildCues(film){
  // the town seating itself, the last lamp), with one comb tooth of its own on the first two so the full stop is heard
  spellsOf(film).spells.forEach((sp,k)=>{const n=sp.text.length;for(let i=0;i<n;i++){const ch=sp.text[i];if(ch===' ')continue;const f=sp.from+i*(sp.to-sp.from)/(n-1);
    if(i===n-1){if(sp.beat!=='lamp')add(sp.to,'comb',{hz:note([5,7][k]??7),gain:.07,pan:0});}else add(f,'key',{gain:.085+.03*r(),hp:1500+900*r(),line:k,letter:i});}});
- add(settle,'lift',{len:ortho-settle,sustain:true,dur:(ortho-settle)/fps});
+ // The recording is already playing here. Let it carry the camera into town.
  add(ortho,'lock');
  return cues.sort((a,b)=>a.f-b.f);
 }
@@ -80,8 +80,8 @@ export function play(ctx,dest,cue,when,skip=0){
   let n=src;for(const c of chain){n.connect(c);n=c;}n.connect(e);const pn=pan(p);e.connect(pn);pn.connect(dest);src.start(at,src.buffer?Math.random()*1.5:0);end(src,at+a+d+.03);};
  const k=cue.kind,t=when;
  if(k==='room'){ // night air: low, steady, a little breath in it
-  const s=noise(),f=filt('lowpass',380,.4),g=gain(0);line(g.gain,[[0,0],[.9,.085],[3.4,.07],[4.1,.05],[5,.08],[30,.08]],t,skip);
-  const l=osc('sine',.13),lg=gain(.02);l.connect(lg);lg.connect(g.gain);l.start(t);s.connect(f);f.connect(g);g.connect(dest);s.start(t);
+  const s=noise(),f=filt('lowpass',380,.4),g=gain(0);line(g.gain,[[0,0],[.9,.085],[3.4,.07],[4.1,.05],[5,.065],[7,.048],[8.6,0],[30,0]],t,skip);
+  const l=osc('sine',.13),lg=gain(.012);l.connect(lg);lg.connect(g.gain);l.start(t);s.connect(f);f.connect(g);g.connect(dest);s.start(t);
   return {stop(at,fade=.8){g.gain.cancelScheduledValues(at);g.gain.setTargetAtTime(0,at,fade/3);end(s,at+fade+.1);try{l.stop(at+fade+.1);}catch{}}};
  }
  if(k==='tick'){const hz=cue.hi?2300:1850;burst(noise(),[filt('bandpass',hz,7)],{g:.2,d:.03,p:.55});burst(osc('sine',hz*.52),[],{g:.03,d:.022,p:.55});return null;}
@@ -134,8 +134,7 @@ export function play(ctx,dest,cue,when,skip=0){
  if(k==='comb'){ // one tooth of a music-box comb: a clear fundamental, a soft high partial, a tiny pluck
   burst(osc('sine',cue.hz),[],{g:cue.gain,a:.003,d:1.1,p:cue.pan});if(cue.hz*3.01<16000)burst(osc('sine',cue.hz*3.01),[],{g:cue.gain*.2,a:.002,d:.35,p:cue.pan});if(cue.hz*5.42<16000)burst(osc('sine',cue.hz*5.42),[],{g:cue.gain*.07,a:.002,d:.12,p:cue.pan});
   burst(noise(),[filt('bandpass',cue.hz*2,4)],{g:cue.gain*.25,a:.001,d:.012,p:cue.pan});return null;}
- if(k==='lift'){const D=cue.dur,s=noise(),bp=filt('bandpass',900,.9),g=gain(0);line(bp.frequency,[[0,950],[D,300]],t,skip);line(g.gain,[[0,0],[D*.35,.1],[D,.0]],t,skip);s.connect(bp);bp.connect(g);g.connect(dest);s.start(t,1.1);end(s,t+D-skip+.05);return null;}
- if(k==='lock'){burst(noise(),[filt('bandpass',520,3)],{g:.22,a:.002,d:.05});burst(osc('square',1900),[filt('lowpass',3800,.5)],{g:.06,a:.002,d:.02,at:t+.012});return null;}
+ if(k==='lock'){burst(osc('sine',247),[],{g:.011,a:.008,d:.16});return null;}
  return null;
 }
 
@@ -157,13 +156,14 @@ export function scoreBus(ctx,volume=SCORE_GAIN){
 // The film's running score. frame(n) is called for every film frame once sound is allowed.
 export function createFilmScore(ctx,film,{volume=SCORE_GAIN}={}){
  const cues=buildCues(film),fps=film?.fps||30,{master,limit,trim}=scoreBus(ctx,volume);
- let next=0,joined=false,fired=0,room=null,stopped=false;
+ let roomFaded=false,next=0,joined=false,fired=0,room=null,stopped=false;
  function frame(n){
   if(stopped)return;const now=ctx.currentTime+.012;
   if(!joined){joined=true; // coming in at frame n: what is already over is dropped, what is sounding comes in part-way
    for(;next<cues.length&&cues[next].f<n-1;next++){const c=cues[next];if(c.sustain&&c.f+c.len>n+2){const h=play(ctx,master,c,now,(n-c.f)/fps);if(c.kind==='room')room=h;fired++;}}}
   for(;next<cues.length&&cues[next].f<=n;next++){const c=cues[next];if(c.line!=null)continue; // a typed letter: the player's typist strikes it on the sound clock (strike below)
    const h=play(ctx,master,c,now,0);if(c.kind==='room')room=h;fired++;}
+  if(!roomFaded&&room&&n>=(film?.events?.music_starts??232)){roomFaded=true;room.stop(now,.8);room=null;}
  }
  function stop(fade=.9){if(stopped)return;stopped=true;const t=ctx.currentTime;room?.stop(t,fade);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0,t+fade);setTimeout(()=>{try{master.disconnect();limit.disconnect();trim.disconnect();}catch{}},(fade+.3)*1000);}
  // the letters of line k, by letter index; strike(c, s) sounds one s seconds from now (scheduled ahead: even pace whatever the page is doing)

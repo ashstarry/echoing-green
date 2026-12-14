@@ -8,15 +8,41 @@ const scores={
   company:'letters',company_walk:'letters',tea:'letters',tea_service:'letters',
   paper_note:'letters', paper_share:'letters', paper_hang:'letters', homecoming:'letters', reunion:'letters',
   play:'fox', spring:'fox', shadow_play:'shadow', shadow:'shadow', sky_lanterns:'shadow',
-  fireworks:'fire', festival:'fire'
+  fireworks:'fire', festival:'fire', music:'letters', rest:'snow',quiet:'snow',
+  prepare:'lantern',paper_read:'letters',paper_collect:'letters',umbrella:'rain',
+  snack_service:'lantern',parcel_handoff:'tram',memory_keep:'letters',dance:'lantern'
 };
+// Pickups are cut into the fades leading up to individual musical phrases.
+// Different answers can share one recording without starting on the same bar.
+const pickups={
+ market:4.91,supper:4.91,bon_dance:8.63,prepare:2.54,
+ paper_hang:2.11,paper_note:2.11,homecoming:4.52,reunion:12.77,tea:7.73,tea_service:7.73,
+ play:4.53,spring:7.29,train:2.52,reopen:5.73,rest:3.52,quiet:3.52,sky_lanterns:10.75,
+ umbrella_bloom:1.35,rain:1.35
+};
+export function phraseFor(q){
+ const show=q?.staging?.show||q?.expectedSceneKind;
+ if(q?.staging?.link?.from==='homecoming'&&show==='market')return 10.56;
+ if(q?.staging?.link?.from==='paper_note'&&show==='homecoming')return 9.4;
+ return Object.hasOwn(pickups,show)?pickups[show]:0;
+}
 export function cueFor(s){
   const q=s.inputSession;
   if(!q||q.phase!=='running'||q.staging?.guard?.othersUnchanged||q.staging?.guard?.musicUnchanged)return null;
   if(q.items?.some(item=>item.target==='music'&&item.action==='rest'))return null;
   if(q.items?.some(item=>item.target==='animal.garden_fox'&&['greet','play'].includes(item.action)))return 'fox';
   const kind=q.staging?.show || q.expectedSceneKind || (q.sceneId&&q.sceneId===s.sceneEvent?.id?s.sceneEvent.kind:null);
-  return Object.hasOwn(scores,kind)?scores[kind]:null;
+  if(Object.hasOwn(scores,kind))return scores[kind];
+  // Ordinary local actions without a full theatrical staging still have a voice.
+  if(q.staging?.show==='stillness')return null;
+  for(const item of q.items||[]){
+   if(['feed_pond','watch_water','watch_fish'].includes(item.action))return 'sea';
+   if(['deliver','board','signal_train','ride'].includes(item.action))return 'tram';
+   if(['greet','share','write_letter','tea','hang','company'].includes(item.action))return 'letters';
+   if(['wind','plant','hop','kite_play','water_flowers','chase','dance'].includes(item.action))return 'fox';
+   if(['offer_food','warm','night'].includes(item.action))return 'lantern';
+  }
+  return null;
 }
 
 // A small dip at the crossing makes space for two different melodies.
@@ -25,9 +51,10 @@ export function scoreGain(x){
  x=Math.max(0,Math.min(1,x));
  return x*x*(3-2*x+1.28*(1-x)*(1-x));
 }
-const ENTER=1.32,RETURN=1.58,CHANGE=1.04;
-export function createSceneScore(makeAudio,clock=s=>s.time){
+const ENTER=1.26,RETURN=1.52,CHANGE=.94;
+export function createSceneScore(makeAudio,clock=s=>s.time,onPhrase=()=>{}){
  const resume=new Map();
+ let phrase=0;
  let master=null,current=null,next=null,fade=null,requested=null,requestId=null;
  let blocked=null,lastTime=null,level=1,softStart=false;
  const gain=(track,x)=>{const el=track?.audio||master;if(el&&el.volume!==x)el.volume=x;};
@@ -35,7 +62,7 @@ export function createSceneScore(makeAudio,clock=s=>s.time){
   if(!t||t.disposed)return;
   t.disposed=true;
   const a=t.audio;
-  if(a.currentTime>0&&t.heard)resume.set(t.name,a.currentTime);
+  if(a.currentTime>0&&t.heard)resume.set(t.phraseKey,a.currentTime);
   a.pause();a.removeAttribute?.('src');a.load?.();
  }
  function stop(){
@@ -46,7 +73,7 @@ export function createSceneScore(makeAudio,clock=s=>s.time){
  }
  function load(name){
   const audio=makeAudio(new URL('../assets/score/'+name+'.mp3',import.meta.url).href);
-  const t=next={name,audio,ready:false,age:0,waiting:0,heard:false};
+  const t=next={name,audio,phraseKey:name+":"+phrase,start:phrase,ready:false,age:0,waiting:0,heard:false};
   audio.loop=true;audio.volume=0;audio.playbackRate=1;
   // Safari may refuse per-element gain changes. Keep the theme alone in that case.
   if(audio.volume>.001){blocked=requestId;dispose(t);next=null;return;}
@@ -54,9 +81,9 @@ export function createSceneScore(makeAudio,clock=s=>s.time){
   audio.addEventListener?.('error',fail,{once:true});
   audio.addEventListener?.('ended',fail,{once:true});
   audio.addEventListener?.('loadedmetadata',()=>{
-   if(!t.disposed&&resume.has(name)&&audio.duration>1){
-    try{audio.currentTime=resume.get(name)%audio.duration;}catch{}
-   }
+   if(t.disposed||audio.duration<=1)return;
+   const offset=resume.get(t.phraseKey)??t.start;
+   if(offset>0&&Number.isFinite(audio.duration))try{audio.currentTime=offset%audio.duration;}catch{}
   },{once:true});
   audio.addEventListener?.('waiting',()=>{t.ready=false;});
   audio.addEventListener?.('playing',()=>{if(!t.disposed&&!t.failed)t.ready=true;});
@@ -80,7 +107,7 @@ export function createSceneScore(makeAudio,clock=s=>s.time){
   if(softStart){level=Math.min(1,level+dt/.82);softStart=level<1;}
   const q=s.inputSession;
   if(q?.phase==='running'){
-   if(requestId!==q.id){requestId=q.id;blocked=null;}
+   if(requestId!==q.id){requestId=q.id;blocked=null;phrase=phraseFor(q);}
    requested=cueFor(s);
   }else if(q?.phase!=='listening')requested=null;
   if(current){
@@ -103,21 +130,26 @@ export function createSceneScore(makeAudio,clock=s=>s.time){
   const want=blocked===requestId?null:requested;
   // If another wish arrives during the return to the theme, fetch its
   // track muted now. Finish only the shorter end of the active envelope.
-  if(fade&&!fade.to&&want&&current?.name!==want&&!next)load(want);
+  if(fade&&!fade.to&&want&&(current?.name!==want||current?.start!==phrase)&&!next)load(want);
   if(!fade){
-   if(next&&next.name!==want){dispose(next);next=null;}
-   if(want&&current?.name!==want&&!next)load(want);
+   if(next&&(next.name!==want||next.start!==phrase)){dispose(next);next=null;}
+   if(want&&(current?.name!==want||current?.start!==phrase)&&!next)load(want);
    if(next?.ready&&next.name===want)fade={to:next,u:0,seconds:current?CHANGE:ENTER};
    else if(current&&(!want||next?.age>1.6))fade={to:null,u:0,seconds:RETURN};
   }
   if(fade){
    const f=fade;
-   const redirected=want!==(f.to?.name??null)&&want!==(current?.name??null);
+   const matches=x=>x?x.name===want&&x.start===phrase:!want;
+   const redirected=!matches(f.to)&&!matches(current);
    const back=f.reverse||(!current?.failed&&(!current||current.ready)&&
-     ((current?.name??null)===want||redirected&&f.u<.5)&&!f.to?.failed);
+     (matches(current)||redirected&&f.u<.5)&&!f.to?.failed);
    const seconds=redirected?Math.min(.84,f.seconds):f.seconds;
    f.u=Math.max(0,Math.min(1,f.u+(back?-1:1)*dt/seconds));
    if(f.to&&f.u>0)f.to.heard=true;
+   if(f.to&&f.u>.17&&!back&&!f.to.noted&&matches(f.to)){
+    f.to.noted=true;
+    onPhrase(f.to.name,q?.tapePitch??0);
+   }
    // With two cues the running master stays silent. There is no third melody.
    gain(current,scoreGain(1-f.u)*level);
    gain(f.to,scoreGain(f.u)*level);
@@ -135,7 +167,7 @@ export function createSceneScore(makeAudio,clock=s=>s.time){
  function status(){
   const track=next||current;
   return {cue:track?.name??null,mix:track?.audio.volume??0,ready:!!track?.ready,
-   from:fade?(current?.name||'theme'):null,to:fade?(fade.to?.name||'theme'):null};
+   phrase:track?.start??null,from:fade?(current?.name||'theme'):null,to:fade?(fade.to?.name||'theme'):null};
  }
  return{update,stop,status};
 }

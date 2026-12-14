@@ -1,3 +1,4 @@
+import {relay,district} from '../district-relay.mjs';
 // PL2: every sky on the plates. The classic machinery keeps its timing and state (day-phase weights, the show
 // grade and sky variants, overcast, house dimming and breath, light plots, glow, window on/off, lamp waves,
 // lantern night, backdrop tint/haze/wish ink); this module replaces its OUTPUT (light intensities and emissive
@@ -187,6 +188,16 @@ export function createPlateSky({plates,environment,entities}){
     // sunrise: the low sun group rises over its dawn level
      if(c.sun&&Array.isArray(out.sunL))out.sunL=out.sunL.map((v,i)=>v+c.sun[i]);
     plates.setSweepTint?.(c.sweepTint||null);plates.setSweep?.(c.sweepFront,c.sweep,c.sweepBand||0);}
+   // Follow the actors from the source of the wish to its destination.
+   const response=relay(s);
+   if(response?.light){
+    for(const group of response.route){
+     const extra=district(response,group);
+     if(!out[group]||!extra)continue;
+     const tint=response.sea||response.rain?[.38,.80,1]:[1,.65,.28];
+     out[group]=out[group].map((v,i)=>v+extra*tint[i]*Math.max(v,.24));
+    }
+   }
    if(BG_CAP)out.bgCap=BG_CAP;
    if(LIVE_CAP)out.liveCap=LIVE_CAP;
    stats.tree=+Math.max(...out.tree).toFixed(3);
@@ -200,14 +211,21 @@ export function createPlateSky({plates,environment,entities}){
    // about c.warm (x their rest), each as the wave from the tree reaches it; the near pool and the tree keep theirs
    const lift=(it,kind)=>{if(c.kind!=='market'||age<0)return 1;const pf=plotted(kind,it.world.x,it.world.z);if(pf>=c.warm)return 1;
     const d=Math.hypot(it.world.x-treePos.x,it.world.z-treePos.z),t=Math.max(0,Math.min(1,(age-d/12*.6)/.45)),e=t*t*(3-2*t)*c.reach.tea;return 1+(c.warm/pf-1)*e;};
+   const lampPath=response?.light&&response.age<6?response:null;
+   const responseAt=it=>{
+    if(!lampPath)return 1;
+    const {x,z}=it.world;
+    const zone=z>5?'station':x<-4.3?'west':z< -3.1&&x<2?'tea':x>3&&z< -5?'hill':x>3?'garden':'tree';
+    return 1+district(lampPath,zone)*.8;
+   };
    plates.lamps.setMany(it=>{
-    if(it.kind==='window'){const lit=windowLit(it.index,litShare);const f=(1+((windowSky*(.16+.84*lit))-1)*g)*plotted('windows',it.world.x,it.world.z)*wave(it)*lift(it,'windows');return Math.round(f*128)/128;}
+    if(it.kind==='window'){const lit=windowLit(it.index,litShare);const f=(1+((windowSky*(.16+.84*lit))-1)*g)*plotted('windows',it.world.x,it.world.z)*wave(it)*lift(it,'windows')*responseAt(it);return Math.round(f*128)/128;}
     const p=paper.get(it.entity);
     if(p&&p.ref){let r=0;p.ms.forEach((m,i)=>r=Math.max(r,(m.emissiveIntensity||0)/p.ref[i]));return Math.round(r*wave(it)*128)/128;}
     const pos=[it.world.x,it.world.y,it.world.z];
     let f=(1+(lampSky*glow.lamps-1)*g)*plotted(isTree(it)?'local':'lamps',it.world.x,it.world.z)*lanternLightFactor(s,pos)*(1+.48*streetLampWave(s,zone(it)));
     if(isTree(it))f*=1+.82*(treePulse-1);else f*=lift(it,'lamps');
-    f*=wave(it);
+    f*=wave(it)*responseAt(it);
     return Math.round(f*128)/128;
    });
    // 6. weather on the paint

@@ -17,9 +17,16 @@ function start(s,nav,e,requestGesture){
  // Replacing a display is finite and soft; the same physical IDs are not duplicated.
  for(const p of w.props)p.retireAt=s.time;
  const used=new Set(),nodes=[],candidates=s.actors.filter(a=>nav.grid[`${Math.round((a.p[0]-nav.origin[0])/nav.step)},${Math.round((a.p[1]-nav.origin[1])/nav.step)}`]!==undefined&&a.mobile&&!a.eventOnly&&!a.manual&&!e.protectedIds?.includes(a.id)&&!s.residentActions[a.id]?.requested);
- const pick=(p,child=false,home=false)=>{const goal=home?nearest(nav,p):null;const scores=new Map();const cost=a=>{if(!home)return D(a.p,p);if(scores.has(a.id))return scores.get(a.id);const blocked=new Set(nav.nodes.flatMap((p,n)=>s.actors.some(b=>b!==a&&Math.abs(b.p[2]-p[2])<1&&D(b.p,p)<.56)?[n]:[]));blocked.delete(a.node);blocked.delete(goal);const path=pathTo(nav,a.node,goal,blocked),value=path.length?path.reduce((n,id,i)=>n+(i?D(nav.nodes[path[i-1]],nav.nodes[id]):0),0):Infinity;scores.set(a.id,value);return value;};const options=candidates.filter(a=>!used.has(a.id)&&(child?['resident.child_runner','resident.garden_child'].includes(a.id):ADULTS.includes(a.id)||home&&a.id==='resident.postman')).filter(a=>Number.isFinite(cost(a))).sort((a,b)=>cost(a)+recentParticipationPenalty(s,a.id)-cost(b)-recentParticipationPenalty(s,b.id));const a=options[0];if(a)used.add(a.id);return a;};
+ const pick=(p,child=false,home=false,visitor=false)=>{const goal=home?nearest(nav,p):null;const scores=new Map();const cost=a=>{if(!home)return D(a.p,p);if(scores.has(a.id))return scores.get(a.id);const blocked=new Set(nav.nodes.flatMap((p,n)=>s.actors.some(b=>b!==a&&Math.abs(b.p[2]-p[2])<1&&D(b.p,p)<.56)?[n]:[]));blocked.delete(a.node);blocked.delete(goal);const clear=pathTo(nav,a.node,goal,blocked);
+   // The guest may need a neighbour to yield along the route. Navigation
+   // enforces that at walking time, rather than discarding the writer now.
+   const path=visitor&&!clear.length?pathTo(nav,a.node,goal):clear,value=path.length?path.reduce((n,id,i)=>n+(i?D(nav.nodes[path[i-1]],nav.nodes[id]):0),0):Infinity;scores.set(a.id,value);return value;};const options=candidates.filter(a=>!used.has(a.id)&&(child?['resident.child_runner','resident.garden_child'].includes(a.id):ADULTS.includes(a.id)||home&&a.id==='resident.postman')).filter(a=>Number.isFinite(cost(a))).sort((a,b)=>cost(a)+recentParticipationPenalty(s,a.id)-cost(b)-recentParticipationPenalty(s,b.id));
+  // Keep the writer in the scene if the journey to the door is feasible.
+  const letter=home&&s.inputSession?.staging?.link;
+  const same=visitor&&letter?.from==='paper_note'&&options.find(a=>a.id===letter.actor);
+  const a=same||options[0];if(a)used.add(a.id);return a;};
  function job(recipe,type,supply,destination,opts={}){
-  const a=pick(supply,opts.child,recipe.startsWith('home'));if(!a)return null;const supplyNode=nearest(nav,supply,nodes),destinationNode=nearest(nav,destination,nodes);if(supplyNode===undefined||destinationNode===undefined)return null;nodes.push(destinationNode);
+  const a=pick(supply,opts.child,recipe.startsWith('home'),recipe==='home_arrive');if(!a)return null;const supplyNode=nearest(nav,supply,nodes),destinationNode=nearest(nav,destination,nodes);if(supplyNode===undefined||destinationNode===undefined)return null;nodes.push(destinationNode);
   const pos=nav.nodes[destinationNode],look=opts.look||[pos[0],pos[1]+1,pos[2]+.7],anchor=opts.anchor||[pos[0]+(look[0]-pos[0])*.58,pos[1]+(look[1]-pos[1])*.58,pos[2]+.02];
   const prop=type?{id:'neighborhood-prop-'+w.next++,type,owner:a.id,location:recipe==='home_arrive'?'hand':['wipe_place','wipe_surface'].includes(recipe)&&type==='bench'?'placed':'supply',anchor,supply:nav.nodes[supplyNode].slice(0,3),created:s.time,unfold:0,mode:e.kind}:null;if(prop)w.props.push(prop);
   const j=createInteraction({id:e.id+':'+a.id,recipe,actor:a.id,prop:prop?.id||null,context:{eventId:e.id,pace:s.inputSession?.phase==='running'?1.18:1,supplyNode,destinationNode,look,supplyLook:[nav.nodes[supplyNode][0],nav.nodes[supplyNode][1]+1,1.2],anchor,...opts}});w.jobs.push(j);
@@ -28,7 +35,17 @@ function start(s,nav,e,requestGesture){
  if(e.kind==='lantern'){
   for(const [slot,c] of LANTERN_STATIONS.entries()){const j=job('carry_lantern','lantern',c.stand,c.destination,{anchor:c.anchor,slot,supplyAnchor:c.anchor,supplyLook:lanternLook(c)});if(j){const p=w.props.find(p=>p.id===j.prop);p.stockSlot=slot;p.sourceAnchor=c.anchor.slice();p.location='supply';}}
  }else if(e.kind==='homecoming'){
-  job('home_return',null,HOME.host,HOME.host,{look:HOME.door});
+  const linked=s.inputSession?.staging?.link;
+  const pair=linked?.to==='homecoming'&&candidates.length>1;
+  const host=job('home_return',null,HOME.host,HOME.host,{look:HOME.door});
+  const guest=pair&&host&&job('home_arrive',null,HOME.guest,HOME.guest,{look:HOME.door});
+  if(guest&&host){
+   guest.context.partner=host.actor;
+   host.context.partner=guest.actor;
+   // Let the host call from the door as soon as it opens. The writer can
+   // take a longer route around the tree without freezing the welcome.
+   host.context.pace=1.92;guest.context.pace=1.53;
+  }
   w.windowTarget=1;requestGesture('resident.porch_resident','greet');requestGesture('resident.elder','greet');
  }else if(e.kind==='prepare'){
   job('carry_place','tray',[-2.8,2.358281338],[-2.88,-0.539658493]);job('carry_place','stool',[1.4,4.158281338],[1.92,2.404341507]);

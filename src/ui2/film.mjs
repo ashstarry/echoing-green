@@ -15,12 +15,9 @@
 // The film plays by itself for everyone, also with prefers-reduced-motion (the owner's own Mac has it on and the
 // opening must still play on opening the page).
 // SOUND. The film has its own score (film-sound.mjs: room, dive, box, lid, ribbons, lamps), fired by film frame, and
-// the page's music at its cue. No browser lets a page make sound before the visitor's first click or key unless it
-// already trusts the site, so: a silent probe at the start asks; if the browser says yes, the sound runs from frame 0;
-// if not, the film plays on in silence, a quiet line says "Click anywhere for sound", and the first click or key (here
-// or later in the page) brings the sound in at that very frame (owner's review: "after a refresh there is no sound",
-// "the fly-through has no sound, no effects").
+// the page's music at its cue. The picture never waits for an audio permission.
 import {spellsOf,spellAt} from './film-words.mjs';
+import {instrument} from './box-audio.mjs';
 import {createFilmScore} from './film-sound.mjs';
 const BASE=new URL('../../film/',import.meta.url).href;
 const SEEN='koyoi.film.seen.v1';
@@ -39,9 +36,9 @@ export function createFilm({root=document.documentElement}={}){
  el.innerHTML=`<div class="k2-film__frame"><img class="k2-film__poster" alt="" decoding="async"><video class="k2-film__video" muted playsinline preload="auto"></video></div>
   <div class="k2-film__words"><p class="k2-film__mark">Koyoi</p></div>
   <p class="k2-film__say" aria-hidden="true"></p><p class="k2-film__creed">${SLOGAN}</p>
-  <p class="k2-film__gate" hidden>Winding up…</p><p class="k2-film__sound" hidden><span class="k2-film__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="k2-film__soundtext">Click anywhere for sound</span></p><button class="k2-film__skip" type="button">Skip</button>`;
+  <p class="k2-film__gate" hidden>Winding up…</p><button class="k2-film__skip" type="button">Skip</button>`;
  document.body.append(el);root.classList.add('k2-film-on');
- const frameEl=el.querySelector('.k2-film__frame'),video=el.querySelector('video'),poster=el.querySelector('.k2-film__poster'),gateLine=el.querySelector('.k2-film__gate'),soundLine=el.querySelector('.k2-film__sound'),skipBtn=el.querySelector('.k2-film__skip'),sayEl=el.querySelector('.k2-film__say'),creedEl=el.querySelector('.k2-film__creed');
+ const frameEl=el.querySelector('.k2-film__frame'),video=el.querySelector('video'),poster=el.querySelector('.k2-film__poster'),gateLine=el.querySelector('.k2-film__gate'),skipBtn=el.querySelector('.k2-film__skip'),sayEl=el.querySelector('.k2-film__say'),creedEl=el.querySelector('.k2-film__creed');
  let plan=null,said={i:-2,chars:-1,out:null,creed:null};
  // ---------- the typist ----------
  // The lines type themselves like a typewriter. Owner's review: "the opening still stutters, the words above all".
@@ -119,30 +116,31 @@ export function createFilm({root=document.documentElement}={}){
  let bufferedResolve;const bufferedToGate=new Promise(r=>bufferedResolve=r);setTimeout(()=>bufferedResolve(),3000);
  // ---------- sound: the film's own score, once the browser allows any ----------
  let ctx=null,score=null;
+ function joinScore(){
+  if(handed||ended||ctx?.state!=='running'||!soundPref())return;
+  soundAllowed=true;window.koyoiSoundWaiting=false;
+  if(film&&!score){score=createFilmScore(ctx,film);score.frame(frameNo);}
+ }
  function allowSound(){
-  // the invitation was up: it answers ("Sound on") and leaves; otherwise it never shows
-  if(!soundAllowed&&!soundLine.hidden){soundLine.querySelector('.k2-film__soundtext').textContent='Sound on';soundLine.classList.add('is-on');setTimeout(()=>{soundLine.hidden=true;},1300);}else if(!soundLine.classList.contains('is-on'))soundLine.hidden=true;
-  soundAllowed=true;window.koyoiSoundWaiting=false;el.classList.remove('is-waiting-sound');
-  if(!soundPref())return;
-  if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(A)try{ctx=new A();}catch{}}
-  ctx?.resume?.().catch?.(()=>{});
-  if(ctx&&film&&!score&&!ended){score=createFilmScore(ctx,film);score.frame(frameNo);}
+  if(!soundPref()||handed||ended)return;
+  if(!ctx){
+   ctx=instrument();
+   if(!ctx)return;
+   ctx.addEventListener('statechange',joinScore);
+  }
+  // An HTML media play() probe cannot tell us if Web Audio is allowed.
+  // Try the actual instrument immediately, then retry inside a real gesture.
+  if(ctx.state==='running'){joinScore();return;}
+  window.koyoiSoundWaiting=true;
+  ctx.resume().then(joinScore,()=>{});
  }
- // a silent tenth of a second: play() resolves only where sound is allowed without a gesture
- function probeSound(){
-  if(!soundPref())return;
-  try{const n=800,b=new Uint8Array(44+n),dv=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);};w(0,'RIFF');dv.setUint32(4,36+n,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,8000,true);dv.setUint32(28,8000,true);dv.setUint16(32,1,true);dv.setUint16(34,8,true);w(36,'data');dv.setUint32(40,n,true);b.fill(128,44);
-   const url=URL.createObjectURL(new Blob([b],{type:'audio/wav'})),a=new Audio(url),done=ok=>{URL.revokeObjectURL(url);if(ok)allowSound();else if(!soundAllowed&&!handed){soundLine.hidden=false;window.koyoiSoundWaiting=true;el.classList.add('is-waiting-sound');}};
-   Promise.resolve(a.play()).then(()=>{a.pause();done(true);},()=>done(false));
-  }catch{soundLine.hidden=false;}
- }
- window.koyoiAudioState=()=>({allowed:soundAllowed,ctx:ctx?.state||null,score:score?.state()||null,waiting:!soundLine.hidden&&!soundAllowed});
+ window.koyoiAudioState=()=>({allowed:soundAllowed,ctx:ctx?.state||null,score:score?.state()||null,waiting:!handed&&soundPref()&&!soundAllowed});
  // the page's own music (sound.mjs reuses window.koyoiMusic when it starts)
  function startMusic(){
   // without a gesture one try only (a browser that knows the visitor may allow it); a refusal is retried on a gesture
   if(music||!soundPref()||(!soundAllowed&&musicTried))return;musicTried=true;
   music=new Audio(new URL('../../assets/lanterns-awake-loop.wav',import.meta.url).href);music.loop=true;music.volume=0;music.playbackRate=1;window.koyoiMusic=music;
-  music.play().then(()=>{const t0=performance.now();const up=()=>{const k=Math.min(1,(performance.now()-t0)/1200);music.volume=k;if(k<1)requestAnimationFrame(up);};up();}).catch(()=>{music=null;window.koyoiMusic=null;});
+  music.play().then(()=>{const t0=performance.now();const up=()=>{const k=Math.min(1,(performance.now()-t0)/1200);if(handed)return;music.volume=k*k*(3-2*k);if(k<1)requestAnimationFrame(up);};up();}).catch(()=>{music=null;window.koyoiMusic=null;});
  }
  // ---------- layout: full-bleed, then aligned onto the live canvas for the orthographic last frames ----------
  // PL4: a tab opened in the background can report a 0x0 window at first: fall back to the screen, and lay out again
@@ -170,7 +168,7 @@ export function createFilm({root=document.documentElement}={}){
   if(hold&&!gateOpen&&n>=hold[0]-1&&!gated){if(canGo())gateOpen=true;else enterGate();}
   if(ev.music_starts!=null&&n>=ev.music_starts)startMusic();
   say(n);
-  score?.frame(n);
+  if(ctx?.state==='running')score?.frame(n);
   const last=m.last??(film?.frames?film.frames-1:Infinity);
   if(n>=last-1)finishVideo();
  }
@@ -193,14 +191,14 @@ export function createFilm({root=document.documentElement}={}){
  }
  function onGesture(e){
   if(e?.target?.closest?.('.k2-film__skip'))return;
-  if(!gesture){gesture=true;allowSound();}
+  gesture=true;if(ctx?.state!=='running'||!soundAllowed)allowSound();
   // the film is not advancing (autoplay refused, a background tab, a stalled stream): a click never leaves the visitor
   // waiting: it starts the film, or, if the page is already there, goes to it
   // the first gesture allows sound: if the music's cue has passed, it begins now
   if(film?.events?.music_starts!=null&&frameNo>=film.events.music_starts&&!ended)startMusic();
   if(!gated&&!ended&&started&&performance.now()-lastProgress>1500){if(pageReady){skip();return;}video.play().catch(()=>{});}
  }
- el.addEventListener('pointerdown',onGesture);addEventListener('keydown',e=>{if(handed)return;if(e.key==='Escape'){skip();return;}onGesture(e);},true);
+ el.addEventListener('pointerdown',onGesture);el.addEventListener('pointerup',onGesture);addEventListener('keydown',e=>{if(handed)return;if(e.key==='Escape'){skip();return;}onGesture(e);},true);
  skipBtn.addEventListener('click',()=>skip());
  function skip(){if(handed)return;soft=true;gesture=true;allowSound();score?.stop(.35);gated=true;gateOpen=true;clearTimeout(gateTimer);gateLine.hidden=true;ended=false;video.pause();poster.src=BASE+'last.jpg';poster.hidden=false;video.style.opacity='0';align=1;layout();finishVideo();}
  // ---------- end of the film: wait for the page, then cross-fade onto the live canvas ----------
@@ -210,7 +208,7 @@ export function createFilm({root=document.documentElement}={}){
   align=1;layout();
   try{localStorage.setItem(SEEN,'1');}catch{}
   if(!film?.events?.music_starts||!music)startMusic();
-  score?.stop(1.1);soundLine.hidden=true;
+  score?.stop(.55);ctx?.removeEventListener('statechange',joinScore);window.koyoiSoundWaiting=false;
   // PL5: a returning visitor (a saved town) and Skip cannot match the film's cast: a longer, softer cross-fade
   if(returning)soft=true;
   if(soft)el.classList.add('is-soft');
@@ -219,10 +217,10 @@ export function createFilm({root=document.documentElement}={}){
   readyResolve();
  }
  // ---------- start ----------
- probeSound();
+ allowSound();
  fetch(BASE+'film.json').then(r=>r.json()).then(j=>{
   film=j;window.koyoiFilmInfo=j;plan=spellsOf(j);
-  if(soundAllowed)allowSound();
+  joinScore();
   const small=innerWidth*devicePixelRatio<1500;
   const useShort=SHORT&&returning&&j.short_cut_from_frame!=null;offset=useShort?j.short_cut_from_frame:0;
   video.src=BASE+(useShort?'opening-short-1600.mp4':small?'opening-1280.mp4':'opening-1600.mp4');

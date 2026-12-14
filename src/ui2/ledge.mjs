@@ -4,6 +4,7 @@
 // receipt (#reactionFeedback) and toast text. Nothing here decides what the town does.
 import {WISH_SUGGESTIONS} from '../wish-suggestions.mjs';
 import {tagForText,TAPE_LINES} from '../tape-lines.mjs';
+import {leadToTape} from './first-notes.mjs';
 import {createPluck} from './pluck.mjs';
 import {stateWeights} from '../sky-grade.mjs';
 import {createRimView} from './rim-view.mjs';
@@ -222,7 +223,7 @@ export function createLedge(){
   },HINT_FADE+30);
  }
  function refitHint(){if(hintShown&&!hintSwap)writeHint(hintShown);}
- let introduction=0,preview=null,previewTimer=0,noteTimer=0;
+ let stopLead=null,introduction=0,preview=null,previewTimer=0,noteTimer=0;
  function presentNote(text){
   clearTimeout(noteTimer);
   const id=preview?null:tagForText.get(text);
@@ -239,8 +240,8 @@ export function createLedge(){
    if(input.value||tapeIn||locked()||userActed)return;
    paintHint();
    form.classList.add('pc-overture');
-   tagsBox.classList.add('is-inviting');
-   introduction=setTimeout(endInvite,3460);
+   stopLead=leadToTape(tags,caret,form,audio);
+   introduction=setTimeout(endInvite,3900);
   }else{
    invite=true;inviteUntil=performance.now()+14000;paintHint();
    if(motion()){tagsBox.classList.add('is-inviting');setTimeout(()=>tagsBox.classList.remove('is-inviting'),1900);}
@@ -250,6 +251,7 @@ export function createLedge(){
  }
  function endInvite(){
   if(plates){
+   stopLead?.();stopLead=null;
    if(introduction)clearTimeout(introduction);introduction=0;
    form.classList.remove('pc-overture');
    tagsBox.classList.remove('is-inviting');
@@ -344,6 +346,7 @@ export function createLedge(){
  }
  function noteFor(text,index){const ch=text[index];if(!ch||!ch.trim())return;const star=index===0||!text[index-1].trim();audio.note(ch.toLowerCase().charCodeAt(0)+index,{accent:star});}
  input.addEventListener('input',e=>{
+  if(plates&&!e.keepExample)delete input.dataset.heldLine;
   const text=input.value,grew=text.length>lastLen;let at=-1;
   if(grew){at=Math.min(text.length-1,Math.max(0,(input.selectionStart??text.length)-1));if(!e.isComposing&&!e.k2Silent)noteFor(text,at);}
   const punch=grew&&!e.k2Silent?finishedWord(text,at):-1;
@@ -356,7 +359,7 @@ export function createLedge(){
  fitTapeFont();document.fonts?.ready?.then(()=>{fitTapeFont();renderHoles();refitHint();});
  // the paper's length changes when the tape sprites arrive and with the window size
  if(window.ResizeObserver){let lastW=0;new ResizeObserver(()=>{const w=input.clientWidth;if(w===lastW)return;lastW=w;fitTapeFont();renderHoles();refitHint();}).observe(input);}
- function setTape(text,{silent=true}={}){input.value=text;const ev=new InputEvent('input',{bubbles:true,inputType:'insertText',data:text.slice(-1)||null});if(silent)ev.k2Silent=true;input.dispatchEvent(ev);}
+ function setTape(text,{silent=true,keepExample=false}={}){input.value=text;const ev=new InputEvent('input',{bubbles:true,inputType:'insertText',data:text.slice(-1)||null});if(silent)ev.k2Silent=true;if(keepExample)ev.keepExample=true;input.dispatchEvent(ev);}
 
  // ---------- slip ----------
  let slipState='in',slipKey='',pendingPrint=null,hideTimer=0,lastPhase='',awaitingReply=false;
@@ -439,6 +442,23 @@ export function createLedge(){
  plate.addEventListener('click',()=>doSubmit());q('.k2-slot__lip')?.addEventListener('click',()=>doSubmit());   // UI5b: the lip (above the paper) is the slot's click target
  strip.addEventListener('pointerdown',e=>{if(e.target!==input&&!input.disabled){e.preventDefault();input.focus({preventScroll:true});}});
 
+ // One unmodified Tab accepts the visible example. The very next Tab
+ // advances normally. An edited example immediately becomes free text.
+ if(plates)document.addEventListener('keydown',e=>{
+  if(e.key!=='Tab'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||
+    e.isComposing||e.repeat||input.dataset.composing||input.disabled||input.value||!ready||locked()||tapeIn||
+    !hintShown||!drawer.hidden||!root.classList.contains('pc-tape-ready')||
+    root.classList.contains('k2-film-on')||root.classList.contains('pc-band-off'))return;
+  const a=document.activeElement;
+  if(a!==input&&a!==document.body&&a!==document.documentElement&&a?.tagName!=='CANVAS')return;
+  e.preventDefault();
+  const text=hintShown;
+  takeTape();input.focus({preventScroll:true});
+  input.dataset.heldLine=text;
+  setTape(text,{keepExample:true});
+  input.setSelectionRange(text.length,text.length);keyed();placeCaret();
+  audio.tooth(659.26,{level:.028,duration:.38});
+ });
  // ---------- typing anywhere goes to the tape ----------
  document.addEventListener('keydown',e=>{
   if(e.isTrusted&&opening?.phase==='typing'&&e.target!==horn)handover();

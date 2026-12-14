@@ -13,8 +13,8 @@ html.k2-plates .k2-tape{position:fixed;left:var(--pc-tape-x);top:var(--pc-tape-y
 html.k2-plates .k2-tape__track{position:absolute;inset:0;top:0;height:auto;overflow:hidden;background:none;border:0;box-shadow:none;-webkit-mask:none!important;mask:none!important}
 html.k2-plates .k2-tape__strip{position:absolute;inset:0;background:none!important;transform:none;-webkit-mask:none!important;mask:none!important}
 html.k2-plates :is(.k2-tape__input,.k2-tape__hint){left:5%;right:9%;top:14%;height:72%;font-size:calc(var(--pc-tape-font) * .77)!important;line-height:1.1;word-spacing:.05em}
-html.k2-plates .k2-tape__input{color:var(--pc-ink,#1c0d04);font-weight:500;mix-blend-mode:normal;text-shadow:0 0 .7px #2a14069a}
-html.k2-plates .k2-tape__hint{color:var(--pc-hint,#4a3220);opacity:1;font-size:calc(var(--pc-tape-font) * .77 * var(--pc-fit,1))!important;text-shadow:0 0 .5px #4a32207a}
+html.k2-plates .k2-tape__input{color:var(--pc-ink,#221207);font-weight:600;mix-blend-mode:normal;text-shadow:0 0 .7px #2a14069a}
+html.k2-plates .k2-tape__hint{color:var(--pc-hint,#64513f);opacity:1;font-size:calc(var(--pc-tape-font) * .77 * var(--pc-fit,1))!important;text-shadow:0 0 .3px #44342665}
 html.k2-plates .k2-tape__strip:not(.has-value) .k2-tape__hint{left:calc(5% + var(--pc-tape-font) * .55)!important}
 html.k2-plates .k2-tape__hint.is-two{white-space:nowrap;display:block;top:16%;height:68%}
 html.k2-plates .k2-tape.is-in .k2-tape__strip{transform:none}
@@ -63,13 +63,35 @@ html.k2-plates .k2-reply__mouth{position:relative;inset:auto;left:0;right:0;top:
 .pc-glass,.pc-journal{display:none}
 html.k2-plates .pc-glass{display:block;pointer-events:auto;position:fixed;left:var(--pc-glass-x);top:var(--pc-glass-y);width:var(--pc-glass-w);height:var(--pc-glass-h);z-index:5;border:0;padding:0;background:none;cursor:pointer;overflow:hidden;border-radius:3px}
 html.k2-plates .pc-glass::after{content:"";position:absolute;inset:-10% -40%;background:linear-gradient(100deg,#fff0 40%,#fff6d84d 50%,#fff0 60%);transform:translateX(-60%);opacity:0}
-html.k2-plates.pc-turning .pc-glass::after{opacity:1;animation:pc-sweep 1.8s linear infinite}
+html.k2-plates.pc-turning .pc-glass::after{opacity:1;animation:pc-sweep 2.8s linear infinite}
+html.k2-plates .pc-glass .pc-tooth{
+ position:absolute;top:24%;height:43%;width:1.4%;border-radius:40%;opacity:0;pointer-events:none;
+ background:currentColor;box-shadow:0 0 5px 2px currentColor,0 0 13px currentColor
+}
 @keyframes pc-sweep{to{transform:translateX(60%)}}
 html.k2-plates .pc-glass:focus-visible{outline:1px solid #f4d9a3aa}
-html.k2-plates .pc-journal{display:block;position:fixed;left:calc(var(--pc-tape-x) - var(--pc-tape-h) * .1);top:calc(var(--pc-tape-y) + var(--pc-tape-h) * 1.05);transform:translateX(-100%) rotate(-3deg);z-index:6;font:500 clamp(12px,.8vw,16px)/1.1 var(--k2-it-family,serif);font-style:italic;color:#f1dfc3;background:#3a2414d0;border:1px solid #c89b5c88;border-radius:2px 2px 6px 6px;padding:.25em .7em;cursor:pointer;letter-spacing:.03em}
-html.k2-plates .pc-journal:hover{background:#4a2e18e6}
+/* A silk bookmark on the lid. Below the knob only when the moon shares the upper rail. */
+html.k2-plates .pc-journal{
+ display:grid;place-items:center;position:absolute;top:calc(100% + .28em);right:-.16em;
+ width:2.6em;height:2.8em;padding:0;cursor:pointer;pointer-events:auto;
+ font:inherit;border:0;background:none;filter:drop-shadow(0 2px 2px #1c08078a)
+}
+html.k2-plates .pc-journal svg{height:2.46em;transition:transform .26s,filter .26s}
+html.k2-plates .pc-journal span{
+ position:absolute;right:100%;font-style:italic;color:#ffe5bc;background:#261911ed;
+ padding:.2em .65em .25em;pointer-events:none;opacity:0;border-radius:1em;
+ transition:opacity .24s,transform .24s;transform:translateX(.45em)
+}
+html.k2-plates .pc-journal:is(:hover,:focus-visible) svg{transform:translateY(3px);filter:brightness(1.15)}
+html.k2-plates .pc-journal:is(:hover,:focus-visible) span{opacity:1;transform:none}
+@media (min-aspect-ratio:3/2){
+ html.k2-plates .pc-journal{position:relative;top:auto;right:auto;width:2.12em;height:2.27em}
+ html.k2-plates .pc-journal span{top:calc(100% + .5em);right:.08em;transform:translateY(-.25em)}
+}
+html.k2-plates .k2-corner:has(.k2-knob[aria-expanded=true]) .pc-journal,
+html.k2-plates.k2-film-on .pc-journal{visibility:hidden}
 /* zoomed in or panned so the band is cut: the console steps aside (the small "back to whole town" control shows) */
-html.k2-plates.pc-band-off :is(.k2-tape,.k2-tag,.k2-horn,.k2-reply,#rerollWish,.pc-glass,.pc-journal){opacity:0;pointer-events:none!important}
+html.k2-plates.pc-band-off :is(.k2-tape,.k2-tag,.k2-horn,.k2-reply,#rerollWish,.pc-glass){opacity:0;pointer-events:none!important}
 html.k2-plates.pc-band-off .k2-tape :is(input){pointer-events:none}
 /* the egg is open: the console stays (typing still works) */
 /* ---------- the opening film (film.mjs) ---------- */
@@ -109,23 +131,7 @@ html.k2-film-handing .k2-film__words{opacity:0}
 @keyframes pc-breathe{50%{opacity:.62}}
 .k2-film__skip{position:absolute;right:clamp(16px,1.6vw,32px);bottom:clamp(14px,2vh,28px);font:italic 400 14px/1 "K Cormorant",serif;color:#e8d7bb99;background:none;border:0;cursor:pointer;padding:.4em .6em;letter-spacing:.06em}
 .k2-film__skip:hover{color:#f3e3c8}
-/* the browser has not let the page make sound yet (no site may, before the visitor's first click or key). The film
-   plays on by itself; this line asks for the click, in the middle, large enough to be read from the first second
-   (owner's review: "sound should be on by default" — it was a 14px line beside Skip that nobody saw). It never blocks. */
-.k2-film__sound{position:absolute;left:50%;bottom:clamp(40px,9vh,96px);transform:translateX(-50%);margin:0;padding:.62em 1.7em .66em;display:flex;align-items:center;gap:.7em;white-space:nowrap;
- font:italic 500 clamp(19px,1.5vw,28px)/1 "K Cormorant",serif;letter-spacing:.05em;color:#fff1d6;text-shadow:0 0 10px #000,0 0 22px #e0a15a66;
- background:radial-gradient(closest-side,#0b0705e0,#0b070590 62%,#0000);pointer-events:none;animation:pc-sound-in 700ms 250ms ease both}
-.k2-film__bars{display:inline-flex;align-items:flex-end;gap:3px;height:.95em}
-.k2-film__bars i{display:block;width:3px;height:100%;border-radius:1.5px;background:#f6c98a;transform-origin:50% 100%;transform:scaleY(.25);animation:pc-bars 1.5s ease-in-out infinite}
-.k2-film__bars i:nth-child(2){animation-delay:-.5s}.k2-film__bars i:nth-child(3){animation-delay:-1s}.k2-film__bars i:nth-child(4){animation-delay:-.25s}
-@keyframes pc-bars{0%,100%{transform:scaleY(.22);opacity:.55}50%{transform:scaleY(1);opacity:1}}
-.k2-film__sound.is-on{animation:pc-sound-out 1300ms ease both}
-.k2-film__sound.is-on .k2-film__bars i{animation-duration:.5s}
-.k2-film__sound[hidden]{display:none}
-@keyframes pc-sound-in{from{opacity:0;transform:translateX(-50%) translateY(8px)}}
-@keyframes pc-sound-out{0%,55%{opacity:1}100%{opacity:0}}
-.k2-film.is-waiting-sound{cursor:pointer}
-/* after the film, the same thing on the sound pill itself until the first click */
+/* The sound control still reflects the actual state after the film. */
 #sound.is-waiting{animation:pc-breathe 2.4s ease-in-out infinite}
 html.k2-film-on .k2-top,html.k2-film-on .k2-corner{opacity:0}
 /* near view / back to the whole town (main.mjs flips its words in place): at rest it sits top centre, above the box
@@ -216,34 +222,34 @@ html.k2-plates .k2-tape .k2-tape__strip:not(.has-value) .k2-tape__caret{margin-l
 
 /* One soft band of warm reflected light grazes the paper from the cog to
    the first letter. It is confined to the projected paper, below the ink. */
-html.k2-plates .pc-overture .k2-tape__track::before,
-html.k2-plates .pc-overture .k2-tape__track::after{
+html.k2-plates .pc-landed .k2-tape__track::before,
+html.k2-plates .pc-landed .k2-tape__track::after{
  content:"";position:absolute;pointer-events:none;inset:5% 2% 6% 0;z-index:0;
  opacity:0;border-radius:3%;
 }
-html.k2-plates .pc-overture .k2-tape__track::before{
+html.k2-plates .pc-landed .k2-tape__track::before{
  background:radial-gradient(ellipse 70% 84% at 48% 48%,#ffedb9aa,#ffcd6e40 68%,transparent);
- animation:pc-paper-warm 2.15s ease-out both
+ animation:pc-paper-warm 1.05s ease-out both
 }
-html.k2-plates .pc-overture .k2-tape__track::after{
+html.k2-plates .pc-landed .k2-tape__track::after{
  right:auto;width:57%;background:linear-gradient(106deg,transparent,#ffda8d45 33%,#fff4c787 51%,#ffda8d38 67%,transparent);
- animation:pc-paper-pass 1.6s cubic-bezier(.28,.22,.38,1) both
+ animation:pc-paper-pass 1.15s ease-out reverse both
 }
 @keyframes pc-paper-warm{0%,100%{opacity:0}32%{opacity:.72}58%{opacity:.54}}
 @keyframes pc-paper-pass{0%{transform:translateX(155%);opacity:0}25%{opacity:.7}72%{opacity:.64}100%{transform:translateX(-96%);opacity:0}}
 
 /* The same cut-outs used on hover are plucked in sequence once at arrival.
    Later, only the tag corresponding to the words being printed answers. */
-html.k2-plates .k2-tags.is-inviting .k2-tag{--note-time:calc(.80s + var(--i)*.39s);--note-length:1.15s}
+html.k2-plates .k2-tags .k2-tag.is-plucked{--note-time:0s;--note-length:.63s}
 html.k2-plates .k2-tags .k2-tag.is-on-tape{--note-time:.05s;--note-length:1.65s}
-html.k2-plates :is(.k2-tags.is-inviting .k2-tag,.k2-tags .k2-tag.is-on-tape):not(:disabled,:hover,:focus-visible,.is-dragging) .k2-tag__swing{
+html.k2-plates :is(.k2-tags .k2-tag.is-plucked,.k2-tags .k2-tag.is-on-tape):not(:disabled,:hover,:focus-visible,.is-dragging) .k2-tag__swing{
  animation:pc-pluck var(--note-length) ease-in-out var(--note-time) 1 both
 }
-html.k2-plates :is(.k2-tags.is-inviting .k2-tag,.k2-tags .k2-tag.is-on-tape):not(:disabled,:hover,:focus-visible,.is-dragging) .pc-cut{
+html.k2-plates :is(.k2-tags .k2-tag.is-plucked,.k2-tags .k2-tag.is-on-tape):not(:disabled,:hover,:focus-visible,.is-dragging) .pc-cut{
  filter:brightness(1.38) saturate(1.12) sepia(.11);
  animation:pc-note-on var(--note-length) ease-in-out var(--note-time) 1 both
 }
-html.k2-plates :is(.k2-tags.is-inviting .k2-tag,.k2-tags .k2-tag.is-on-tape):not(:disabled,:hover,:focus-visible,.is-dragging)::before{
+html.k2-plates :is(.k2-tags .k2-tag.is-plucked,.k2-tags .k2-tag.is-on-tape):not(:disabled,:hover,:focus-visible,.is-dragging)::before{
  animation:pc-note-on var(--note-length) ease-in-out var(--note-time) 1 both;
  background:radial-gradient(closest-side,#ffdfa341,#ffc07628 58%,#ffa04100);
 }
@@ -253,3 +259,35 @@ html.k2-plates .k2-tag.is-on-tape:not(:disabled,:hover,:focus-visible,.is-draggi
 @keyframes pc-note-on{0%,100%{opacity:0}26%{opacity:1}48%{opacity:1}}
 @keyframes pc-pluck{0%,100%{transform:rotate(0)}24%{transform:translateY(2px) rotate(5deg)}55%{transform:rotate(-3deg)}79%{transform:rotate(1.25deg)}}
 @keyframes pc-note-caption{0%,100%{opacity:0;transform:translate(-50%,3px)}22%{opacity:.96;transform:translate(-50%,0)}74%{opacity:.96;transform:translate(-50%,0)}}
+
+/* Keep the moving guide just over the original brass pins. */
+.pc-quaver{
+ position:fixed;left:0;top:0;z-index:18;width:clamp(22px,1.94vw,34px);
+ pointer-events:none;will-change:transform;opacity:0;transform-origin:40% 80%;
+ filter:drop-shadow(0 1px 1px #381704dd) drop-shadow(0 0 5px #ffb444b3)
+}
+.pc-quaver svg{display:block;width:100%}
+html.k2-plates .k2-tag.is-plucked:not(:hover,:focus-visible)::after{
+ bottom:calc(100% + 2.9em);animation:pc-note-caption .63s ease both
+}
+html.k2-plates .pc-landed .k2-tape__strip:not(.has-value) .k2-tape__caret::after{
+ animation:pc-caret-pulse .8s ease-out both
+}
+.pc-teach{display:none}
+html.k2-plates .pc-teach{
+ display:block;position:fixed;pointer-events:none;white-space:nowrap;
+ left:calc(var(--pc-tape-x) + var(--pc-tape-w)*.056);
+ top:calc(var(--pc-tape-y) + var(--pc-tape-h) + .19em);
+ color:#ffdda5;font:italic 500 clamp(13px,1.12vw,20px)/1.3 "K Cormorant",Georgia,serif;
+ text-shadow:0 1px 3px #270f00;letter-spacing:.025em;
+ opacity:0;transition:opacity .25s
+}
+html.k2-plates .pc-teach kbd{
+ font:500 .81em/1.1 Georgia,serif;
+ border:1px solid #ffda91aa;border-radius:.26em;display:inline-block;
+ padding:.04em .36em .11em;vertical-align:.07em;margin-right:.13em
+}
+html.k2-plates .pc-teach i{margin:0 .4em}
+html.k2-plates.pc-tape-ready:not(.pc-band-off,.pc-turning,.k2-film-on) .k2-tapeform:not(:has(.is-in,.is-arriving,.has-value,#poem:disabled)) .pc-teach{opacity:.93;transition:opacity .46s}
+html.k2-plates.pc-tape-ready .k2-tapeform.pc-overture:not(.pc-landed) .pc-teach{opacity:0!important}
+@media (pointer:coarse){html.k2-plates .pc-teach__key{display:none}}

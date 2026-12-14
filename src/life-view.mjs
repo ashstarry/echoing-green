@@ -1,3 +1,5 @@
+import {relay,leanAt,windTurn} from './district-relay.mjs';
+import {createFoldFlight} from './fold-flight.mjs';
 import {createReplyDressing} from './reply-dressing.mjs';
 import {createJointSettling} from './joint-settling.mjs';
 import {poseDinerLegs} from './diner-legs.mjs';
@@ -192,6 +194,7 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
   kt.high=Math.max(...faces.map(v=>v.sub(kt.tip).applyQuaternion(kt.fold).y));
  }
  const settleJoints=createJointSettling(parts);
+ const origami=createFoldFlight(scene);
  const fire=createFireworks(scene,camera,renderer),dummy=new THREE.Object3D();let wind=.35,light=1,rainAmount=0,snowAmount=0,first=true;
  // Normalize the coupling mesh around its own center, retaining the original identity.
  const coupling=parts.get('tram.tram_car_front/coupler');let couplingLength=.4;
@@ -206,13 +209,14 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
    const door=entities.get('door.station_entry_door'),base=originals.get('door.station_entry_door');if(door){const amount=(train.doorOpen||0)*.74;const direction=X.clone().applyQuaternion(base.q);placeWorld(door,base.p.clone().addScaledVector(direction,amount));}
   }
 
-  const swell=seaSwell(s);
+  const swell=seaSwell(s),response=relay(s);
+  origami.frame(s,response);
   let i=0;for(const e of registry.entities){const id=e.id,o=entities.get(id);if(!o)continue;
    if(e.kind==='bird'){const factor=.22+.78*(s.movers?.[id]?.speed??(s.birds==='fly'?1:0));rotate(`${id}/wing_left`,X,Math.sin(t*7+i)*.48*factor);rotate(`${id}/wing_right`,X,-Math.sin(t*7+i)*.48*factor);}
-   if(e.kind==='windmill')rotate(`${id}/rotor`,BZ,s.windPhase);
-   if(id!=='tree.lantern_tree'&&(e.kind==='plant'||e.kind==='tree')){const tree=e.kind==='tree';/* VF3: a lively wind leans the crowns and quickens the sway; a calm one leaves them nearly still. */rotate(`${id}/foliage`,X,(1-showWind)*Math.sin(t*1.3+i*.73)*wind*(tree?.025:.05)+showWind*Math.sin(t*(1.1+1.5*wind)+i*.73)*wind*(tree?.05:.085));lean(`${id}/foliage`,showWind*(wind*wind*(tree?.5:.5)+Math.sin(t*(.9+1.2*wind)+i*1.3)*wind*wind*(tree?.07:.09)));}
-   if(e.kind==='curtain'||e.kind==='hanging_ornament')for(const p of e.parts)rotate(`${id}/${p.id}`,X,(1-showWind)*Math.sin(t*1.5+i)*wind*.16+showWind*(Math.sin(t*(1.2+1.2*wind)+i)*wind*.16+wind*wind*.12));
-   if(e.kind==='water_lantern'){const base=originals.get(id);/* VF5b: with the sea out, the water lanterns drift a little toward the sea side of the pond. */placeWorld(o,base.p.clone().add(new THREE.Vector3(swell*(.24+.05*Math.sin(t*.45+i*1.7)),Math.sin(t*1.4+i)*.012*(1+1.5*swell),swell*.04*Math.cos(t*.37+i))));}
+   if(e.kind==='windmill')rotate(`${id}/rotor`,BZ,s.windPhase+(s.objectControls?.[id]?0:windTurn(response)));
+   if(id!=='tree.lantern_tree'&&(e.kind==='plant'||e.kind==='tree')){const tree=e.kind==='tree';/* VF3: a lively wind leans the crowns and quickens the sway; a calm one leaves them nearly still. */rotate(`${id}/foliage`,X,(1-showWind)*Math.sin(t*1.3+i*.73)*wind*(tree?.025:.05)+showWind*Math.sin(t*(1.1+1.5*wind)+i*.73)*wind*(tree?.05:.085));lean(`${id}/foliage`,leanAt(response,e.position?.[0])*(tree?-.18:-.32)+showWind*(wind*wind*(tree?.5:.5)+Math.sin(t*(.9+1.2*wind)+i*1.3)*wind*wind*(tree?.07:.09)));}
+   if(e.kind==='curtain'||e.kind==='hanging_ornament')for(const p of e.parts)rotate(`${id}/${p.id}`,X,.41*leanAt(response,(e.position?.[0]||0)+(Number(p.id.slice(-1))||0)*.35)+(1-showWind)*Math.sin(t*1.5+i)*wind*.16+showWind*(Math.sin(t*(1.2+1.2*wind)+i)*wind*.16+wind*wind*.12));
+   if(e.kind==='water_lantern'){const base=originals.get(id);/* VF5b: with the sea out, the water lanterns drift a little toward the sea side of the pond. */placeWorld(o,base.p.clone().add(new THREE.Vector3(swell*(.24+.05*Math.sin(t*.45+i*1.7))-.17*leanAt(response,8),Math.sin(t*1.4+i)*.012*(1+1.5*swell),swell*.04*Math.cos(t*.37+i))));}
    if(e.kind==='weather'){const base=originals.get(id);placeWorld(o,base.p.clone().add(new THREE.Vector3(Math.sin(t*.3)*.06*wind/.35,Math.sin(t*.45)*.035,0)));}
    if(e.kind==='boat'){const base=originals.get(id);o.position.copy(base.p);if(o.parent)o.parent.worldToLocal(o.position);o.position.y+=Math.sin(t*1.7)*.018*(1+1.6*swell);o.quaternion.copy(base.q).multiply(q.setFromAxisAngle(X,Math.sin(t*1.1)*.025*(1+2.2*swell))).multiply(q.setFromAxisAngle(BZ,swell*.035*Math.sin(t*.9+.6)));for(const side of ['left','right'])rotate(`${id}/oar_${side}`,Y,side==='left'?-.07+Math.sin(t*1.2)*.025:Math.sin(t*1.2+1)*.06);}
    i++;
@@ -225,10 +229,17 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
   intents.frame(s,dt);residentView.frame(s,dt);eventTravelView.frame(s,dt);eventProps.frame(s,dt);
   holder?.updateWorldMatrix(true,true);
   if(kiteTether){const kt=kiteTether,hand=kt.grip?kt.grip.localToWorld(kt.gripAnchor.clone()):holder.localToWorld(kt.holderAnchor.clone()),direction=kt.direction.clone().applyAxisAngle(X,Math.sin(t*.85)*.10*wind/.35*(s.objectControls['kite.plaza_kite']?.value??1)*(s.weather==='rain'?.12:1)).applyAxisAngle(Y,Math.sin(t*.65)*.12*wind/.35*(s.objectControls['kite.plaza_kite']?.value??1)*(s.weather==='rain'?.12:1)+showWind*wind*wind*.8*(s.weather==='rain'?.12:1)),play=[s.setPiece,s.retiringPiece].find(p=>['bon','shadow'].includes(p?.kind)),reel=play?Math.min(1,(t-play.start)/1.25,(play.end-t)/(play.close==null?1.25:.7)):0;
+   const crest=leanAt(response,2.4)*(s.weather==='rain'?.09:1)*(s.objectControls['kite.plaza_kite']?.value??1);
+   if(crest){
+    direction.x-=crest*.93;
+    direction.y+=.62*crest;
+    direction.z+=.19*crest;
+   }
    const low=holder.localToWorld(new THREE.Vector3(-.50,.42,.03));
    low.y=Math.min(low.y,(kt.grip??holder).getWorldPosition(new THREE.Vector3()).y-.09-kt.high);
    const amount=Math.max(0,reel),tip=hand.clone().add(direction).lerp(low,amount);
    const turn=new THREE.Quaternion().slerp(kt.fold,amount);
+   if(crest)turn.premultiply(new THREE.Quaternion().setFromAxisAngle(WZ,crest*.42*(1-amount)));
    const parent=kite.parent.getWorldQuaternion(new THREE.Quaternion());
    kite.quaternion.copy(parent.clone().invert().multiply(turn).multiply(parent)).multiply(kt.restRotation);
    placeWorld(kite,kt.base.clone().sub(kt.tip).applyQuaternion(turn).add(tip));

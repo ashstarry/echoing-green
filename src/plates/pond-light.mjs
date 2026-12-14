@@ -1,10 +1,11 @@
+import {relay,leanAt} from '../district-relay.mjs';
 import * as THREE from 'three';
 
 // All positions are in the same XZ plane as the water plate. Its existing
 // depth and coverage keep the pattern under the bridge, ducks and rocks.
 export function pondUniforms(){
   return {
-    pondClock:{value:0}, pondAwake:{value:0}, pondWind:{value:0},
+    pondCrest:{value:0},pondClock:{value:0}, pondAwake:{value:0}, pondWind:{value:0},
     pondLanterns:{value:[new THREE.Vector3(),new THREE.Vector3()]},
     pondSwimmers:{value:Array.from({length:4},()=>new THREE.Vector4())},
     pondFeeding:{value:new THREE.Vector3()}
@@ -13,6 +14,7 @@ export function pondUniforms(){
 export function syncPond(u,s,entities,enabled){
   const t=s.time||0;
   u.pondClock.value=t;
+  u.pondCrest.value=Math.max(0,leanAt(relay(s),8));
   u.pondAwake.value=enabled?THREE.MathUtils.smoothstep(t,.05,1.9):0;
   u.pondWind.value=Math.min(1,Math.max(0,s.windSpeed??.35));
   const floats=s.boatJourney?.floats;
@@ -44,7 +46,7 @@ export function syncPond(u,s,entities,enabled){
 export const POND_GLSL=/* glsl */`
 uniform vec3 pondLanterns[2],pondFeeding;
 uniform vec4 pondSwimmers[4];
-uniform float pondClock,pondAwake,pondWind;
+uniform float pondCrest,pondClock,pondAwake,pondWind;
 
 float brokenRing(vec2 p,float t,float reach){
   float age=fract(t);
@@ -94,6 +96,10 @@ vec3 pondSurface(vec3 color,vec2 pos,vec3 light){
     wake+=plWet*.69*brokenRing(q,t*(.71+.26*offset)+offset,.39);
   }
   result+=vec3(.076,.153,.20)*min(wake,1.);
+  if(pondCrest>.01){
+    float ridges=sin(9.*pos.x+4.*pos.y+9.7*t+.8*a);
+    result+=vec3(.11,.19,.21)*smoothstep(.68,.95,ridges)*(.3+.7*facets)*pondCrest;
+  }
   return mix(color,result,pondAwake);
 }
 `;

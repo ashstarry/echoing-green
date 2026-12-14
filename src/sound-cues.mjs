@@ -1,3 +1,5 @@
+import {showOf} from './second-line.mjs';
+import {signatureScores} from './show-signatures.mjs';
 import {FIREWORK_BURSTS,FIREWORK_FLIGHT,AUDIBLE_BURSTS} from './firework-score.mjs';
 
 // Event edges only: no footsteps, continuous crowd noise or sound per resident.
@@ -8,12 +10,13 @@ export function createCueTracker(){
   const e=s.sceneEvent,now={time:s.time,session:s.inputSession?.id,sessionPhase:s.inputSession?.phase,event:e?.id,phase:e?.phase,festival:s.festivalStarted,neighborhood:s.neighborhoodWorld?.accent},cues=[];
   const continuous=previous&&s.time>=previous.time&&s.time-previous.time<.75;
   const emit=(key,type,variant=0)=>{if(seen.has(key))return;remember(key);if(audible&&continuous)cues.push({type,variant,key});};
-  const session=s.inputSession,show=session?.staging?.show;
-  if(session?.phase==='running'&&show&&!session.staging.precise?.length&&(previous?.session!==session.id||previous?.sessionPhase!=='running'))
+  const session=s.inputSession,kind=showOf(session);
+  const show=Object.hasOwn(signatureScores,kind)&&!session?.staging?.guard?.musicUnchanged&&!session?.scoped?kind:null;
+  if(session?.phase==='running'&&show&&!session.staging?.precise?.length&&(previous?.session!==session.id||previous?.sessionPhase!=='running'))
    emit(session.id+':signature','signature',show);
-  if(s.inputSession?.phase==='listening')emit(s.inputSession.id+':pluck','listening_pluck');
+  if(session?.phase==='listening')emit(session.id+':pluck','listening_pluck',session.tapePitch??0);
   if(e&&['market','supper'].includes(e.kind)){
-   const signedMarket=show==='market'&&!session.staging.precise?.length&&(session.sceneId===e.id||e.started>=session.activeAt);
+   const signedMarket=show==='market'&&!session.staging?.precise?.length&&(session.sceneId===e.id||e.started>=session.activeAt);
    if(!signedMarket&&['gather','active'].includes(e.phase)&&(previous?.event!==e.id||!previous))emit(e.id+':open','market_open',e.kind==='supper'?1:0);
    if(e.phase==='closing'&&(previous?.event!==e.id||previous?.phase!=='closing'))emit(e.id+':close','market_close');
   }

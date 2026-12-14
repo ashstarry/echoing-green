@@ -21,7 +21,14 @@ export function createPlateConsole({camera,parts,onGlass,isBusy,pipeline,lift}){
  // extra controls
  const glass=document.createElement('button');glass.type='button';glass.className='pc-glass';glass.setAttribute('aria-label','Open the box: look under the town');glass.title='Look under the town';
  glass.addEventListener('click',()=>onGlass?.());document.body.append(glass);
- const journal=document.createElement('button');journal.type='button';journal.className='pc-journal';journal.textContent='Journal';journal.setAttribute('aria-label','Open the town journal');
+ const journal=document.createElement('button');journal.type='button';journal.className='pc-journal';journal.setAttribute('aria-label','Open the town journal');
+ journal.setAttribute('aria-controls','panel');
+ journal.innerHTML=`<svg viewBox="0 0 30 40" fill="none" aria-hidden="true">
+ <path d="M2 2h26v36L15 32 2 38Z" fill="#742f25" stroke="#351a13"/>
+ <path d="M4 3v32l11-5 11 5V3M1 3h28" stroke="#e3b56b" stroke-width="1.2"/>
+ <path d="M7 12q4-1 8 2 4-3 8-2v11q-4-1-8 1.8Q11 22 7 23ZM15 14v10" stroke="#ffe5b0" stroke-width="1.3" stroke-linejoin="round"/>
+ <path d="M19 11v7l1.5-1.7L22 18v-7" fill="#eac17e"/>
+ </svg><span aria-hidden="true">Journal</span>`;
  journal.addEventListener('click',()=>{const knob=document.querySelector('.k2-knob'),drawer=document.querySelector('#k2-drawer');if(drawer?.hidden)knob?.click();document.querySelector('#k2-tab-journal')?.click();});
  document.body.append(journal);
  // PL4: keyboard order follows the console: tape, tags, horn (then the glass), sound, journal; everything is placed

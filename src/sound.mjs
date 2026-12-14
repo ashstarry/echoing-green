@@ -3,9 +3,28 @@ import {createEventSfx} from './event-sfx.mjs';
 import {writeText} from './i18n.mjs';
 
 // Preserve the approved opening master. Let the wish control its companion cue.
+// Three reflections on the brass comb, only once the incoming recording
+// is actually audible. Never another control or another music player.
+function glint(name,pitch){
+ const glass=document.querySelector?.('.pc-glass');
+ if(!glass||!glass.animate)return;
+ const mirrored=['rain','snow','sea','letters'].includes(name);
+ const rhythm=['fire','lantern','fox'].includes(name)?[0,155,380]:[0,245,540];
+ const tint=['rain','sea','snow'].includes(name)?'#d4f2ed':'#ffdead';
+ glass.querySelectorAll('.pc-tooth').forEach(el=>el.remove());
+ for(let i=0;i<3;i++){
+  const dot=document.createElement('i');
+  dot.className='pc-tooth';
+  dot.style.left=(12+(mirrored?2-i:i)*26+pitch*2.8)+'%';
+  dot.style.color=tint;
+  dot.setAttribute('aria-hidden','true');glass.appendChild(dot);
+  const a=dot.animate([{opacity:0,transform:'scaleY(.16)'},{opacity:.82,transform:'scaleY(1)',offset:.18},{opacity:0,transform:'scaleY(.42)'}],{duration:520,delay:rhythm[i],easing:'ease-out',fill:'both'});
+  a.onfinish=a.oncancel=()=>dot.remove();
+ }
+}
 export function createSound(button){
  const effects=createEventSfx();
- const score=createSceneScore(src=>new window.Audio(src),()=>performance.now()/1000);
+ const score=createSceneScore(src=>new window.Audio(src),()=>performance.now()/1000,glint);
  let enabled=true,audio=null,worldPaused=false,blocked=false,pending=null,shouldPlay=false;
  try{enabled=localStorage.getItem('echoing-green.sound.v1')!=='off';}catch{}
  function wanted(){return enabled&&!worldPaused&&!document.hidden;}
@@ -55,7 +74,9 @@ export function createSound(button){
  function show(){const waiting=enabled&&blocked;writeText(button,!enabled?'声音关':waiting?'点一下开声音':'声音开');button.setAttribute('aria-pressed',String(enabled));button.classList?.toggle?.('is-waiting',waiting);}
  button.onclick=()=>{if(enabled&&blocked){start(true);return;}enabled=!enabled;try{localStorage.setItem('echoing-green.sound.v1',enabled?'on':'off');}catch{}show();shouldPlay=wanted();if(shouldPlay)start(true);else stop();};
  function unlock(event){if(event.target?.closest?.('#sound'))return;if(wanted())start(true);}
- document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('keydown',unlock);
+ document.addEventListener('pointerdown',unlock,{passive:true});
+ document.addEventListener('pointerup',e=>{if(blocked||e.pointerType==='touch')unlock(e);},{passive:true});
+ document.addEventListener('keydown',unlock);
  document.addEventListener('visibilitychange',()=>{shouldPlay=wanted();if(shouldPlay)start();else stop();});
  show();shouldPlay=wanted();if(shouldPlay)start();
  window.koyoiFilm?.handedOver?.then(()=>setTimeout(()=>{shouldPlay=wanted();if(shouldPlay)start();else stop();},700));
