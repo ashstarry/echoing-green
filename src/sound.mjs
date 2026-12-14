@@ -79,7 +79,13 @@ export function createSound(button){
  document.addEventListener('keydown',unlock);
  document.addEventListener('visibilitychange',()=>{shouldPlay=wanted();if(shouldPlay)start();else stop();});
  show();shouldPlay=wanted();if(shouldPlay)start();
- window.koyoiFilm?.handedOver?.then(()=>setTimeout(()=>{shouldPlay=wanted();if(shouldPlay)start();else stop();},700));
+ window.koyoiFilm?.handedOver?.then(()=>{
+  // The visitor can change the switch while town assets are loading.
+  enabled=window.koyoiFilm.soundEnabled?.()??enabled;
+  shouldPlay=wanted();
+  if(shouldPlay)start();else stop();
+  show();
+ });
  const status=()=>({enabled,state:!audio?'not_started':blocked?'awaiting_gesture':audio.paused?'paused':'playing',title:'灯火未眠',loop:true,playbackRate:1,currentTime:audio?.currentTime||0,theme:'lanterns-awake-game-loop',bgmIndependentOfGuitar:true,eventSounds:effects.status(),arrangement:score.status()});
  if(typeof window!=='undefined')window.koyoiSoundStatus=status;
  return{

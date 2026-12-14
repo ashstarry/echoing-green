@@ -14,8 +14,9 @@
 // about 3 s and the film still has 8 s to run), never on the 12 s timer alone: a visitor never waits AFTER the film.
 // The film plays by itself for everyone, also with prefers-reduced-motion (the owner's own Mac has it on and the
 // opening must still play on opening the page).
-// SOUND. The film has its own score (film-sound.mjs: room, dive, box, lid, ribbons, lamps), fired by film frame, and
-// the page's music at its cue. The picture never waits for an audio permission.
+// The film carries its own effects. The WAV remains a single looping player
+// across the splice. Unscored development cuts keep the procedural player.
+import {filmPlayback} from './film-playback.mjs';
 import {spellsOf,spellAt} from './film-words.mjs';
 import {instrument} from './box-audio.mjs';
 import {createFilmScore} from './film-sound.mjs';
@@ -26,7 +27,6 @@ const SEEN='koyoi.film.seen.v1';
 // time (Skip is there for those in a hurry). ?filmcut=short brings the short cut back for comparison.
 const SHORT=new URLSearchParams(globalThis.location?.search||'').get('filmcut')==='short';
 export const SLOGAN='This town does whatever you say.';
-export const SUBLINE='Type anything — a whole paper town drops everything to make it happen.';
 export {spellsOf,spellAt} from './film-words.mjs';
 
 export function createFilm({root=document.documentElement}={}){
@@ -36,8 +36,16 @@ export function createFilm({root=document.documentElement}={}){
  el.innerHTML=`<div class="k2-film__frame"><img class="k2-film__poster" alt="" decoding="async"><video class="k2-film__video" muted playsinline preload="auto"></video></div>
   <div class="k2-film__words"><p class="k2-film__mark">Koyoi</p></div>
   <p class="k2-film__say" aria-hidden="true"></p><p class="k2-film__creed">${SLOGAN}</p>
+  <button class="k2-film__sound" type="button" aria-label="Sound" aria-pressed="false" hidden>
+   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path d="M3 9h3l5-4v14l-5-4H3z"/>
+    <path class="sound-waves" d="M15 8q3.4 4 0 8M18 5q5.7 7 0 14"/>
+    <path class="sound-cross" d="m15 9 6 6m0-6-6 6"/>
+   </svg>
+  </button>
   <p class="k2-film__gate" hidden>Winding up…</p><button class="k2-film__skip" type="button">Skip</button>`;
  document.body.append(el);root.classList.add('k2-film-on');
+ const soundButton=el.querySelector('.k2-film__sound');
  const frameEl=el.querySelector('.k2-film__frame'),video=el.querySelector('video'),poster=el.querySelector('.k2-film__poster'),gateLine=el.querySelector('.k2-film__gate'),skipBtn=el.querySelector('.k2-film__skip'),sayEl=el.querySelector('.k2-film__say'),creedEl=el.querySelector('.k2-film__creed');
  let plan=null,said={i:-2,chars:-1,out:null,creed:null};
  // ---------- the typist ----------
@@ -82,7 +90,7 @@ export function createFilm({root=document.documentElement}={}){
    const d=Math.max(0,(sp.out-n)/f*1000);ln.leaveAt=now+d;
    if(ln.el.animate)ln.leave=ln.el.animate(LEAVE,{duration:260,delay:d,fill:'forwards',easing:'ease-out'});
   }
-  clearInterval(typist.timer);typist.timer=setInterval(pumpKeys,70);
+  if(!nativeTrack){clearInterval(typist.timer);typist.timer=setInterval(pumpKeys,70);}
  }
  // the letters' sounds go to the sound clock a little ahead of time, so they keep the same even pace as the letters
  function pumpKeys(){
@@ -109,39 +117,96 @@ export function createFilm({root=document.documentElement}={}){
  poster.src=BASE+(SHORT&&returning?'poster-gate.jpg':'poster.jpg');
  let lastProgress=performance.now(),film=null,frameNo=0,offset=0,gesture=false,soundAllowed=false,pageReady=false,loaded=false,timedOut=false,cranked=false,started=false,soft=false,gated=false,gateOpen=false,gateTimer=0,ended=false,handed=false,music=null,musicTried=false,align=0;
  const canGo=()=>pageReady||loaded;
- const soundPref=()=>{try{return localStorage.getItem('echoing-green.sound.v1')!=='off';}catch{return true;}};
+ let enabled=true;
+ try{enabled=localStorage.getItem('echoing-green.sound.v1')!=='off';}catch{}
+ const nativeTrackAvailable=()=>film?.audio_track==='effects-v1';
+ let nativeTrack=false;
  let readyResolve;const handedOver=new Promise(r=>readyResolve=r);
  // PL5: the page's own big loads start once the film has buffered past its gate (or after 3 s), so the film's stream
  // is not starved by them on a slow line
  let bufferedResolve;const bufferedToGate=new Promise(r=>bufferedResolve=r);setTimeout(()=>bufferedResolve(),3000);
- // ---------- sound: the film's own score, once the browser allows any ----------
- let ctx=null,score=null;
+ // ---------- one speaker control from the poster through hand-over ----------
+ let ctx=null,score=null,fadeId=0,musicPending=false,musicBlocked=false;
+ function paintSpeaker(){
+  if(handed)return;
+  const on=enabled&&soundAllowed&&!musicBlocked;
+  soundButton.hidden=!film;
+  soundButton.setAttribute('aria-pressed',String(on));
+  soundButton.setAttribute('aria-label',on?'Mute sound':'Enable sound');
+  window.koyoiSoundWaiting=enabled&&!on;
+ }
+ const transport=filmPlayback(video,{
+  canPlay:()=>started&&!ended&&!handed&&!(gated&&!gateOpen),
+  enabled,
+  onChange(status){
+   if(status.native)soundAllowed=status.audible;
+   paintSpeaker();
+  }
+ });
  function joinScore(){
-  if(handed||ended||ctx?.state!=='running'||!soundPref())return;
-  soundAllowed=true;window.koyoiSoundWaiting=false;
-  if(film&&!score){score=createFilmScore(ctx,film);score.frame(frameNo);}
+  if(handed||ended||nativeTrack||ctx?.state!=='running'||!enabled||!film)return;
+  soundAllowed=true;paintSpeaker();
+  if(!score){score=createFilmScore(ctx,film);score.frame(frameNo);}
  }
  function allowSound(){
-  if(!soundPref()||handed||ended)return;
+  if(!enabled||handed||ended)return;
+  if(nativeTrack)transport.unlock()?.catch(()=>paintSpeaker());
   if(!ctx){
    ctx=instrument();
    if(!ctx)return;
-   ctx.addEventListener('statechange',joinScore);
+   if(!nativeTrack)ctx.addEventListener('statechange',joinScore);
   }
-  // An HTML media play() probe cannot tell us if Web Audio is allowed.
-  // Try the actual instrument immediately, then retry inside a real gesture.
-  if(ctx.state==='running'){joinScore();return;}
-  window.koyoiSoundWaiting=true;
-  ctx.resume().then(joinScore,()=>{});
+  if(ctx.state==='running')joinScore();
+  else ctx.resume().then(joinScore,()=>{});
  }
- window.koyoiAudioState=()=>({allowed:soundAllowed,ctx:ctx?.state||null,score:score?.state()||null,waiting:!handed&&soundPref()&&!soundAllowed});
- // the page's own music (sound.mjs reuses window.koyoiMusic when it starts)
- function startMusic(){
-  // without a gesture one try only (a browser that knows the visitor may allow it); a refusal is retried on a gesture
-  if(music||!soundPref()||(!soundAllowed&&musicTried))return;musicTried=true;
-  music=new Audio(new URL('../../assets/lanterns-awake-loop.wav',import.meta.url).href);music.loop=true;music.volume=0;music.playbackRate=1;window.koyoiMusic=music;
-  music.play().then(()=>{const t0=performance.now();const up=()=>{const k=Math.min(1,(performance.now()-t0)/1200);if(handed)return;music.volume=k*k*(3-2*k);if(k<1)requestAnimationFrame(up);};up();}).catch(()=>{music=null;window.koyoiMusic=null;});
+ window.koyoiAudioState=()=>({allowed:soundAllowed,enabled,nativeTrack,muted:video.muted,blocked:transport.state().blocked,
+  ctx:ctx?.state||null,score:score?.state()||null,waiting:!handed&&enabled&&(!soundAllowed||musicBlocked)});
+ // Preload during the lid movement so the recording can start at the first
+ // lamp. A refused play() never creates a second, competing element.
+ function prepareMusic(){
+  if(music||!enabled)return;
+  music=new Audio(new URL('../../assets/lanterns-awake-loop.wav',import.meta.url).href);
+  music.loop=true;music.preload='auto';music.volume=0;music.playbackRate=1;
+  window.koyoiMusic=music;
  }
+ function startMusic(retry=false){
+  if(!enabled||musicPending||(!retry&&musicTried)||document.hidden)return;
+  if(!soundAllowed&&!handed&&!retry)return;
+  prepareMusic();musicTried=true;
+  if(!music.paused)return;
+  const player=music,token=++fadeId;
+  musicPending=true;
+  player.volume=.001;
+  player.play().then(()=>{
+   if(token!==fadeId||!enabled)return;
+   musicBlocked=false;paintSpeaker();
+   const t0=performance.now();
+   const up=()=>{
+    if(token!==fadeId||handed||!enabled)return;
+    const k=Math.min(1,(performance.now()-t0)/1200);
+    player.volume=Math.max(.001,k*k*(3-2*k));
+    if(k<1)requestAnimationFrame(up);
+   };
+   up();
+  }).catch(()=>{if(token===fadeId){musicBlocked=true;paintSpeaker();}})
+   .finally(()=>{if(token===fadeId)musicPending=false;});
+ }
+ function setSound(on){
+  enabled=on;
+  try{localStorage.setItem('echoing-green.sound.v1',on?'on':'off');}catch{}
+  musicBlocked=false;
+  transport.choose(on)?.catch(()=>paintSpeaker());
+  if(on){
+   allowSound();
+   if(frameNo>=(film?.events?.music_starts??Infinity))startMusic(true);
+  }else{
+   ++fadeId;musicTried=musicPending=false;
+   soundAllowed=false;score?.stop(.06);score=null;
+   music?.pause();
+  }
+  paintSpeaker();
+ }
+ soundButton.addEventListener('click',()=>setSound(!(enabled&&soundAllowed&&!musicBlocked)));
  // ---------- layout: full-bleed, then aligned onto the live canvas for the orthographic last frames ----------
  // PL4: a tab opened in the background can report a 0x0 window at first: fall back to the screen, and lay out again
  // when it is shown (a 0x0 frame left the poster invisible: a black page)
@@ -166,6 +231,7 @@ export function createFilm({root=document.documentElement}={}){
   if(settle!=null&&ortho!=null&&n>=settle){const u=Math.min(1,(n-settle)/Math.max(1,ortho-settle));align=u*u*(3-2*u);layout();}
   const hold=film?.hold_for_click;
   if(hold&&!gateOpen&&n>=hold[0]-1&&!gated){if(canGo())gateOpen=true;else enterGate();}
+  if(ev.music_starts!=null&&soundAllowed&&n>=ev.music_starts-82&&!music)prepareMusic();
   if(ev.music_starts!=null&&n>=ev.music_starts)startMusic();
   say(n);
   if(ctx?.state==='running')score?.frame(n);
@@ -187,18 +253,23 @@ export function createFilm({root=document.documentElement}={}){
  function tryGate(){if(gated&&!gateOpen&&canGo())openGate(false);}
  function openGate(byClick){
   if(gateOpen)return;gateOpen=true;clearTimeout(gateTimer);gateLine.hidden=true;root.classList.remove('k2-film-gate');
-  video.play().catch(()=>{});releaseTyping();
+  transport.play().catch(()=>{});releaseTyping();
  }
+ const inputEvents=new AbortController();
  function onGesture(e){
-  if(e?.target?.closest?.('.k2-film__skip'))return;
-  gesture=true;if(ctx?.state!=='running'||!soundAllowed)allowSound();
-  // the film is not advancing (autoplay refused, a background tab, a stalled stream): a click never leaves the visitor
-  // waiting: it starts the film, or, if the page is already there, goes to it
-  // the first gesture allows sound: if the music's cue has passed, it begins now
-  if(film?.events?.music_starts!=null&&frameNo>=film.events.music_starts&&!ended)startMusic();
-  if(!gated&&!ended&&started&&performance.now()-lastProgress>1500){if(pageReady){skip();return;}video.play().catch(()=>{});}
+  if(handed||e.target?.closest?.('.k2-film__skip,.k2-film__sound'))return;
+  if(e.type==='keydown'&&e.key==='Escape'){skip();return;}
+  // Touch activates on release. A mouse activates on press. A click also
+  // covers keyboard and accessibility activation of the picture.
+  if(e.type==='pointerdown'&&e.pointerType!=='mouse'||e.type==='pointerup'&&e.pointerType==='mouse')return;
+  if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+  gesture=true;
+  allowSound();
+  if(frameNo>=(film?.events?.music_starts??Infinity)&&!ended)startMusic(true);
+  if(started&&!ended&&video.paused&&(!gated||gateOpen))transport.play().catch(()=>{});
  }
- el.addEventListener('pointerdown',onGesture);el.addEventListener('pointerup',onGesture);addEventListener('keydown',e=>{if(handed)return;if(e.key==='Escape'){skip();return;}onGesture(e);},true);
+ for(const type of ['pointerdown','pointerup','click','keydown'])
+  window.addEventListener(type,onGesture,{capture:true,signal:inputEvents.signal});
  skipBtn.addEventListener('click',()=>skip());
  function skip(){if(handed)return;soft=true;gesture=true;allowSound();score?.stop(.35);gated=true;gateOpen=true;clearTimeout(gateTimer);gateLine.hidden=true;ended=false;video.pause();poster.src=BASE+'last.jpg';poster.hidden=false;video.style.opacity='0';align=1;layout();finishVideo();}
  // ---------- end of the film: wait for the page, then cross-fade onto the live canvas ----------
@@ -208,6 +279,7 @@ export function createFilm({root=document.documentElement}={}){
   align=1;layout();
   try{localStorage.setItem(SEEN,'1');}catch{}
   if(!film?.events?.music_starts||!music)startMusic();
+  inputEvents.abort();soundButton.hidden=true;
   score?.stop(.55);ctx?.removeEventListener('statechange',joinScore);window.koyoiSoundWaiting=false;
   // PL5: a returning visitor (a saved town) and Skip cannot match the film's cast: a longer, softer cross-fade
   if(returning)soft=true;
@@ -217,34 +289,33 @@ export function createFilm({root=document.documentElement}={}){
   readyResolve();
  }
  // ---------- start ----------
- allowSound();
- fetch(BASE+'film.json').then(r=>r.json()).then(j=>{
+ fetch(BASE+'film.json?effects=1').then(r=>r.json()).then(j=>{
   film=j;window.koyoiFilmInfo=j;plan=spellsOf(j);
-  joinScore();
+  nativeTrack=nativeTrackAvailable();
+  transport.prepare(nativeTrack);
+  if(!nativeTrack)allowSound();
   const small=innerWidth*devicePixelRatio<1500;
   const useShort=SHORT&&returning&&j.short_cut_from_frame!=null;offset=useShort?j.short_cut_from_frame:0;
-  video.src=BASE+(useShort?'opening-short-1600.mp4':small?'opening-1280.mp4':'opening-1600.mp4');
-  video.addEventListener('playing',()=>{poster.hidden=true;},{once:true});
+  video.src=BASE+(useShort?'opening-short-1600.mp4':small?'opening-1280.mp4':'opening-1600.mp4')+(nativeTrack?'?effects=1':'');
+  video.addEventListener('playing',()=>{poster.hidden=true;transport.playing();});
   video.addEventListener('waiting',()=>{if(!gated||gateOpen)holdTyping();});video.addEventListener('playing',()=>{if(!gated||gateOpen)releaseTyping();});
   {const need=((j.hold_for_click?.[0]??60)-offset+45)/(j.fps||30);const check=()=>{try{const b=video.buffered;if(b.length&&b.end(b.length-1)>=need)bufferedResolve();}catch{}};
    video.addEventListener('progress',check);video.addEventListener('canplaythrough',()=>bufferedResolve(),{once:true});}
   started=true;
-  // everyone's film starts by itself (a returning visitor's short cut too). A silent picture may always start; the
-  // refusals seen were a page opened in the background or not yet shown: it is tried again by itself when the page is
-  // shown or focused and a few times after, and the invitation only appears if a visible page still refuses
-  video.muted=true;video.defaultMuted=true;
+  // Try the actual film with sound. If permission is missing, the same
+  // element continues muted until it gets a real activation.
   let tries=0,asked=false,retry=0;
-  const rolling=()=>!video.paused||gated||ended;
-  const begin=()=>{if(rolling())return;video.play().then(()=>{if(asked&&!gated)gateLine.hidden=true;asked=false;},()=>{
+  const rolling=()=>!video.paused||(gated&&!gateOpen)||ended;
+  const begin=()=>{if(rolling())return;transport.play().then(()=>{if(asked&&!gated)gateLine.hidden=true;asked=false;},()=>{
    if(rolling())return;tries++;clearTimeout(retry);
    if(!document.hidden&&tries>=3&&!asked){asked=true;if(!gated){gateLine.textContent='Click to wind it up';gateLine.hidden=false;}}
    if(tries<40)retry=setTimeout(begin,document.hidden?1500:400);});};
-  for(const [t,e] of [[document,'visibilitychange'],[window,'focus'],[window,'pageshow'],[el,'pointerdown'],[window,'keydown']])t.addEventListener(e,()=>{if(started&&!handed)begin();});
+  for(const [t,e] of [[document,'visibilitychange'],[window,'focus'],[window,'pageshow'],[el,'pointerdown'],[window,'keydown']])t.addEventListener(e,()=>{if(started&&!handed)begin();},{signal:inputEvents.signal});
   begin();
   watch();
  }).catch(()=>{bufferedResolve();ended=true;maybeHandOver();});
  return {
-  el,handedOver,bufferedToGate,
+  el,handedOver,bufferedToGate,soundEnabled:()=>enabled,
   // the live page is ready (called by the ledge once the town has rendered)
   setPageReady(){pageReady=true;tryGate();maybeHandOver();},
   // every network load of the live page is done (it will be ready long before the film ends)

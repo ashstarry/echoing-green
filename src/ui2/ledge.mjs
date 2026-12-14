@@ -3,7 +3,7 @@
 // quick-wish buttons (or the existing suggestion path); the reply slip mirrors the existing
 // receipt (#reactionFeedback) and toast text. Nothing here decides what the town does.
 import {WISH_SUGGESTIONS} from '../wish-suggestions.mjs';
-import {tagForText,TAPE_LINES} from '../tape-lines.mjs';
+import {TAPE_LINES} from '../tape-lines.mjs';
 import {leadToTape} from './first-notes.mjs';
 import {createPluck} from './pluck.mjs';
 import {stateWeights} from '../sky-grade.mjs';
@@ -184,7 +184,6 @@ export function createLedge(){
  function swapHint(text,roll=false){
   if(plates&&roll&&text){
    hint.classList.add('pc-feed-in');
-   presentNote(text);
   }else hint.classList.remove('pc-feed-in');
   // jump to invisible without a transition, write, then fade in on the next frames
   hint.style.transition='none';hint.classList.add('is-swapping');void hint.offsetWidth;hint.style.transition='';
@@ -223,13 +222,7 @@ export function createLedge(){
   },HINT_FADE+30);
  }
  function refitHint(){if(hintShown&&!hintSwap)writeHint(hintShown);}
- let stopLead=null,introduction=0,preview=null,previewTimer=0,noteTimer=0;
- function presentNote(text){
-  clearTimeout(noteTimer);
-  const id=preview?null:tagForText.get(text);
-  for(const tag of tags)tag.classList.toggle('is-on-tape',!!id&&tag.dataset.k2Wish===id);
-  if(id)noteTimer=setTimeout(()=>presentNote(''),2460);
- }
+ let stopLead=null,introduction=0,preview=null,previewTimer=0;
  function focusForTyping(){
   if(plates)input.dataset.invitedFocus='true';
   input.focus({preventScroll:true});
@@ -255,7 +248,6 @@ export function createLedge(){
    if(introduction)clearTimeout(introduction);introduction=0;
    form.classList.remove('pc-overture');
    tagsBox.classList.remove('is-inviting');
-   presentNote('');
   }
   if(!invite)return;invite=false;paintHint();
  }
