@@ -68,6 +68,7 @@ export function activateInput(s,items,requestId,options={}){const q=s.inputSessi
  if(q.staging?.show==='stillness')q.mood='quiet';
  bookDrawer(s,q,plan);
  const moment=momentFor(q);if(moment)q.moment=moment;
+ if(!only&&kind==='reopen'&&plan?.resolution?.rainbow&&!q.staging?.guard?.weatherUnchanged)q.moment='rainbow';
  if(!only&&plan?.resolution?.choice==='duckCall'&&s.boatJourney?.phase==='moored')q.moment='duckCall';
  if(!only&&plan?.resolution?.choice==='eaves')q.moment='eaves';
  else if(plan?.resolution?.choice==='flock')q.scenery={style:'salute',flight:true,lamps:false,tint:false};
@@ -97,6 +98,7 @@ function sample(s,q){const values={},ids=new Set(q.items.filter(i=>i.kind==='res
   if(e.kind==='festival'&&s.festivalUntil>s.time){const age=s.time-s.festivalStarted,stop=s.festivalStop===null?Infinity:s.festivalStop-s.festivalStarted;if(FIREWORK_BURSTS.some(at=>at-FIREWORK_FLIGHT<=stop&&age>=at-FIREWORK_FLIGHT&&age<at+5.8))put('firework',Math.floor(age*4));}
   for(const kind of['rain','snow','cover'])put('weather.'+kind,s.eventWeather[kind]);
  }
+ if(q.moment==='ripples'&&s.pondFeeding&&s.time>=s.pondFeeding.started&&s.time<s.pondFeeding.until)put('water.rings',s.time-s.pondFeeding.started);
  if(q.moment==='eaves')for(const id of SWALLOWS)point(id,s.movers?.[id]?.p);
  if(q.moment==='duckCall')for(const id of ['animal.duck_0','animal.duck_1'])point(id,s.movers?.[id]?.p);
  if(q.scenery?.flight)for(const [id,m] of Object.entries(s.movers||{}))if(m.wishOffset)point('flight.'+id,m.wishOffset);
@@ -131,6 +133,7 @@ function sample(s,q){const values={},ids=new Set(q.items.filter(i=>i.kind==='res
 function hasWork(s,q){
  if(q.moment==='duckCall'&&s.time-q.activeAt<POND_PASS)return true;
  if(q.moment==='eaves'&&s.time-q.activeAt<ROOF_PASS)return true;
+ if(q.moment==='ripples'&&s.pondFeeding?.until>s.time&&s.weather!=='rain')return true;
  if(q.scenery?.flight&&s.time-q.activeAt<7.85&&Object.values(s.movers||{}).some(m=>m.wishOffset))return true;
  if(q.items.some(i=>i.target==='tree.lantern_tree'&&i.action==='rustle')&&s.time-q.activeAt<7.2&&s.blossomDrift?.petals.some(p=>p.born>=q.activeAt))return true;
  const macro=new Set(q.items.filter(i=>i.kind==='macro').map(i=>i.target));

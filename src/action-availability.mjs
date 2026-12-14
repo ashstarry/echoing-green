@@ -1,3 +1,4 @@
+import {blockedInRain} from './scene-conditions.mjs';
 export function actionAvailability(s,item){const t=s.train,p=s.passengers?.['resident.station_traveler'],atStation=t?.mode==='dwell';
  if(item.target==='journey'&&item.action!=='rest'){
   if(s.craftWorld?.delivery&&!['delivered','cancelled'].includes(s.craftWorld.delivery.phase))return{available:false,reason:'The traveler is still delivering this gift.'};
@@ -23,7 +24,14 @@ export function resolveActionItems(items,catalog){return items.map(i=>{if(i.kind
 export function showFollowOns(s,items,plan){
  if(!plan?.staging?.show)return{items,deferred:[],dropped:[]};
  const kept=[],deferred=[],dropped=[],p=s.passengers?.['resident.station_traveler'];
+ // Do not let an incidental kite, book or flower-watering action wait
+ // for the street to dry during an otherwise complete wet-weather act.
+ const sky=items.find(i=>i.target==='weather')?.action;
+ const wet=sky==='rain'||(!sky||sky==='keep')&&s.weather==='rain';
  for(const item of items){
+  if(wet&&item.kind==='resident'&&blockedInRain.has(item.action)&&!plan.staging.precise?.length){
+   dropped.push(item);continue;
+  }
   if(actionAvailability(s,item).available){kept.push(item);continue;}
   if(item.kind==='resident'&&item.action==='ride_once'&&p?.phase==='waiting'&&s.train?.mode!=='dwell'&&!s.eventGuests?.[item.target]?.active&&!(s.craftWorld?.delivery&&!['delivered','cancelled'].includes(s.craftWorld.delivery.phase))){kept.push(item);deferred.push(item);continue;}
   dropped.push(item);

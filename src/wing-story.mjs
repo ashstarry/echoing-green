@@ -74,8 +74,27 @@ export function stageReply(plan,text,current={}){
  let variant=wingFor(text,s);
  const animateSubject=variant&&/(?:butterfl(?:y|ies)|firefl(?:y|ies)|jellyfish|stars?|蝴蝶|萤火虫|水母|星星).{0,16}(?:跳舞|起舞|dance|dancing)/i.test(text);
  const primary=animateSubject&&!/town|people|everyone|小镇|大家|街坊/i.test(text)?null:linkedShow(text);
- if(variant&&primary&&variant!=='sea'&&!s?.precise?.length){
+ // A specific guitarist is fully compatible with a named backing band.
+ // Preserve the two explicit parts even if the model called the first
+ // one a solo. An actual "only" or "leave everyone else" already exited.
+ const backing=variant==='band'&&primary==='music'&&s?.precise?.length&&
+  s.precise.every(i=>i.target==='resident.musician'&&i.action==='play_music');
+ if(variant&&primary&&variant!=='sea'&&(!s?.precise?.length||backing)){
   return duet(mainScene(plan,primary,current),variant,true);
+ }
+ // A free surprise after a storm should use the wet street it inherited.
+ // Do not cast a kite flying scene and ask the rain to stay at the same time.
+ if(!variant&&!s?.precise?.length&&s?.show==='play'&&s.weather==='rain'&&
+    !/伞|umbrella|小雨云|little cloud|鸭|duck|狐狸|fox/i.test(text)){
+  if(/雨|rain|showers?/i.test(text))return mainScene(plan,'umbrella_bloom',current);
+  if(/惊喜|随便|随意|来点新鲜|意外|surprise|anything|something new|something different/i.test(text)){
+   const next=mainScene(plan,'morning',current);
+   next.resolution.rainbow=true;
+   return next;
+  }
+  const fresh=compileStaging({...s,weather:'clear'},current);
+  fresh.resolution.localArrangement=true;
+  return fresh;
  }
  // A passing reference to a garden or a train should not replace the town.
  if(variant==='garden'&&/花园里/.test(text)&&!/(纸花园|花海|风车|蝴蝶|花田)/.test(text))variant=null;
@@ -86,7 +105,7 @@ export function stageReply(plan,text,current={}){
    staging:null,event:null,pieceKind:null,summary:({garden:'A little cloud waters the garden.',market:'A cloud stops by the market.',wander:'A small cloud wanders across the square.'})[action]+(s?.source==='local'?' (guessing)':''),
    resolution:{...plan.resolution,choice:'cloud',localArrangement:true,musicUnchanged:!!s?.guard?.musicUnchanged}};
  }
- if(!variant&&!primary&&(!s?.precise?.length||s.precise.some(i=>i.target?.startsWith('animal.duck_')))&&/(?:鸭子|小鸭|水鸭|鴨子|\bduck(?:s|lings?)?\b)/i.test(text)&&
+ if(!variant&&!primary&&(!s?.precise?.length||s.precise.every(i=>/^(animal\.duck_|bird\.paper_bird_)/.test(i.target)))&&/(?:鸭子|小鸭|水鸭|鴨子|\bduck(?:s|lings?)?\b)/i.test(text)&&
     !/(?:睡|停|休息|别动|rest|stay|sleep|still|go away)/i.test(text)){
   const feed=current.weather!=='rain'&&/喂|饿|feed|hungry|crumb/i.test(text);
   return {...plan,staging:null,status:'change',event:null,pieceKind:null,items:[
@@ -143,6 +162,10 @@ export function stageReply(plan,text,current={}){
   }
   if(/积雪|下点雪|下场雪|飘点雪|满是雪|snow on|snowy rooftops|blanket of snow/i.test(text))return mainScene(plan,'paper_snow',current);
   if(/海边|大海|海浪|ocean|seaside|\b(?:beach|sea|shore)\b/i.test(text)&&!/(?:雨|雪|snow|rain)/i.test(text))return mainScene(plan,'far_sea',current);
+  // Food gives the market its cue, unless someone is waiting with
+  // dinner at home. The invitation belongs at a family doorway.
+  if(/回家.{0,8}(吃|开饭|晚饭|午饭)|家里.{0,6}等.{0,5}(饭|吃)|饭.{0,6}等.{0,6}回家|home (?:for|to have|in time for) (?:a |some )?(?:supper|dinner|lunch|breakfast)|(?:dinner|supper|lunch|meal).{0,17}at home/i.test(text))
+   return mainScene(plan,'homecoming',current);
   if(/吃点|开饭|晚饭|饭香|菜香|香味|吃碗|饿了|肚子.*(?:咕|饿)|想吃|吃饭|夜宵|宵夜|something to eat|bite to eat|starving|\bdinner\b|\bhungry\b/i.test(text)&&!/(?:茶|tea|给.*吃)/i.test(text))return mainScene(plan,'market',current);
   if(/想念|怀念|有点想(?:妈妈|爸爸|奶奶|外婆|你)|miss (?:my |you)/i.test(text)&&!/(?:春|夏|秋|冬|雪|雨|樱花|红叶|枫叶|summer|autumn|maple|winter|spring|rain|海边|train|bus|地铁|车)/i.test(text))return mainScene(plan,'paper_note',current);
  }

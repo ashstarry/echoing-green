@@ -17,11 +17,14 @@ export function momentWish(text){
  return '';
 }
 export function momentFor(q){
+ // Falling crumbs disturb the water even when a single person is the
+ // entire cast. Leave the street and its lights alone for this close-up.
+ if(q?.items?.some(i=>i.action==='feed_pond')&&!q.staging?.guard?.othersUnchanged&&
+    !q.staging?.guard?.lightsUnchanged)return 'ripples';
  if(!q||q.scoped||q.staging?.guard?.othersUnchanged||q.staging?.guard?.lightsUnchanged||
   q.staging?.show==='stillness'||q.staging?.wing||q.staging?.show==='far_sea'||q.staging?.precise?.length)return null;
  const text=q.sourceText||'',target=q.expectedSceneKind,tag=momentWish(text),show=q.staging?.show;
  if(target==='umbrella_walk')return 'drizzle';
- if(q.items?.some(i=>i.action==='feed_pond'))return 'ripples';
  if(q.staging?.link?.from==='umbrella_bloom'&&show==='morning')return 'rainbow';
  if(target==='reopen'&&(tag==='rainbow'||q.weatherAtAcceptance==='rain'))return 'rainbow';
  if(tag==='maple'&&['leaf_sweep','quiet'].includes(target))return 'maple';

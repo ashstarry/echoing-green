@@ -152,6 +152,10 @@ export function advanceFox(s,data,dt,requestGesture=()=>{},{clearing=false,nav=n
   else if(clear){settled(m,f,dt);m.intent='watch';return true;}
  }
  if(key!==f.seenControl){f.seenControl=key;f.completedControl=null;f.command=c?.action||null;f.reacted=false;f.greeted=false;f.neighbor=null;delete f.acrossLane;f.immediateGreeting=false;f.wasClearing=false;f.greetingBacksteps=0;f.greetingTurns=0;f.reverseCurveUsed=false;f.invitedNeighbor=null;f.meetingPoint=null;f.audience=c?.action==='greet'?foxAudience(s.inputSession):null;f.pavingNeeded=false;f.greetingTravel=0;f.greetingOrigin=m.p.slice();if(c?.action==='play')pause(f,'bow',1.8);else if(c?.action==='greet'){inviteFoxNeighbor(s,nav);beginWalk(s,data,m,f,'greet',nav);}else if(c?.action==='stretch')pause(f,'stretch',5.5);else if(c?.action==='explore')beginWalk(s,data,m,f,'explore',nav);else pause(f,c?.action||'look',3);}
+ // A playful pounce can finish on this patch of paving when the route
+ // ahead is crowded. The leg, paw and tail poses still play to completion.
+ if(c?.action==='play'&&f.command==='play'&&f.phase!=='play'&&s.time-c.started>8.2)
+  pause(f,'play',3.75);
  // Children can be on the far side of a packed market. Once the fox
  // has tried to meet one and loses the route, let the same audience
  // wave back from the pavement instead of chasing the edge of a crowd.

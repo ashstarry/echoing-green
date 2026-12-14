@@ -19,7 +19,7 @@ export const LIFE_PLANS={
 };
 const EXTRA={inside:['resident.upper_diner_0','resident.upper_diner_1'],dine:['resident.upper_diner_0','resident.upper_diner_1'],ride_once:['resident.station_traveler'],stay:['resident.station_traveler'],alight:['resident.station_traveler'],play_music:['resident.musician'],rest_music:['resident.musician'],cycle_trip:['resident.cyclist'],cycle_rest:['resident.cyclist'],hop:['resident.garden_child','resident.child_runner'],kite_play:['resident.kite_child'],watch_child:['resident.child_parent']};
 export function supportsResident(id,action){return !!(RESIDENT_CAPABILITIES[id]?.includes(action)||EXTRA[action]?.includes(id)||LIFE_PLANS[action]?.actors.includes(id));}
-const blockedInRain=new Set(['read_pages','feed_pond','water_plants','walk_street','visit_market','listen_music','seek_neighbor','watch_pond','hop','kite_play','cycle_trip']);
+import {blockedInRain} from './scene-conditions.mjs';
 export function createIntentRuntime(){return {jobs:[],seen:[],sequence:0,lastDay:'dusk',daily:[],lastReceipt:null};}
 export function queueIntent(s,items,{id=`local-plan-${s.revision+1}-${s.intentRuntime.sequence+1}`,expectedRevision=s.revision,source='words',sourceText='',quietResponse=false,preserveOthers=false,selectedMemory=null}={},catalog={}){
  if(expectedRevision!==s.revision)return{accepted:false,reason:'stale'};
