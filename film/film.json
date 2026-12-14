@@ -1,65 +1,72 @@
 {
  "audio_track": "effects-v1",
  "fps": 30,
- "frames": 378,
+ "frames": 450,
  "size": [
   1600,
   1200
  ],
  "movements": {
   "A_still": 0,
-  "B_rush": 45,
-  "C_stop": 121,
-  "D_bloom": 146,
-  "F_showcase": 216,
-  "E_settle": 318,
-  "orthographic_from": 366,
-  "last": 377
+  "B_rush": 117,
+  "C_stop": 193,
+  "D_bloom": 218,
+  "F_showcase": 288,
+  "E_settle": 390,
+  "orthographic_from": 438,
+  "last": 449
  },
  "hold_for_click": [
-  126,
-  146
+  198,
+  218
  ],
  "events": {
   "festival_flicker": [
-   8,
-   62,
-   118,
-   176,
-   238
+   32,
+   134,
+   190,
+   248,
+   310
   ],
   "sigh": [
-   14,
-   30
+   56,
+   102
   ],
   "seam_swell": [
-   28,
-   40
+   100,
+   112
   ],
-  "first_click": 40,
-  "last_click": 124,
-  "lid_cracks": 148,
-  "flap_folded": 172,
-  "lid_open": 190,
-  "town_risen": 216,
+  "first_click": 112,
+  "last_click": 196,
+  "lid_cracks": 220,
+  "flap_folded": 244,
+  "lid_open": 262,
+  "town_risen": 288,
   "lamps_on": [
-   232,
-   268
+   304,
+   340
   ],
-  "music_starts": 232,
+  "music_starts": 304,
   "heart_light": [
-   148,
-   262
+   220,
+   334
   ],
   "lid_stars_on": [
-   190,
-   212
-  ]
+   262,
+   284
+  ],
+  "crane_unfold": [
+   8,
+   31,
+   56
+  ],
+  "crane_liftoff": 81,
+  "crane_clasp": 213
  },
  "last_frame_camera": {
   "type": "orthographic",
-  "elevation_deg": 43.0,
-  "azimuth_deg": 12.0,
+  "elevation_deg": 43,
+  "azimuth_deg": 12,
   "width_units": 29.3425235748291,
   "centre_world_blender_zup": [
    -0.12430906295776367,
@@ -67,7 +74,7 @@
    0.6007747650146484
   ],
   "centre_plate_uv": [
-   2.3096799850463867e-07,
+   2.3096799850463867e-7,
    0.8471420630812645
   ],
   "frame_rect_plate_units": [
@@ -80,5 +87,6 @@
  },
  "town_state_in_last_frame": "awake: the night picture (all plate groups at 1, suns 0); the residents stand at their rest places",
  "resting_stars": [],
- "short_cut_from_frame": 121
+ "short_cut_from_frame": 193,
+ "prelude_frames": 72
 }

@@ -26,7 +26,9 @@ export function buildCues(film){
  const lamps=ev.lamps_on||[232,268],lidA=ev.lid_cracks??148,lidB=ev.lid_open??190;
  add(0,'room',{len:(ortho-0),sustain:true});
  // the wall clock, once a second while nothing else moves; once more in the held breath before the lid
- for(const f of [6,36])add(f,'tick',{hi:f===6});add(rushB+10,'tick',{hi:true});
+ const pre=film?.prelude_frames||0;
+ for(const [i,f] of (ev.crane_unfold||[]).entries())add(f,'comb',{hz:[493.88,739.99,659.255][i],gain:[.074,.049,.046][i],pan:-.19+.13*i});
+ for(const f of [6,36])add(pre+f,'tick',{hi:f===6});add(rushB+10,'tick',{hi:true});
  // far festival, through the window
  for(const f of ev.festival_flicker||[])add(f,'far');
  // the paper cranes stir as the camera lets go of them

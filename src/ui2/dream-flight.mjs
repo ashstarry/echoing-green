@@ -2,9 +2,23 @@ import {tooth} from './box-audio.mjs';
 
 // Positions in the actual film every third frame. From a paper wing by
 // the pillow to the brass catch. The film always runs independently.
-const path=[[0.256,0.467],[0.256,0.467],[0.256,0.467],[0.256,0.466],[0.259,0.462],[0.265,0.449],[0.279,0.43],[0.298,0.406],[0.32,0.383],[0.346,0.367],[0.379,0.358],[0.413,0.355],[0.444,0.36],[0.473,0.378],[0.5,0.4],[0.524,0.412],[0.544,0.414],[0.562,0.405],[0.578,0.372],[0.587,0.348],[0.578,0.355],[0.535,0.391],[0.489,0.447],[0.45,0.524],[0.427,0.571],[0.422,0.591],[0.44,0.583],[0.469,0.561],[0.501,0.529],[0.535,0.495],[0.567,0.473],[0.595,0.461],[0.592,0.47],[0.562,0.484],[0.517,0.464],[0.465,0.434],[0.416,0.406],[0.372,0.381],[0.354,0.382],[0.363,0.408],[0.39,0.462],[0.427,0.507],[0.473,0.531],[0.511,0.541],[0.541,0.543],[0.554,0.555],[0.557,0.561],[0.556,0.563],[0.556,0.563],[0.553,0.565],[0.543,0.564],[0.524,0.554],[0.515,0.543],[0.51,0.536]];
+const path=[
+ [0.3385,0.4802],[0.3379,0.4807],[0.3372,0.4806],[0.3379,0.4775],[0.3468,0.4679],[0.3627,0.4544],
+ [0.3793,0.44],[0.3926,0.4257],[0.4039,0.4101],[0.4131,0.3953],[0.4192,0.3849],[0.4219,0.3797],
+ [0.422,0.378],[0.4206,0.3781],[0.4188,0.379],[0.4164,0.3815],[0.4132,0.3851],[0.4089,0.3887],
+ [0.4033,0.3919],[0.3963,0.3952],[0.3889,0.3979],[0.382,0.399],[0.3755,0.3981],[0.3693,0.3965],
+ [0.3638,0.3957],[0.3589,0.3971],[0.3549,0.3992],[0.352,0.3993],[0.3502,0.3949],[0.3502,0.3883],
+ [0.3523,0.3826],[0.3548,0.3771],[0.3607,0.3717],[0.3732,0.3665],[0.3932,0.3593],[0.4176,0.3548],
+ [0.4429,0.36],[0.4708,0.3784],[0.4991,0.3997],[0.5239,0.4117],[0.5442,0.4136],[0.5619,0.405],
+ [0.5783,0.3721],[0.5867,0.3475],[0.5781,0.355],[0.5346,0.3913],[0.4885,0.4475],[0.45,0.5236],
+ [0.4273,0.5712],[0.4225,0.5908],[0.4405,0.583],[0.4688,0.5608],[0.5007,0.5295],[0.5346,0.4955],
+ [0.5669,0.473],[0.5945,0.4611],[0.5924,0.4697],[0.5619,0.4842],[0.5168,0.4641],[0.4654,0.4339],
+ [0.4165,0.4061],[0.3717,0.3809],[0.3542,0.3816],[0.3631,0.4083],[0.3895,0.4615],[0.4272,0.5074],
+ [0.4731,0.5307],[0.5112,0.5407],[0.5406,0.5433],[0.5542,0.5551],[0.5573,0.5613],[0.5562,0.5629],
+ [0.5557,0.5631],[0.5531,0.5653],[0.5429,0.564],[0.5238,0.5542],[0.5146,0.5431],[0.5105,0.5364]
+];
 export function craneAt(f){
- if(!Number.isFinite(f)||f<0||f>150)return null;
+ if(!Number.isFinite(f)||f<0||f>222)return null;
  const n=Math.floor(f/3),t=f/3-n;
  const [x,y]=path[n],[u,v]=path[n+1];return [x+t*(u-x),y+t*(v-y)];
 }
@@ -14,14 +28,19 @@ export function craneAt(f){
 export function playAlong({film,frame,start,from,ctx,held=false}){
  if(!from||document.hidden)return;
  const b=frame.getBoundingClientRect(),a=from;
- const ahead=start<148?Math.min(148,start+(held?0:16)):start;
+ const ahead=start<220?Math.min(220,start+(held?0:16)):start;
  const bird=craneAt(ahead);
  const z=bird?[b.left+bird[0]*b.width,b.top+bird[1]*b.height]:[a[0],a[1]-33];
  const length=Math.hypot(z[0]-a[0],z[1]-a[1]);
  const dy=Math.min(95,Math.max(26,length*.2)),time=bird?540:405;
- if(ctx?.state==='running'){
-  tooth(ctx,ctx.destination,493.88,{level:.042,duration:.66});
-  if(start<127)tooth(ctx,ctx.destination,739.99,{delay:.16,level:.018,duration:.5});
+ if(ctx){
+  const at=performance.now();
+  const reply=()=>{
+   if(ctx.state!=='running'||document.hidden||performance.now()-at>460)return;
+   tooth(ctx,ctx.destination,493.88,{level:.052,duration:.71});
+   if(start<199)tooth(ctx,ctx.destination,739.99,{delay:.16,level:.023,duration:.54});
+  };
+  if(ctx.state==='running')reply();else ctx.resume().then(reply,()=>{});
  }
  if(!film.animate)return;
  const w=document.createElement('span');
@@ -37,5 +56,17 @@ export function playAlong({film,frame,start,from,ctx,held=false}){
   });
   dot.animate(frames,{duration:time-i*19,delay:i*22,fill:'both'});
  }
- setTimeout(()=>w.remove(),time+160);
+ // A tiny answering glimmer at the wing, kept short so it never hides
+ // the moving bird or obscures the latch.
+ if(bird){
+  for(let j=0;j<7;j++){
+   const s=document.createElement('i');w.append(s);
+   s.className='k2-film__mote';
+   const arc=j*2.399,span=18+(j%3)*10;
+   const offset=u=>'translate3d('+(z[0]+Math.cos(arc)*span*u)+'px,'+(z[1]+(Math.sin(arc)*span-17)*u)+'px,0)';
+   s.animate([{opacity:0,transform:offset(.12)},{opacity:.97,offset:.21,transform:offset(.47)},{opacity:0,transform:offset(1.1)}],
+    {delay:time*.7+j*10,duration:410,fill:'both',easing:'ease-out'});
+  }
+ }
+ setTimeout(()=>w.remove(),time+460);
 }

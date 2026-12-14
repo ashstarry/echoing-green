@@ -131,33 +131,22 @@ html.k2-film-handing .k2-film__words{opacity:0}
 @keyframes pc-breathe{50%{opacity:.62}}
 .k2-film__skip{position:absolute;right:clamp(16px,1.6vw,32px);bottom:clamp(14px,2vh,28px);font:italic 400 14px/1 "K Cormorant",serif;color:#e8d7bb99;background:none;border:0;cursor:pointer;padding:.4em .6em;letter-spacing:.06em}
 .k2-film__skip:hover{color:#f3e3c8}
-/* Same corner as the town sound switch. No central prompt or pause. */
-.k2-film__sound{
- position:absolute;top:clamp(12px,1.1vw,26px);right:clamp(18px,1.72vw,44px);
- width:44px;height:44px;display:grid;place-items:center;padding:0;
- color:#fae0b3;background:radial-gradient(closest-side,#1a10097a,transparent);
- border:0;border-radius:50%;cursor:pointer;transition:opacity .25s;
- filter:drop-shadow(0 1px 2px #180d08);opacity:.93
+/* Set like the film titles. The hint receives no pointer events and
+   disappears before the rush, independently of whether anyone listened. */
+.k2-film__invite{
+ position:absolute;left:50%;bottom:9.5%;margin:0;display:flex;align-items:center;
+ gap:.4em;width:max-content;max-width:94vw;pointer-events:none;
+ font:italic 500 clamp(20px,1.74vw,33px)/1.2 "K Cormorant",Georgia,serif;
+ letter-spacing:.023em;color:#fff1d3;text-shadow:0 1px 4px #020319,0 1px 14px #0e0a0f;
+ opacity:0;transform:translate(-50%,.15em);transition:opacity .23s ease,transform .35s ease
 }
-.k2-film__sound[aria-pressed=true]{opacity:.58}
-.k2-film__sound[hidden],.k2-film__sound[aria-pressed=true] .sound-cross,
-.k2-film__sound[aria-pressed=false] .sound-waves{display:none}
-.k2-film__sound:hover,.k2-film__sound:focus-visible{opacity:1}
-.k2-film__sound:focus-visible{outline:1px solid #eccd9e;outline-offset:-5px}
-/* An optional invitation in the corner, leaving the moving film intact.
-   Reserve the muted speaker for a deliberate mute. */
-.k2-film__listen{display:none}
 .k2-film.is-listening-invited{cursor:pointer}
-.k2-film.is-listening-invited .k2-film__sound{
- display:flex;align-items:center;justify-content:center;width:auto;padding:0 .55em;
- color:#ffedc9;letter-spacing:.016em;font:italic 500 clamp(17px,1.375vw,25px)/1.18 "K Cormorant",Georgia,serif;
- background:radial-gradient(ellipse closest-side,#0a08165c,transparent);border-radius:5px;
- text-shadow:0 1px 5px #110817;filter:drop-shadow(0 0 5px #29100ab5)
+.k2-film.is-listening-invited.is-unfolding .k2-film__invite{
+ opacity:.98;transform:translate(-50%,0);transition:opacity .35s ease,transform .55s ease
 }
-.k2-film.is-listening-invited .k2-film__listen{display:flex;align-items:center;gap:.32em}
-.k2-film.is-listening-invited .k2-film__volume{display:none}
-.k2-film__listen svg{color:#ffda85;filter:drop-shadow(0 0 4px #fbac4b75);animation:pc-listen 2.8s ease-in-out infinite;transform-origin:45% 70%}
-@keyframes pc-listen{0%,100%{transform:rotate(-8deg) translateY(1.5px)}50%{transform:rotate(12deg) translateY(-2px)}}
+.k2-film__invite svg{width:.81em;height:1em;color:#ffdc8b;filter:drop-shadow(0 0 4px #fbac4b75);transform-origin:45% 70%}
+.k2-film.is-listening-invited.is-unfolding .k2-film__invite svg{animation:pc-listen 2.4s ease-in-out}
+@keyframes pc-listen{0%,100%{transform:rotate(-8deg) translateY(1px)}50%{transform:rotate(11deg) translateY(-2px)}}
 .k2-film__trace{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .k2-film__trace i{
  position:absolute;top:0;left:0;width:9px;height:9px;margin:-4.5px;border-radius:50%;color:#ffe3a6;
