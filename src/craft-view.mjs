@@ -1,3 +1,4 @@
+import {umbrellaPhase,armAngle,acrossShoulders} from './plates/folding-umbrella.mjs';
 import {createShowWind} from './sky-grade.mjs';
 import * as THREE from 'three';
 import {smallProps} from './small-props.mjs';
@@ -39,7 +40,31 @@ export function createCraftView({scene,entities,parts,sockets,camera=null}){
   if(action==='place'){const local=actorTarget(id,j.context.anchor);if(local){const u=ease(clock/2.4);left=new THREE.Vector3(-.16,.73,.28).lerp(local,u).toArray();right=[local.x+.12,local.y+.02,local.z];head(id,.16);}}
   if(['stow','pack'].includes(action)){left=[-.13,.74-.25*ease(clock/duration),.23];right=[.15,.62,.22];head(id,.12);}
   if(action==='welcome'){right=[.25,.96+Math.sin(clock*4)*.04,.25];left=[-.16,.62,.16];}
-  if(p?.type==='umbrella'&&p.owner===id&&p.location==='hand'&&(p.open>0||['unfold','close','pair_walk'].includes(action))){const pair=s.craftWorld.pair,actors=pair?.ids.map(id=>s.actors.find(a=>a.id===id));if(actors?.every(Boolean)){const target=actors[0].p.map((x,k)=>(x+actors[1].p[k])/2);target[2]+=1.0;const local=actorTarget(id,target);if(local)right=local.toArray();left=null;}}
+  if(p?.type==='umbrella'&&p.location!=='stored'&&!['approach','stow','welcome'].includes(action)){
+   const pairing=s.craftWorld.pair,actors=pairing?.ids.map(k=>s.actors.find(a=>a.id===k));
+   if(actors?.every(Boolean)){
+    const u=umbrellaPhase(action,clock,duration,p.open);
+    const rise=ease((u+.013)/.442),shelter=ease((u-.49)/.445);
+    const target=actors[0].p.map((x,k)=>(x+actors[1].p[k])/2);
+    const returning=j.recipe==='umbrella_borrower'?['close','offer'].includes(action):['receive','fold'].includes(action);
+    target[1]+=(returning?.325:.32)*(1-shelter);
+    target[2]+=.714+.441*rise-.151*shelter;
+    const finish=actorTarget(id,target);
+    if(finish){
+     const grasp=finish;
+     if(action==='take')grasp.y-=.245*(1-ease(clock/duration));
+     const reach=action==='take'?ease(clock/.32):1;
+     const holding=p.owner===id;
+     const press=holding?ease(u/.215)*(1-ease((u-.60)/.34)):0;
+     const lean=armAngle(u),guided=root.localToWorld(grasp.clone()).add(new THREE.Vector3(.029,.22*Math.cos(lean),-.223*Math.sin(lean)));
+     const squeeze=1-ease((u-.62)/.335);
+     const hand=new THREE.Vector3(-.12,.69,.26).lerp(root.worldToLocal(guided),press);
+     solve(id,'left',hand.toArray(),reach*squeeze);
+     solve(id,'right',grasp.toArray(),reach);
+     return;
+    }
+   }
+  }
   if(left)solve(id,'left',left,weight);if(right)solve(id,'right',right,weight);
  }
  return{group,ids:['effect.everyday_crafts','component.restaurant_steamer'],frame(s){const w=s.craftWorld;if(!w)return;const jobs=w.jobs.filter(j=>j.status==='running');for(const j of jobs)pose(j,s);
@@ -71,7 +96,10 @@ export function createCraftView({scene,entities,parts,sockets,camera=null}){
     if(action==='collect'&&['cloth','keepsake'].includes(p.type))root.position.copy(world(p.anchor)).lerp(v,ease(clock/duration));
     if(['stow','pack'].includes(action))root.scale.multiplyScalar(1-ease(clock/duration));
    }
-   if(o.visual.userData.canopy){let open=p.open;if(action==='unfold')open=ease(clock/duration);if(action==='close'||action==='fold')open=1-ease(clock/duration);o.visual.userData.canopy.scale.set(.08+.92*open,1,.08+.92*open);}
+   if(o.visual.userData.canopy){
+    const u=umbrellaPhase(action,clock,duration,p.open);
+    acrossShoulders(o.visual,u);
+   }
    if(o.visual.userData.fold){let open=p.open;if(action==='unfold')open=ease(clock/duration);if(action==='fold')open=1-ease(clock/duration);o.visual.userData.fold.rotation.x=-(Math.PI-.12)*(1-open);}
   }
   for(const[id,o]of objects)if(!w.props.some(p=>p.id===id)){kit.disposeObject(o.visual);group.remove(o.root);entities.delete(o.root.userData.entity_id);objects.delete(id);}

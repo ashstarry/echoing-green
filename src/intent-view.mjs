@@ -1,4 +1,4 @@
-import {parasol} from './plates/parasol.mjs';
+import {canopy as parasol,poseCanopy} from './plates/folding-umbrella.mjs';
 import {EVENT_GAZE_PITCH} from './event-design.mjs';
 import * as THREE from 'three';
 import {PROFILES,ACTIVITIES} from './community.mjs';
@@ -7,8 +7,8 @@ export function createIntentView({entities,parts,registry,spaces,scene,localRout
  const blends=new Map();const can=entities.get('watering_can.garden_can'),canBase=can?.quaternion.clone();
  let pourAlpha=0;const pour=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.024,0),new THREE.MeshBasicMaterial({color:0xb2d6dd,transparent:true,opacity:0}),4);pour.userData.runtime_effect_id='effect.garden_watering';pour.userData.owner_entity='watering_can.garden_can';pour.frustumCulled=false;scene.add(pour);const drop=new THREE.Object3D();let canBlend=canBase?.clone();
  const base=new Map([...parts].map(([id,p])=>[id,p.quaternion.clone()]));const umbrellas=new Map();
- const canopyGeo=parasol(.36,.065,-.065,'indigo',12),honey=parasol(.36,.065,-.065,'barley',12);
- const shaftGeo=new THREE.CylinderGeometry(.009,.009,1,5),blue=new THREE.MeshStandardMaterial({name:'HD parasol silk',vertexColors:true,roughness:.80}),wood=new THREE.MeshStandardMaterial({color:0x6c4d30,roughness:1});
+ const canopyGeo=parasol(.36,.065,-.065,'indigo',18),honey=parasol(.36,.065,-.065,'barley',18);
+ const shaftGeo=new THREE.CylinderGeometry(.009,.009,1,5),blue=new THREE.MeshStandardMaterial({name:'HD parasol silk',flatShading:true,side:THREE.DoubleSide,vertexColors:true,roughness:.80}),wood=new THREE.MeshStandardMaterial({color:0x6c4d30,roughness:1});
  const letter=registry.entities.find(e=>e.id==='letter.postman_letter'),carryingSide=letter?.socket_part?.endsWith('left')?'left':'right';
  for(const[id,o]of entities){if(localRoutes[id]||!PROFILES[id]||!(PROFILES[id].role==='walker'||(['garden','watch'].includes(PROFILES[id].role)&&spaces.residents[id]?.umbrellaClear&&!spaces.residents[id]?.covered))||['resident.water_visitor','resident.water_companion','resident.quiet_reader','resident.cyclist','resident.kite_child'].includes(id))continue;const side=id==='resident.gardener'?'left':id==='resident.postman'?(carryingSide==='right'?'left':'right'):'right';const hand=parts.get(`${id}/anim_arm_${side}`);if(!hand)continue;
   hand.updateWorldMatrix(true,false);o.updateWorldMatrix(true,false);const group=new THREE.Group();group.name='rain_umbrella_'+id;group.userData.runtime_effect_id='umbrella.rain_'+id.slice(9);group.userData.owner_entity=id;group.matrixAutoUpdate=false;group.matrix.copy(hand.matrixWorld.clone().invert().multiply(o.matrixWorld));hand.add(group);
@@ -35,7 +35,19 @@ export function createIntentView({entities,parts,registry,spaces,scene,localRout
   if(profile.role==='vendor'&&r.activity==='applaud'){set(id,'left',0,0);set(id,'right',-.06*(r.gesture||0),-.10*(r.gesture||0));}
   if(['resident.water_visitor','resident.water_companion'].includes(id)){set(id,'left',0,0);set(id,'right',0,0);}
   if(id==='resident.gardener'&&can&&canBase){const target=canBase.clone().multiply(new THREE.Quaternion().setFromAxisAngle(X,r.activity==='garden'?(r.gesture||0)*.55:0));canBlend.slerp(target,1-Math.exp(-dt*8));can.quaternion.copy(canBlend);pourAlpha+=((r.activity==='garden'?Math.max(0,((r.gesture||0)-.35)/.65):0)-pourAlpha)*(1-Math.exp(-dt*8));}
-  const u=umbrellas.get(id);if(u){const open=r.umbrellaOpen||0;const lift=Math.min(1,open/.45),fan=Math.max(0,(open-.45)/.55);u.canopy.position.set(u.sign*.36*(1-fan),.96+lift*.66,.01);u.canopy.scale.set(.10+.90*fan,1,.10+.90*fan);u.shaft.position.set(u.sign*.36,.73+(.21+.65*lift)/2,.01);u.shaft.scale.y=.21+.65*lift;if(open>.02)set(id,u.side,0,0);}
+  const u=umbrellas.get(id);
+  if(u){
+   const open=Math.max(0,Math.min(1,r.umbrellaOpen||0)),k=Math.min(1,open/.21);
+   const fan=Math.max(0,(open-.13)/.87),a=(1-open*open*(3-2*open))*.86;
+   const gripX=u.sign*.36,len=.93,ax=u.sign*Math.sin(a),ay=Math.cos(a);
+   u.canopy.visible=u.shaft.visible=k>.001;
+   u.canopy.scale.setScalar(k);u.canopy.rotation.z=-u.sign*a;
+   u.canopy.position.set(gripX+ax*len*k,.73+ay*len*k,.01);
+   poseCanopy(u.canopy,fan);
+   u.shaft.position.set(gripX+ax*len*k*.5,.73+ay*len*k*.5,.01);
+   u.shaft.rotation.z=-u.sign*a;u.shaft.scale.set(k,len*k,k);
+   if(open>.02)set(id,u.side,0,0);
+  }
   for(const key of [`${id}/anim_head`,`${id}/anim_arm_left`,`${id}/anim_arm_right`,`${id}/anim_torso`]){const part=parts.get(key);if(!part)continue;let q=blends.get(key);if(!q){q=part.quaternion.clone();blends.set(key,q);}q.slerp(part.quaternion,1-Math.exp(-dt*8));part.quaternion.copy(q);}
  }
  if(can){can.updateWorldMatrix(true,false);const tip=can.localToWorld(new THREE.Vector3(0,-.061,.311));pour.visible=pourAlpha>.01;pour.material.opacity=pourAlpha*.8;for(let i=0;i<4;i++){const t=(s.time*1.6+i*.25)%1;drop.position.copy(tip);drop.position.y-=t*.36;drop.scale.setScalar(Math.sin(t*Math.PI));drop.updateMatrix();pour.setMatrixAt(i,drop.matrix);}pour.instanceMatrix.needsUpdate=true;}

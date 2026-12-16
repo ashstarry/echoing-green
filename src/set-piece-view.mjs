@@ -1,3 +1,4 @@
+import {canopy as foldingCanopy,poseCanopy,sizeAt} from './plates/folding-umbrella.mjs';
 import {canopyObstacles} from './canopy-clearance.mjs';
 import {cellPixels,silhouettes} from './puppet-atlas.mjs';
 import * as T from 'three';
@@ -78,8 +79,8 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
    add('halo',effectIds[0],new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:halo,blending:T.AdditiveBlending,transparent:true,depthWrite:false}),16);
   }
   if(p.kind==='bloom'){
-   add('canopy',effectIds[3],canopyGeometry(),mat('white',{vertexColors:true}),10);
-   add('lining',effectIds[3],canopyGeometry(),new T.MeshBasicMaterial({color:0xffbe70,side:T.BackSide,transparent:true,opacity:.28,depthWrite:false}),3);
+   add('canopy',effectIds[3],foldingCanopy(1,0,-.33,'neutral',18),mat('white',{vertexColors:true,flatShading:true}),10);
+   add('lining',effectIds[3],foldingCanopy(1,0,-.33,'neutral',18),new T.MeshBasicMaterial({color:0xffbe70,side:T.BackSide,transparent:true,opacity:.28,depthWrite:false}),3);
    add('shaft',effectIds[3],new T.CylinderGeometry(.013,.013,1,6),wood(),10);
   }
   if(p.kind==='bon'){
@@ -191,13 +192,17 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
     if(size>.005&&Math.max(Math.abs(projected.x),Math.abs(projected.y),Math.abs(projected.z))<1)r.inFrame++;
     put(r,'lantern',hand,vec(size,size,size),orient(vec(0,0,1),Math.sin(age+i)*.06),new T.Color().setScalar(.35+.65*distant));put(r,'halo',hand.clone().addScaledVector(up,size*.55),vec(size*3.5,size*3.5,1),camera.getWorldQuaternion(new T.Quaternion()));lit.push(hand);
    }else{
-    const fan=opening(p,h,t),hand=grasp(id,'right',[brimReach(id,.23),.90,.18]),head=parts.get(id+'/anim_head');
+    const closing=Math.min(p.end-t,p.close==null?Infinity:.7-(t-p.close));
+    const fan=clip((age-h.at)/1.27)*clip((closing-(h.at-1)*.18)/.88),hand=grasp(id,'right',[brimReach(id,.23),.90,.18]),head=parts.get(id+'/anim_head');
     const headTop=head?new T.Box3().setFromObject(head).max.y:hand.y+.55;
     const height=Math.max(.65,headTop+.13+h.size*.33-hand.y),apex=hand.clone().addScaledVector(up,height);
-    const spread=(.055+.945*fan+.055*Math.sin(fan*Math.PI))*h.size;
+    const spread=sizeAt(r.bins.get('canopy').geometry,fan)*h.size;
+    const inclination=.52*(1-ease01(fan/.78));
+    apex.x+=Math.sin(inclination)*height*(i%2===0?-1:1);
+    apex.y-=height*(1-Math.cos(inclination));
     const shake=p.end-t<.75?Math.sin((p.end-t)*tau/.75)*.09:0;
     if(h.partner&&entities.has(h.partner)){const shoulder=entities.get(h.partner).getWorldPosition(vec());if(Math.hypot(shoulder.x-hand.x,shoulder.z-hand.z)<1){apex.x=(hand.x+shoulder.x)/2;apex.z=(hand.z+shoulder.z)/2;}}
-    canopies.push({hand,apex,warm:i<3,radius:spread*fade,size:h.size*fade,shake,color:palette[h.color]});if(i<3)lit.push(hand);
+    canopies.push({fan,hand,apex,warm:i<3,radius:spread*fade,size:h.size*fade,shake,color:palette[h.color]});if(i<3)lit.push(hand);
    }
   }
   // Residents lean their long shafts outward when two open rims approach.
@@ -232,8 +237,15 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
    }
    const shaft=c.apex.clone().sub(c.hand),len=shaft.length();
    put(r,'shaft',c.hand.clone().lerp(c.apex,.5),vec(fade,len,fade),new T.Quaternion().setFromUnitVectors(up,shaft.normalize()));
-   if(c.warm)put(r,'lining',c.apex.clone().addScaledVector(up,-.004),vec(c.radius,c.size,c.radius),orient(vec(0,0,1),c.shake));
-   put(r,'canopy',c.apex,vec(c.radius,c.size,c.radius),orient(vec(0,0,1),c.shake),c.color);
+   const frame=new T.Quaternion().setFromUnitVectors(up,shaft.normalize());
+   frame.multiply(new T.Quaternion().setFromAxisAngle(up,c.shake));
+   const unit=vec(c.size,c.size,c.size);
+   if(c.warm){
+    put(r,'lining',c.apex.clone().addScaledVector(up,-.004),unit,frame);
+    const lining=r.bins.get('lining');poseCanopy(lining,c.fan,lining.count-1);
+   }
+   put(r,'canopy',c.apex,unit,frame,c.color);
+   const silk=r.bins.get('canopy');poseCanopy(silk,c.fan,silk.count-1);
   }
   if(p.kind==='bloom')for(const id of p.onlookers)if(!p.slots.some(h=>h.id===id)&&!protectedNow(s,id)&&s.residents[id]?.activity==='shelter')grasp(id,'left',[-.28,.78,.28]);
   if(lit.length){const group=p.kind==='sky'?lit.sort((a,b)=>a.y-b.y).slice(0,5):lit;center=group.reduce((a,b)=>a.add(b),vec(0,0,0)).divideScalar(group.length);}

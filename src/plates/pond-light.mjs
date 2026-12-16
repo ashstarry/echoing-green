@@ -66,8 +66,8 @@ vec3 pondSurface(vec3 color,vec2 pos,vec3 light){
   float waves=.58*a+.42*b;
   float facets=smoothstep(.63,.95,waves);
   float ambient=clamp(dot(light,vec3(.18,.59,.10)),.30,1.3);
-  vec3 result=color*vec3(.58,.77,1.02)+vec3(.0006,.002,.006)*ambient;
-  result*=1.+waves*(.052+.049*pondWind);
+  vec3 result=color*vec3(.51,.72,.988)+vec3(.0006,.002,.006)*ambient;
+  result*=1.+waves*(.060+.063*pondWind);
   result+=vec3(.013,.027,.043)*facets*(.44+.2*pondWind);
   for(int i=0;i<2;i++){
     vec2 diff=pos-pondLanterns[i].xy;
@@ -75,8 +75,10 @@ vec3 pondSurface(vec3 color,vec2 pos,vec3 light){
     float streak=exp(-abs(x)*7.6-abs(y)*1.45)*smoothstep(-.23,.06,y);
     float scatter=exp(-dot(diff,diff)*5.);
     result+=vec3(1.,.435,.115)*pondLanterns[i].z*
-      (.036*scatter+streak*(.04+.40*smoothstep(.19,.91,waves)));
+      (.047*scatter+streak*(.052+.47*smoothstep(.19,.91,waves)));
   }
+  // A grazing catch of the moon, broken into short strokes by the same crests.
+  result+=vec3(.018,.038,.069)*smoothstep(.59,.91,a)*smoothstep(.04,.87,b)*ambient;
   float wake=0.;
   for(int i=0;i<4;i++){
     vec4 swimmer=pondSwimmers[i];

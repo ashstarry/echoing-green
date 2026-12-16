@@ -168,7 +168,11 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
     const cacheId=id+'/'+side,prior=footContactCache.get(cacheId),height=prior&&prior.bounds.every((v,i)=>v===bounds[i])?prior.height:paving.highest(bounds);footContactCache.set(cacheId,{bounds,height});
     if(height!==null){const correction=Math.max(0,height+.003-low);if(correction>.00001){pose=legPose(distance,scale,side,weight,offset+correction/scale,stride);applyLeg(pose);}}
    }
-   rotate(`${id}/anim_arm_${side}`,X,-Math.sin(pose.phase)*.24*weight*stride);
+   const swing=Math.sin(pose.phase);
+   rotate(`${id}/anim_arm_${side}`,X,-swing*.281*weight*stride);
+   if(weight>.003&&!a.interactionLock&&!a.manual&&!presentedState?.residents?.[id]?.umbrellaOpen){
+    rotate(`${id}/anim_elbow_${side}`,X,-(.046+.097*Math.max(0,Math.sin(pose.phase-.25)))*weight*stride);
+   }
   }}
  const rainPart=parts.get('weather.cp02_paper_cloud/rain');if(rainPart)rainPart.visible=false;
  const rain=new THREE.InstancedMesh(new THREE.PlaneGeometry(.032,.62),new THREE.MeshBasicMaterial({color:0xb9d4f2,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false}),360);rain.frustumCulled=false;rain.userData.entity_id='effect.paper_rain';scene.add(rain);

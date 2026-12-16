@@ -11,10 +11,25 @@ import {lanternStickPose,lanternStickTip,lanternStepProgress} from './lantern-ca
 function paperLampGeometry(){
  const pieces=[];
  function add(g,hex){const flat=g.index?g.toNonIndexed():g;const c=new THREE.Color(hex),colors=[];for(let i=0;i<flat.attributes.position.count;i++)colors.push(c.r,c.g,c.b);flat.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));pieces.push(flat);}
- const profile=[[.065,-.37],[.108,-.35],[.137,-.28],[.145,-.19],[.135,-.10],[.092,-.04]].map(([r,y])=>new THREE.Vector2(r,y));
- add(new THREE.LatheGeometry(profile,12),'#edb66d');
- for(const y of [-.37,-.04]){const g=new THREE.CylinderGeometry(.094,.094,.025,12);g.translate(0,y,0);add(g,'#87512d');}
- for(let i=0;i<12;i++){const a=i*Math.PI/6,g=new THREE.BoxGeometry(.006,.26,.006);g.translate(Math.cos(a)*.138,-.20,Math.sin(a)*.138);add(g,'#c78b4c');}
+ const profile=[],stops=[];
+ for(let i=0;i<=18;i++){
+  const u=i/18,h=-.36+.318*u;
+  const radius=.090+.053*Math.pow(Math.sin(Math.PI*u),.61)+(i%2?.003:-.0015);
+  profile.push(new THREE.Vector2(radius,h));
+  const amber=new THREE.Color('#cb7531').lerp(new THREE.Color('#f6ca7f'),Math.sin(Math.PI*u));
+  stops.push(amber.multiplyScalar(i%2?1:.84));
+ }
+ const paper=new THREE.LatheGeometry(profile,14),pigment=[];
+ for(let i=0;i<paper.attributes.position.count;i++){
+  const tint=stops[i%profile.length],f=1-.10*Math.cos(Math.floor(i/profile.length)*Math.PI*2*7/14);
+  pigment.push(tint.r*f,tint.g*f,tint.b*f);
+ }
+ paper.setAttribute('color',new THREE.Float32BufferAttribute(pigment,3));pieces.push(paper.toNonIndexed());paper.dispose();
+ for(const y of [-.368,-.036]){
+  const rim=new THREE.CylinderGeometry(.098,.098,.026,12);rim.translate(0,y,0);add(rim,'#663323');
+  const band=new THREE.CylinderGeometry(.10,.10,.006,12,1,true);
+  band.translate(0,y+(y<-.2?.009:-.009),0);add(band,'#be853b');
+ }
  const ring=new THREE.TorusGeometry(.048,.006,3,12,Math.PI);ring.translate(0,-.045,0);add(ring,'#765332');
  const g=mergeGeometries(pieces,false);for(const p of pieces)p.dispose();return g;
 }
@@ -35,8 +50,8 @@ export function createLanternView({shimmer=()=>1,scene,entities,parts,sockets}){
   for(let j=0;j<6;j++){const t=(j+.5)/6,p=a.map((v,k)=>v+(b[k]-v)*t);p[2]-=Math.sin(t*Math.PI)*.23;positions.push(new THREE.Vector3(p[0],p[2],-p[1]));}
  }
  const warmth=new THREE.InstancedBufferAttribute(new Float32Array(positions.length+LANTERN_STATIONS.length),1);geometry.setAttribute('lampWarmth',warmth);
- material.onBeforeCompile=shader=>{shader.vertexShader='attribute float lampWarmth;varying float vLampWarmth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLampWarmth=lampWarmth;');shader.fragmentShader='varying float vLampWarmth;\n'+shader.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vLampWarmth;');};
- material.customProgramCacheKey=()=> 'warm-paper-lanterns-v2';material.emissiveIntensity=1;
+ material.onBeforeCompile=shader=>{shader.vertexShader='attribute float lampWarmth;varying float vLampWarmth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLampWarmth=lampWarmth*(.08+.92*smoothstep(.25,.88,color.r));');shader.fragmentShader='varying float vLampWarmth;\n'+shader.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vLampWarmth;');};
+ material.customProgramCacheKey=()=> 'warm-paper-lanterns-v3';material.emissiveIntensity=1;
  const lamps=new THREE.InstancedMesh(geometry,material,positions.length+LANTERN_STATIONS.length);lamps.frustumCulled=false;lamps.userData.runtime_effect_id='effect.lantern_evening_lamps';scene.add(lamps);
  // Each station's lamp hangs from a slim iron hook (a thin dark post whose arm curls over to the lamp's ring), so the
  // lamp has a real home a resident lifts it from and hangs it back on. The hook's arm is turned to face its lamp.

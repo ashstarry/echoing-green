@@ -34,7 +34,8 @@ export function grainProfile(material){
   if(/HD wood/.test(name))return new THREE.Vector3(.84,.0,.08);
   if(/parasol silk/.test(name))return new THREE.Vector3(.01,.38,.36);
   if(/fox felt/.test(name))return new THREE.Vector3(.0,.32,.58);
-  if(/tailored coat|figure felt/.test(name))return new THREE.Vector3(0,.78,.30);
+  if(/tailored coat|figure felt/.test(name))return new THREE.Vector3(0,.66,.28);
+  if(/carved linden/.test(name))return new THREE.Vector3(.224,.0,.086);
   if(/figure paint/.test(name))return new THREE.Vector3(.09,.0,.18);
   if(/HD paper|Folded lotus/.test(name))return new THREE.Vector3(.03,.0,.54);
   return new THREE.Vector3();

@@ -111,7 +111,7 @@ export function createFilm({root=document.documentElement}={}){
   if(now.creed!==said.creed)creedEl.classList.toggle('is-on',now.creed);
   said=now;pumpKeys();
  }
- poster.src=BASE+(SHORT&&returning?'poster-gate.jpg':'poster.jpg')+'?wing=1&room=2';
+ poster.src=BASE+(SHORT&&returning?'poster-gate.jpg':'poster.jpg')+'?wing=1&room=3';
  let lastProgress=performance.now(),film=null,frameNo=0,offset=0,gesture=false,soundAllowed=false,pageReady=false,loaded=false,timedOut=false,cranked=false,started=false,soft=false,gated=false,gateOpen=false,gateTimer=0,ended=false,handed=false,music=null,musicTried=false,align=0;
  const canGo=()=>pageReady||loaded;
  let enabled=true;
@@ -304,7 +304,7 @@ export function createFilm({root=document.documentElement}={}){
   if(!nativeTrack)allowSound();
   const small=innerWidth*devicePixelRatio<1500;
   const useShort=SHORT&&returning&&j.short_cut_from_frame!=null;offset=useShort?j.short_cut_from_frame:0;
-  video.src=BASE+(useShort?'opening-short-1600.mp4':small?'opening-1280.mp4':'opening-1600.mp4')+(nativeTrack?'?effects=1&wing=1&room=2':'?room=2');
+  video.src=BASE+(useShort?'opening-short-1600.mp4':small?'opening-1280.mp4':'opening-1600.mp4')+(nativeTrack?'?effects=1&wing=1&room=3':'?room=3');
   // The last video-frame callback may be skipped on a busy tab. A native
   // ended event must still release the room and reveal the loaded town.
   video.addEventListener('ended',finishVideo,{once:true});

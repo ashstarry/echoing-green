@@ -1,6 +1,7 @@
 import {carvedFoxHead} from './fox-carving.mjs';
 import {dressResident} from './paper-residents.mjs';
-import {parasol,bambooCrook} from './parasol.mjs';
+import {bambooCrook} from './parasol.mjs';
+import {canopy as parasol} from './folding-umbrella.mjs';
 // PL1 (lead's addition): higher-detail geometry for the live entities (public/plates/actors-hd.glb). Each HD mesh
 // carries extras.batch_key equal to a batch of town.glb and lives in the same local frame, with per-vertex colours
 // and a finish named by its material ("HD figure paint", "HD enamel", ..., "HD glow <name>"). Only the geometry
@@ -71,6 +72,7 @@ export async function swapHDActors({loader,asset,live}){
   }
  }
  const painted=new WeakSet();
+ let faceFinish=null;
  const coats=new Map();
  function clothFor(mat){
   if(!coats.has(mat)){
@@ -113,6 +115,15 @@ export async function swapHDActors({loader,asset,live}){
    report.trianglesAfter+=tri(hm.geometry);
    let mat=materialFor(hm);
    hm.geometry=dressResident(key,hm.geometry,mat);
+   if(id.startsWith('resident.')&&mat.name==='HD figure paint'){
+    if(key.endsWith('/anim_head')){
+     if(!faceFinish){
+      faceFinish=mat.clone();faceFinish.name='HD carved linden';
+      faceFinish.roughness=.84;faceFinish.userData.clearcoat=.01;
+     }
+     mat=faceFinish;
+    }else if(/\/(anim_(knee|leg|ankle)|event_(ankle|hip|knee)|tap_foot)_/.test(key))mat=clothFor(mat);
+   }
    if(key==='part/animal.garden_fox/head'){
     hm.geometry=carvedFoxHead();mat=mat.clone();mat.name='HD fox felt';
    }
@@ -121,17 +132,17 @@ export async function swapHDActors({loader,asset,live}){
    }
    if(key==='part/umbrella.carried_umbrella/fold_canopy'){
     hm.geometry=parasol(.56,.12,-.15);
-    mat=mat.clone();mat.name='HD parasol silk';mat.roughness=.79;
+    mat=mat.clone();mat.name='HD parasol silk';mat.roughness=.79;mat.flatShading=true;mat.side=THREE.DoubleSide;
    }
    if(!painted.has(hm.geometry)&&!mat.userData.plNoPond&&!mat.userData.selfLit&&
-      /paper|figure paint|wood|cloth|fabric|washi/i.test(mat.name)){
+      /paper|figure paint|wood|cloth|fabric|washi|carved linden/i.test(mat.name)){
     dryPigment(hm.geometry);painted.add(hm.geometry);
    }
 
    if(id.startsWith('resident.')&&mat.name==='HD figure paint'&&
       /\/(body|anim_torso|anim_arm_.*|anim_elbow_.*|pose_05)$/.test(key))mat=clothFor(mat);
    const geo=TWO_SIDED.includes(id)?twoSided(hm.geometry):hm.geometry;if(geo!==hm.geometry)report.twoSided=(report.twoSided||0)+1;
-   if(i<town.length){const t=town[i];t.geometry=geo;t.material=mat;}
+   if(i<town.length){const t=town[i];t.geometry=geo;t.material=mat;if(geo.userData.koyoiFold)t.updateMorphTargets();}
    else{const m=new THREE.Mesh(geo,mat);m.name=node.name+'_hd'+i;m.castShadow=town[0].castShadow;m.receiveShadow=town[0].receiveShadow;
     if(node.isMesh)node.add(m);else node.add(m);report.addedMeshes++;}
   });

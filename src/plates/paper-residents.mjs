@@ -1,3 +1,4 @@
+import {sculptResident} from './carved-residents.mjs';
 import * as THREE from 'three';
 import {Paper} from './paper-mesh.mjs';
 
@@ -102,6 +103,25 @@ function coat(mesh,style,origin,name){
   ribbon(mesh,.190,origin+.455,.028,shadow.clone().lerp(dye,.4));
   ribbon(mesh,.191,origin+.477,.008,dye.clone().lerp(linen,.24));
   const tab=(x,y,z,w,h,c)=>mesh.block([x,origin+y,z],[w,h,.009],c);
+  const trim=dye.clone().lerp(linen,.35);
+  // Top stitching follows the curved hem. These are facets on the existing coat.
+  for(let j=0;j<19;j++){
+    const t=tau*(j+.13)/19,u=t+.139;
+    mesh.quad(around(.192,origin+.462,t),around(.192,origin+.462,u),around(.192,origin+.467,u),around(.192,origin+.467,t),trim);
+  }
+  if(kind==='bag'||kind==='vest'){
+    for(let j=0;j<7;j++){
+     const p=(r,f)=>around(.194,origin+.82-.19*r,.75-1.47*r+f);
+     mesh.quad(p(j/7,-.07),p((j+1)/7,-.07),p((j+1)/7,.07),p(j/7,.07),kind==='bag'?color(0x734831):dye);
+    }
+    tab(.091,.714,.177,.04,.028,copper);
+  }else if(kind==='scarf'){
+    const wool=dye.clone().multiplyScalar(.89);
+    for(let j=0;j<3;j++){
+     const x=.039+j*.018;
+     mesh.face([x,origin+.731,.199],[x+.015,origin+.733,.199],[x-.004,origin+.701,.198],wool);
+    }
+  }
   if(kind==='apron'){
     tab(0,.608,.205,.170,.091,dye.clone().multiplyScalar(.8));
     tab(0,.649,.211,.175,.016,linen);
@@ -209,6 +229,8 @@ export function turnedHead(g){
 export function dressResident(batch,geometry,material){
   const [,id,part]=batch.split('/');
   if(!id?.startsWith('resident.'))return geometry;
+  const sculpt=sculptResident(id.slice(9),part,geometry,material,fabric[id.slice(9)]);
+  if(sculpt)return sculpt;
   if(part==='anim_head'&&material.name==='HD paper'&&geometry.attributes.position.count===332){
     const eyes=new Paper();
     for(const side of [-1,1])eyes.bead([side*.055,.125,.133],[.0125,.0135,.0095],color(0x26232b),8);
@@ -230,5 +252,9 @@ export function dressResident(batch,geometry,material){
   const reduced=part==='anim_head'?turnedHead(geometry):part.startsWith('anim_elbow')?sleeveShell(geometry):null;
   const paper=reduced||new Paper(geometry);
   add(paper);
+  if(part.startsWith('anim_elbow')&&reduced){
+   const side=part.endsWith('left')?1:-1;
+   paper.bead([-.020*side,-.164,.112],[.018,.023,.017],color(0xe6a977),7);
+  }
   return paper.finish();
 }

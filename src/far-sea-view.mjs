@@ -333,9 +333,23 @@ export function createFarSeaView({scene,camera,support=null}){
   if(!p){if(rig)rig.root.visible=false;frontAt(0);return;}
   if(!rig)rig=build();
   const r=rig,t=s.time,pose=farSeaPose(p,t),W=WING;
-  r.root.visible=pose.visible;if(!pose.visible){frontAt(0);return;}live.inFrame=1;
+  r.root.visible=pose.visible;
+  if(!pose.visible){
+   // Construct only the requested paper set during the pan. Its geometry
+   // and printed texture are cached before the drawer becomes visible.
+   if(pose.age>=0&&pose.age<SEA_OPEN.wing[0]&&p.sea?.variant&&r.shows.active()?.kind!==p.sea.variant){
+    r.shows.frame(p.sea.variant,pose);
+   }
+   frontAt(0);return;
+  }
+  live.inFrame=1;
   // Drawer slide; the slot band and runner stubs only show while the drawer is out of the plinth.
   r.drawer.position.x=-(1-pose.wing)*W.travel;r.slot.visible=pose.wing>.002;frontAt(pose.wing*W.travel);
+  // The plate renderer draws this rig above the baked box. Clip the portion
+  // still inside the plinth. Let the screen overhang as its hinges lift.
+  const slide=Math.min(1,pose.wing*3),free=Math.max(0,5*pose.wing-4);
+  const lip=W.x1-W.travel;
+  r.root.userData.drawerCutX=lip+(W.x0-lip)*slide*slide*(3-2*slide)-W.travel*free*free;
   // Screen lifts from lying forward to upright, then the side panels swing open toward the room.
   r.screen.rotation.x=(1-pose.screen)*Math.PI/2;
   const open=W.screen.open;for(const w of r.wings){const fold=Math.PI;const phi=open+(1-pose.unfold)*(fold-open);w.g.rotation.y=w.side<0?phi:-phi;}

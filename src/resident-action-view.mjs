@@ -1,3 +1,4 @@
+import {poseCanopy} from './plates/folding-umbrella.mjs';
 import {handWorldPoint} from './prop-attachment.mjs';
 import {createDinerActionView} from './diner-action-view.mjs';
 import {makeArmSolver} from './arm-ik.mjs';
@@ -132,7 +133,10 @@ export function createResidentActionView({scene,entities,parts,sockets,localRout
   }
   if(id==='resident.quiet_reader'&&book&&bookRest){const ownerQ=root.getWorldQuaternion(new THREE.Quaternion()),deltaQ=ownerQ.clone().multiply(bookRest.ownerQ.clone().invert()),offset=bookRest.offset.clone().multiply(root.getWorldScale(new THREE.Vector3())).applyQuaternion(ownerQ),position=handWorld(id,'left').add(offset);book.parent.updateWorldMatrix(true,false);book.position.copy(book.parent.worldToLocal(position));book.quaternion.copy(book.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(deltaQ.multiply(bookRest.q.clone())));}
   const page=parts.get('book.terrace_reader_book/turn_page');if(id==='resident.quiet_reader'&&page){const b=base.get('book.terrace_reader_book/turn_page');const turn=Math.min(3.02,3.02*(1-r.bookOpen)+(pose==='read'?Math.sin(Math.PI*ease((clock%3.5)/3.5))*2.8*w*r.bookOpen:0));page.quaternion.copy(b.q).multiply(new THREE.Quaternion().setFromAxisAngle(Z,-turn));const cover=parts.get('book.terrace_reader_book/close_cover'),cb=base.get('book.terrace_reader_book/close_cover');if(cover&&cb)cover.quaternion.copy(cb.q).multiply(new THREE.Quaternion().setFromAxisAngle(Z,-3.02*(1-r.bookOpen)));}
-  if(id==='resident.water_companion'){const fold=parts.get('umbrella.carried_umbrella/fold_canopy'),b=base.get('umbrella.carried_umbrella/fold_canopy');if(fold&&b){fold.scale.copy(b.s);fold.scale.x*=.13+.87*r.umbrella;fold.scale.z*=.13+.87*r.umbrella;fold.scale.y*=1+.5*(1-r.umbrella);}}
+  if(id==='resident.water_companion'){const fold=parts.get('umbrella.carried_umbrella/fold_canopy'),b=base.get('umbrella.carried_umbrella/fold_canopy');if(fold&&b){fold.scale.copy(b.s);
+   let rigged=false;
+   fold.traverse(x=>{if(x.isMesh&&poseCanopy(x,r.umbrella??1))rigged=true;});
+   if(!rigged){fold.scale.x*=.13+.87*r.umbrella;fold.scale.z*=.13+.87*r.umbrella;fold.scale.y*=1+.5*(1-r.umbrella);}}}
   root.updateWorldMatrix(true,true);
   for(const key of ['cup','snack','cloth','feed_bag']){const obj=props.get(id+'/'+key);if(!obj)continue;const side=key==='feed_bag'||key==='snack'?'left':'right',hp=handWorld(id,side);obj.position.copy(toRoot(id,hp));obj.position.y+=key==='cloth'?.02:.055;if(key==='feed_bag')obj.position.x-=.045;if(key==='cup')obj.position.z+=.03;if(key==='snack')obj.position.x-=.13;if(key==='cloth')obj.position.x+=.055;obj.quaternion.identity();if(key==='cup')obj.rotation.x=pose==='sip'?-.18*w:0;
    // Reader's cup has a stable place on the bench; it travels continuously to and from the hand.

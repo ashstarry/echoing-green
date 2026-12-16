@@ -63,6 +63,18 @@ function duck(paper,head,variant){
       }
     }
   }
+  // A pair of folded shoulders reads from above even when the ducks swim away.
+  if(!head)for(const side of [-1,1]){
+    for(let i=0;i<3;i++){
+     const x=-.086+.044*i,h=.248-.008*i;
+     const a=[x,h,.026*side],b=[x-.032,h-.020,.086*side];
+     const tip=[.137+i*.032,h-.049,.055*side],edge=[x+.032,h-.044,.119*side];
+     const p=[x+.055,h+.006,.057*side];
+     const warm=color(variant?0xd9b375:0xdab991);
+     paper.face(a,b,p,ivory);paper.face(b,edge,p,warm.clone().lerp(ivory,.45));
+     paper.face(p,edge,tip,warm);paper.face(p,tip,a,ivory);
+    }
+  }
   if(head){
     const orange=color('#d3793e'),rim=color('#964325');
     paper.quad([-.095,.118,-.042],[-.095,.118,.042],[-.202,.105,.037],[-.202,.105,-.037],orange);
@@ -128,6 +140,11 @@ function boat(paper){
     for(const x of [-.51,-.24,.04,.42]){
       paper.block([x,.225,side*.279],[.028,.172,.025],dark);
     }
+  }
+  // Small pegs and a binding at the gunwales. The hull and oars keep their existing poses.
+  for(let i=0;i<6;i++){
+   const x=-.483+.167*i;
+   for(const side of [-1,1])paper.block([x,.306,.283*side],[.04,.012,.025],color('#704127'));
   }
   // Indigo cloth folded over the stern thwart, with a selvedge and two small pleats.
   paper.block([-.38,.29,.045],[.204,.031,.286],color('#2d4258'));

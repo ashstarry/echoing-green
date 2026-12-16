@@ -269,11 +269,19 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
       // squeeze their depth into the front 1/10000 of the range (in front of everything, order among themselves kept),
       // then write their true depth (no colour) so the tilt-shift still focuses by real distance (clearing the depth
       // buffer instead left the whole town 'far' and blurred it)
-      const gl=renderer.getContext();gl.depthRange(0,1e-4);
-      try{for(const o of over)renderer.render(o,liftCam);}finally{gl.depthRange(0,1);}
-      const swapped=[];overlayDepth.depthFunc=THREE.AlwaysDepth;
-      for(const o of over)o.traverse(m=>{if((m.isMesh||m.isPoints)&&m.visible){swapped.push([m,m.material]);m.material=overlayDepth;}});
-      try{for(const o of over)renderer.render(o,liftCam);}finally{for(const [m,mat] of swapped)m.material=mat;}
+      const priorPlanes=renderer.clippingPlanes;
+      const edge=over[0].userData.drawerCutX;
+      if(Number.isFinite(edge)){
+       drawerMouth[0].constant=-edge;
+       renderer.clippingPlanes=drawerMouth;
+      }
+      try{
+       const gl=renderer.getContext();gl.depthRange(0,1e-4);
+       try{for(const o of over)renderer.render(o,liftCam);}finally{gl.depthRange(0,1);}
+       const swapped=[];overlayDepth.depthFunc=THREE.AlwaysDepth;
+       for(const o of over)o.traverse(m=>{if((m.isMesh||m.isPoints)&&m.visible){swapped.push([m,m.material]);m.material=overlayDepth;}});
+       try{for(const o of over)renderer.render(o,liftCam);}finally{for(const [m,mat] of swapped)m.material=mat;}
+      }finally{renderer.clippingPlanes=priorPlanes;}
      }
     }
     // PL3b: the moon and stars stay crisp: their pixels get the focus distance in the depth the tilt-shift reads
@@ -371,6 +379,11 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
   switching=(async()=>{const next=await loadSets(qual);const old=S;S=Object.fromEntries(next.map(s=>[s.name,s]));quality=qual;bindArrays();applyWeights();for(const s of Object.values(old))s.dispose();api.sets=S;switching=null;return qual;})();
   return switching;
  }
+ // The side-stage pass is depth-independent of the baked lid and town.
+ // Match its opening to the plinth, so the folded screen and runners slip
+ // beneath the rim on the outward and return strokes. Keep the identical
+ // cut for the true-depth pass or the hidden part blurs the pond.
+ const drawerMouth=[new THREE.Plane(new THREE.Vector3(1,0,0),0)];
  let overlayRoots=()=>[];
  const skySharp=new THREE.ShaderMaterial({uniforms:{fd:{value:.5}},vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float fd;void main(){gl_FragDepth=fd;gl_FragColor=vec4(0.);}',colorWrite:false,depthWrite:true,depthFunc:THREE.AlwaysDepth});const overlayDepth=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:true});
  let dofK=+(q.get('dofk')||1.1),dofMax=+(q.get('dofmax')||6);pipeline.uniforms.band.value=+(q.get('dofband')||7);/* lead (owner's review: 'why is the person at the top right blurred, only the middle is sharp'): the focus band behind the plaza was 2.6, so the terrace, the far houses and everyone on them were soft; 7 keeps the whole inhabited stage sharp and leaves only the far rim and the box behind it soft */pipeline.uniforms.bandNear.value=+(q.get('dofnear')||5.4);
@@ -402,7 +415,27 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
   setQuality,quality:()=>quality,vram:vramMB,
   setBackdrop({tint=[1,1,1],haze=0,hazeColor=[1,.62,.3],ink=[0,0,0],inkAmount=0}={}){const u=mats.BG.uniforms;u.pTint.value.fromArray(tint);u.pHaze.value.fromArray(hazeColor).multiplyScalar(haze);u.pInk.value.fromArray(ink);u.pInkAmount.value=inkAmount;},
   deferred,lid,boxParts,
-  setOverlayRoots(fn){overlayRoots=fn;},
+  setOverlayRoots(fn){
+   overlayRoots=fn;
+   // The normal town pass has no clipping. Prepare the drawer's clipped
+   // programs too, while the film still covers the canvas. Three establishes
+   // global planes on render, not on compile. Bind an empty, offscreen pass
+   // first, and leave both that state and the caller's target as we found them.
+   const wing=fn()[0];if(!wing)return;
+   const target=renderer.getRenderTarget(),planes=renderer.clippingPlanes;
+   const empty=new THREE.Group();
+   try{
+    renderer.setRenderTarget(pipeline.target);
+    renderer.clippingPlanes=drawerMouth;
+    renderer.render(empty,camera);
+    renderer.compile(wing,camera);
+    const paper=wing.getObjectByProperty('isMesh',true);
+    if(paper)renderer.compile(new THREE.Mesh(paper.geometry,overlayDepth),camera,wing);
+   }finally{
+    renderer.clippingPlanes=planes;
+    try{renderer.render(empty,camera);}finally{renderer.setRenderTarget(target);}
+   }
+  },
   setDof(on,{k,max}={}){state.dof=!!on;if(k!=null)dofK=k;if(max!=null)dofMax=max;},
   setHideLive(v){state.hideLive=!!v;},
   setMode(m){for(const k of ['BG','S','W','P'])mats[k].uniforms.pMode.value=m;},
