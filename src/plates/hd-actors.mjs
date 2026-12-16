@@ -112,11 +112,10 @@ export async function swapHDActors({loader,asset,live}){
    return finish(name.replace(/^HD /,''));
   };
   mine.forEach((hm,i)=>{
-   report.trianglesAfter+=tri(hm.geometry);
    let mat=materialFor(hm);
    hm.geometry=dressResident(key,hm.geometry,mat);
    if(id.startsWith('resident.')&&mat.name==='HD figure paint'){
-    if(key.endsWith('/anim_head')){
+    if(key.endsWith('/anim_head')||/upper_diner_[01]\/pose_(00|06|09|1[2345])$/.test(key)){
      if(!faceFinish){
       faceFinish=mat.clone();faceFinish.name='HD carved linden';
       faceFinish.roughness=.84;faceFinish.userData.clearcoat=.01;
@@ -141,7 +140,7 @@ export async function swapHDActors({loader,asset,live}){
 
    if(id.startsWith('resident.')&&mat.name==='HD figure paint'&&
       /\/(body|anim_torso|anim_arm_.*|anim_elbow_.*|pose_05)$/.test(key))mat=clothFor(mat);
-   const geo=TWO_SIDED.includes(id)?twoSided(hm.geometry):hm.geometry;if(geo!==hm.geometry)report.twoSided=(report.twoSided||0)+1;
+   const geo=TWO_SIDED.includes(id)?twoSided(hm.geometry):hm.geometry;report.trianglesAfter+=tri(geo);if(geo!==hm.geometry)report.twoSided=(report.twoSided||0)+1;
    if(i<town.length){const t=town[i];t.geometry=geo;t.material=mat;if(geo.userData.koyoiFold)t.updateMorphTargets();}
    else{const m=new THREE.Mesh(geo,mat);m.name=node.name+'_hd'+i;m.castShadow=town[0].castShadow;m.receiveShadow=town[0].receiveShadow;
     if(node.isMesh)node.add(m);else node.add(m);report.addedMeshes++;}

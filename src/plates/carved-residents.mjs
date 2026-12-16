@@ -1,59 +1,12 @@
+import {upstairs} from './dining-figures.mjs';
+import {tailor} from './figure-tailoring.mjs';
 import * as T from 'three';
 import {Paper} from './paper-mesh.mjs';
+import {tau,ink,oat,bronze,dye,hash,tint,rings,lathe,finished,bead,arc,clothGrid,blossom,lower,pigment,form,sourceColor,thread,milk} from './figure-workshop.mjs';
+const {sin,cos,abs,max,min}=Math;
 
-// All surfaces remain attached to their original rigid part. The sculpture and
-// paint are computed once while loading the HD cast. Nothing is added to the frame loop.
-const tau=Math.PI*2,{sin,cos,abs,max,min}=Math;
-const ink=new T.Color('#231b24'),oat=new T.Color('#ffe8bc'),bronze=new T.Color('#b27436');
-const dye=h=>new T.Color(h);
-function hash(name){let v=21;for(let j=0;j<name.length;j++)v=(31*v+name.charCodeAt(j))>>>0;return v;}
-const tint=(base,f)=>base.clone().multiplyScalar(f);
-function rings(m,n,rows,point){
- const start=m.vertices.length/3;
- for(let j=0;j<rows;j++)for(let i=0;i<n;i++){
-  const [x,y,z,c]=point(j,tau*i/n,i);
-  m.vertices.push(x,y,z);m.normals.push(0,0,0);m.colors.push(c.r,c.g,c.b);
-  if(j){const a=start+(j-1)*n+i,b=start+(j-1)*n+(i+1)%n;
-   m.indices.push(a,b,a+n,a+n,b,b+n);}
- }
-}
-function lathe(m,rows,n=16){
- rings(m,n,rows.length,(j,t,i)=>{
-  const [r,h,c,d=r,off=0,x=0]=rows[j];
-  return [x+r*sin(t),h,off+d*cos(t),typeof c==='function'?c(t,i):c];
- });
-}
-function finished(m){
- const g=m.finish();g.computeVertexNormals();
- return g;
-}
-function bead(m,x,y,z,w,h,d,c,n=10,v=5){
- m.solid(new T.SphereGeometry(1,n,v).scale(w,h,d).translate(x,y,z),c);
-}
-function arc(m,fn,steps,c){
- const start=m.vertices.length/3;
- for(let j=0;j<=steps;j++){
-  for(let side of [-1,1]){
-   const p=fn(j/steps,side);
-   m.vertices.push(...p);m.normals.push(0,0,0);m.colors.push(c.r,c.g,c.b);
-  }
-  if(j){const k=start+(j-1)*2;m.indices.push(k,k+2,k+1,k+1,k+2,k+3);}
- }
-}
 const ruby=dye('#b04336');
-const faceTone=[0xe6ac7f,0xe0a374,0xdba077,0xf0b98a,0xeab086].map(dye);
 const shades=[0x42302c,0x392b2e,0x59362c,0x302936,0x483432,0x673d2b].map(dye);
-const seated=new Set(['elder','cyclist','listener','musician','waiting_passenger','waiting_passenger_2','quiet_reader']);
-const lower=id=>seated.has(id)?-.03:0;
-const isChild=name=>name.includes('child')&&!name.includes('parent');
-const pigment=name=>faceTone[hash(name)%faceTone.length];
-function form(name){
- const child=isChild(name),y=lower(name);
- const rx=child?.145:.142,ry=child?.161:.166,rz=child?.143:.140;
- const cy=y+.110,cz=.009;
- const depth=(x,h)=>cz+rz*Math.sqrt(max(0,1-(x/rx)**2-((h-cy)/ry)**2));
- return {child,y,rx,ry,rz,cy,cz,depth};
-}
 function eyes(name){
  const m=new Paper(),{child,y,depth}=form(name);
  const wide=(child?.054:.053)+(hash(name)%3-1)*.002;
@@ -61,28 +14,30 @@ function eyes(name){
  for(const side of [-1,1]){
   const x=side*wide,z=depth(x,h);
   // A painted dark centre and a pinhead of satin. Keep the catchlight inside the eye.
-  const r=child?.0168:.0148;
+  const r=child?.0176:.0156;
   bead(m,x,h,z-.001,r,r*1.16,.0094,ink,9,5);
   bead(m,x-.0037,h+.0064,z+.006,.0035,.0037,.0027,oat,6,3);
  }
  return m.finish();
 }
-function face(name,kind,accent){
+function face(name,kind){
  const m=new Paper(),{child,rx,ry,rz,cy,cz,y,depth}=form(name);
- const head=pigment(name),blush=dye(child?'#e27561':'#ce785d');
+ const head=pigment(name),blush=dye(child?'#e96f57':'#d26959');
  const seed=hash(name),part=(seed%5-2)*.13;
  const hair=name==='elder'?dye('#ac9984'):shades[seed%shades.length].clone().lerp(dye('#925337'),.09);
  const bob=kind==='bob'||kind==='bun',hairOnly=bob||kind==='short';
  // An oiled wood face with curved temples, rounded cheeks and a shaded neck.
  rings(m,22,15,(j,t)=>{
    const a=Math.PI*(j/14-.5)*.998,dx=rx*sin(t)*cos(a),h=cy+ry*sin(a),dz=rz*cos(t)*cos(a);
-   const cheek=Math.exp(-(((abs(dx)-.082)/.038)**2+((h-y-.103)/.024)**2))*max(0,cos(t));
-   const c=head.clone().lerp(blush,cheek*.82).multiplyScalar(.92+.07*cos(t)+.026*sin(t*3+a*4)-.225*max(0,-sin(a))**2);
+   const cheek=Math.exp(-(((abs(dx)-.082)/.042)**2+((h-y-.102)/.032)**2))*max(0,cos(t));
+   const c=head.clone().lerp(blush,cheek*.92).multiplyScalar(.92+.07*cos(t)+.026*sin(t*3+a*4)-.225*max(0,-sin(a))**2);
    if(h>cy+.04)c.multiplyScalar(1-.18*min(1,(h-cy-.04)/.04));
-   return [dx,h,cz+dz,c];
+   // Keep soft cheeks in the lowest third and avoid a perfectly spherical jaw.
+   const jaw=1-(child?.036:.064)*max(0,-sin(a))**2;
+   return [dx*jaw,h,cz+dz*jaw,c];
  });
  const tip=y+.107;
- bead(m,0,tip,depth(0,tip)-.004,.0188,.0167,.0208,head.clone().lerp(blush,.27),10,5);
+ bead(m,0,tip,depth(0,tip)-.004,.0188,.0167,.0208,head.clone().lerp(blush,.36),10,5);
  for(const side of [-1,1]){
   bead(m,side*.137,cy-.002,.002,.020,.027,.021,head.clone().lerp(blush,.29),8,4);
   // Small eyelid and cheek strokes follow the turning, without a floating decal.
@@ -96,10 +51,10 @@ function face(name,kind,accent){
  arc(m,(f,k)=>{const x=(f-.5)*(child?.049:.043),h=y+.071+smile*(2*f-1)**2+k*.0029;return[x,h,depth(x,h)+.0026]},7,dye('#843c35'));
  // The fringe is the lower rim of a continuous swept shell. The angular
  // offsets break up the crown highlight and keep the carved direction over the back.
- const count=hairOnly?38:24;
+ const count=hairOnly?40:32;
  rings(m,count,8,(j,t,i)=>{
    const w=j/7,th=t+.29*w+(seed%2?.04:-.04)*sin(t*2);
-   const front=max(0,cos(th-part)),fringe=cos(th*6+seed%8)*.004+sin(th*3-1)*.003;
+   const front=max(0,cos(th-part)),fringe=cos(th*6+seed%8)*.008+sin(th*3-1)*.005;
    let edge=.085+front*.102-(bob?.049:.011)*(1-front)+fringe;
    if(j===0)edge+=.006;
    const a=Math.asin(Math.max(-.95,Math.min(.85,(edge-.121)/.179)));
@@ -109,42 +64,21 @@ function face(name,kind,accent){
    const tone=.79+.154*sin(2*th+1)+.218*ruffle+.119*cos(th*4+.6)+w*.23;
    return [sin(th)*r,y+.121+.179*sin(phi),.001+cos(th)*r,tint(hair,tone)];
  });
- if(hairOnly){
-   for(let k=0;k<6;k++){
-    const a=(k-2.5)*.344+part*.34;
-    const w=(k===0||k===5)?.206:.224, drop=.019+(seed%3)*.003+.016*sin(k*8+seed);
-    const start=m.vertices.length/3;
-    for(let j=0;j<=5;j++){
-     const t=j/5,mid=a+.20*(1-t),h=.243-(.042+.023*abs(a)+drop)*t;
-     const rr=.159*Math.sqrt(max(0,1-((h-.121)/.18)**2));
-     for(const s of [-1,0,1]){
-      const theta=mid+w*s*(1-.91*t*t);
-      const r=rr+(1-abs(s))*.01-.0025;
-      const c=tint(hair,.97+.13*cos(k*3)+.15*s);
-      m.vertices.push(sin(theta)*r,h+y+.005*abs(s),.004+cos(theta)*r);
-      m.normals.push(0,0,0);m.colors.push(c.r,c.g,c.b);
-     }
-     if(j)for(let a=0;a<2;a++){const n=start+(j-1)*3+a;m.indices.push(n,n+3,n+1,n+1,n+3,n+4);}
-    }
-   }
- }
+ carvedLocks(m,name,kind,hair,y,seed);
  if(kind==='bun')bead(m,-.01,y+.24,-.122,.077,.073,.071,tint(hair,.94),12,7);
  if(['elder','listener','vendor_flower','strolling_parent'].includes(name)){
-  const c=dye(name==='elder'?0xa7764c:0xd8533c);
-  for(let i=0;i<5;i++)bead(m,.122+.017*cos(i*tau/5),y+.189+.017*sin(i*tau/5),.071,.014,.014,.008,i%2?c:c.clone().lerp(oat,.12),6,3);
+  const c=dye(name==='elder'?0xc48e4b:0xd8533c);
+  for(let i=0;i<5;i++)bead(m,.132+.016*cos(i*tau/5),y+.198+.016*sin(i*tau/5),.086,.014,.014,.012,i%2?c:c.clone().lerp(oat,.12),6,3);
   bead(m,.122,y+.189,.082,.008,.008,.006,oat,6,3);
  }
  return finished(m);
-}
-function sourceColor(g,axis=0){
- const a=g.attributes.color;
- return a?new T.Color().fromBufferAttribute(a,axis):dye('#624339');
 }
 function hat(name,kind,accent,g){
  const m=new Paper(),y=lower(name),seed=hash(name);
  const top=sourceColor(g),edge=tint(top,.54),tape=dye(accent).lerp(oat,.13);
  const woven=(t,i)=>tint(top,.87+.075*cos(2*t)+.082*cos(t*7+.35*y)+.041*sin(i+seed));
  if(kind==='cap'){
+  capFinish(m,name,top,y);
   // A short curved peak leaves the whole upper half of the face in view.
   const levels=[[.149,.196,edge],[.171,.205,edge],[.17,.216,top],[.17,.224,edge],[.171,.233,top],[.17,.246,top],[.184,.269,woven],[.178,.285,woven],[.142,.302,woven],[.081,.314,woven],[.006,.317,top]];
   for(const r of levels)r[1]+=y;
@@ -169,12 +103,14 @@ function hat(name,kind,accent,g){
    m.block([0,y+.253,.185],[.025,.004,.004],oat);
   }
  }else if(kind==='straw'){
+  wovenHat(m,kind,y,accent,name);
    const straw=dye(0xc88c46),dark=dye(0x895526),light=dye(0xedc483);
    const levels=[[.14,.215,dark],[.24,.206,dark],[.268,.213,straw],[.267,.220,light]];
    for(let i=0;i<5;i++)levels.push([.261-.02*i,.222+.004*i,straw],[.251-.02*i,.225+.004*i,i%2?light:dark]);
    levels.push([.164,.237,dark],[.163,.262,dye(name==='gardener'?0x658570:0x854332)],[.164,.267,tape],[.151,.292,straw],[.13,.304,light],[.081,.312,straw],[.002,.314,straw]);
    lathe(m,levels,22);
  }else if(kind==='knit'){
+  wovenHat(m,kind,y,accent,name);
    const c=name==='water_companion'?dye(0x555782):name==='child_listener'?dye(0x276379):dye(0xb54834);
    const warm=tint(c,.68);
    lathe(m,[[.147,.193,warm],[.168,.214,warm],[.17,.224,tape],[.17,.232,c],[.17,.251,c],[.169,.258,tape],[.157,.273,warm],[.144,.315,c],[.096,.36,c],[.046,.376,warm],[.006,.385,c]],20);
@@ -193,42 +129,129 @@ function hat(name,kind,accent,g){
     return [shift+r*sin(t),y+h-.099*r*sin(t),r*cos(t),tone];
    });
    bead(m,.034,y+.334,0,.017,.017,.017,band,9,4);
-   for(let i=0;i<5;i++)bead(m,.108+.021*cos(i*tau/5),y+.256+.020*sin(i*tau/5),.155,.016,.016,.009,i%2?ruby:tape,6,3);
-   bead(m,.108,y+.256,.168,.012,.012,.006,bronze,6,3);
+   blossom(m,-.070,y+.292,.139,.041,name==='assistant_gardener'?milk:ruby,thread);
+   bead(m,-.041,y+.299,.135,.028,.012,.016,dye('#6a8964'),7,4);
  }
  return finished(m);
 }
-function leg(part,g){
- const m=new Paper(),c=sourceColor(g),a=tint(c,.73),b=tint(c,1.055);
- if(part.startsWith('anim_knee'))lathe(m,[[.058,-.18,a],[.067,-.172,a],[.071,-.15,b],[.067,-.144,a],[.066,-.123,c],[.068,-.035,c],[.066,.009,c],[.051,.028,a],[.002,.036,a]],12);
- else lathe(m,[[.003,-.227,a],[.052,-.215,a],[.067,-.189,c],[.073,-.129,b],[.072,-.025,b],[.059,.01,c]],12);
- return finished(m);
+function tiltHead(g,name){
+ const y=.11+lower(name);
+ return g.translate(0,-y,0).rotateX(-.098).translate(0,y,0);
 }
-function shoes(g){
- const m=new Paper(),c=sourceColor(g).lerp(dye(0x56332a),.35),a=tint(c,.54),b=tint(c,1.16);
- lathe(m,[[.002,-.09,a,.003,.058],[.06,-.089,a,.12,.059],[.071,-.083,a,.125,.063],[.071,-.069,dye(0xa87044),.125,.063],[.068,-.062,a,.124,.063],[.069,-.048,c,.124,.064],[.06,-.033,b,.113,.062],[.052,-.027,b,.09,.040],[.054,.008,c,.064,.007],[.03,.012,a,.04,.005]],14);
- m.block([0,-.021,.099],[.098,.009,.021],tint(c,.74));
- return finished(m);
+
+// The camera looks down on hair and headwear. Give the wood a parting,
+// uneven temple locks and a swept nape, even under a hat.
+function carvedLocks(m,name,kind,hair,y,seed){
+ const bob=kind==='bob'||kind==='bun',free=bob||kind==='short';
+ const swish=seed%2?1:-1;
+ const fringe=free?7:5;
+ for(let k=0;k<fringe;k++){
+  const a=(k-(fringe-1)/2)*(free?.324:.461);
+  const w=(free?.26:.296)*(1-.22*abs(a));
+  const end=.180-.024*abs(a)+.008*sin(k*8+seed);
+  const top=free?.256:.209;
+  clothGrid(m,3,6,(u,v)=>{
+   const t=1-v,s=2*u-1;
+   const theta=a+swish*(.21*v-.08*t*t)+w*s*(1-.945*t*t);
+   const h=end+(top-end)*v+.006*cos(theta*4+seed)*v;
+   const shell=.159*Math.sqrt(max(.05,1-((h-.121)/.179)**2));
+   const r=shell+.003+.007*(1-s*s)*Math.sin(v*Math.PI*.73+.24)-.005*v**8-.008*t**5;
+   const val=.93+.20*cos(3*k+seed)+.22*s+.15*sin(v*3.7)-.18*t;
+   return [r*sin(theta),y+h,.004+r*cos(theta),tint(hair,val)];
+  });
+ }
+ for(const side of [-1,1]){
+  // A rolled curl behind the ear leaves the painted cheeks open.
+  const stop=bob?.041:.074+(seed%4)*.006;
+  clothGrid(m,4,6,(u,v)=>{
+   const h=stop+(.205-stop)*v;
+   const t=side*(1.152+side*(u-.5)*(.068+.608*v)+.11*sin(v*4+side));
+   const r=(.152+.018*sin(Math.PI*u)-.011*v*v+.008*(bob?1:0))*Math.sqrt(1-((h-.121)/.208)**2);
+   return [r*sin(t),y+h,r*cos(t),tint(hair,.78+.46*u+.21*v)];
+  });
+ }
+ if(free){
+  for(let k=0;k<9;k++){
+   const a=(k-4)*.641;
+   clothGrid(m,2,4,(u,v)=>{
+    const t=a+.42*v*swish+(u-.5)*(.22*(1-v)+.043);
+    const b=.52+v*.966,brim=.161+.003*cos(a*10+seed+v*2)-.002*abs(u-.5);
+    return [sin(t)*brim*cos(b),y+.121+.181*sin(b),.001+cos(t)*brim*cos(b),tint(hair,.88+.31*sin(a*5)+.65*u)];
+   });
+  }
+ }
+ if(['quiet_reader','elder'].includes(name)){
+  const gold=dye(name==='elder'?'#936742':'#6d5132');
+  for(const side of [-1,1]){
+   m.solid(new T.TorusGeometry(.041,.0042,4,16).rotateY(.27*side).translate(.055*side,y+.132,.159),gold);
+   m.block([.111*side,y+.139,.097],[.006,.007,.123],gold,side*-.265);
+  }
+  m.block([0,y+.135,.172],[.034,.006,.007],gold);
+ }
+ if(['assistant_gardener','water_visitor','customer_one','market_browser'].includes(name)){
+  const cord=dye(name==='water_visitor'?'#d29443':'#8a4b39');
+  bead(m,-.032,y+.074,-.146,.074,.076,.059,tint(hair,.91),11,6);
+  bead(m,-.039,y+.105,-.15,.073,.013,.058,cord,9,3);
+ }else if(name==='garden_child'||name==='child_listener'){
+  for(let side of [-1,1]){
+   bead(m,.135*side,y+.082,-.1,.058,.061,.057,hair,9,5);
+   bead(m,.144*side,y+.103,-.118,.059,.015,.05,side<0?ruby:oat,8,4);
+  }
+ }
 }
+function capFinish(m,name,top,y){
+ // Six seams meet just under the cap button. Each follows the crown.
+ const rows=[[.184,.27],[.178,.285],[.142,.302],[.081,.314],[.014,.317]];
+ for(let k=0;k<6;k++){
+  const angle=k*tau/6+.52;
+  clothGrid(m,1,4,(u,v,i,j)=>{
+   const [r,h]=rows[j],a=angle+(u-.5)*.0045/r;
+   return [(r+.0016)*sin(a),y+h+.001,(r+.0016)*cos(a),tint(top,.62)];
+  });
+ }
+ const line=top.clone().lerp(oat,.29);
+ for(let k=0;k<13;k++){
+  const x=(k-6)/6*.13,r=Math.sqrt(1-(x/.15)**2);
+  m.block([x,y+.224+.009*r,.087+.112*r],[.010,.0025,.0035],line,.69*x/.135);
+ }
+ if(['musician','child_listener','kite_child'].includes(name)){
+  const c=dye('#b95842');
+  bead(m,-.12,y+.272,.142,.018,.015,.016,c,8,4);
+  bead(m,-.127,y+.276,.153,.009,.009,.008,oat,6,3);
+ }
+}
+function wovenHat(m,kind,y,accent,name){
+ if(kind==='straw'){
+  for(let i=0;i<21;i++){
+   const a=i*tau/21;
+   clothGrid(m,1,5,(u,v)=>{
+    const r=.26-.092*v,theta=a+u*.018;
+    return [r*sin(theta),y+.224+.023*v,r*cos(theta),dye(i%2?'#cb9353':'#af7939')];
+   });
+  }
+  const c=dye(name==='gardener'?'#547574':accent);
+  for(let side of [-1,1])bead(m,side*.038,y+.259,-.166,.056,.021,.031,c,8,4);
+  bead(m,0,y+.259,-.178,.024,.024,.023,tint(c,.64),8,4);
+ }else if(kind==='knit'){
+  const wool=dye(name==='water_companion'?0x555782:name==='child_listener'?0x276379:0xb54834);
+  const thread=wool.clone().lerp(dye(accent),.235);
+  for(let j=0;j<14;j++){
+   const a=j*tau/14;
+   clothGrid(m,2,4,(u,v,i,k)=>{
+    const [r,h]=[[.160,.274],[.15,.306],[.13,.329],[.097,.359],[.049,.378]][k],t=a+(u-.5)*.096+.19*v;
+    return [(r+.004)*sin(t),y+h,(r+.004)*cos(t),tint(thread,.67+.38*u)];
+   });
+  }
+  for(let i=0;i<8;i++)bead(m,.026*cos(i*Math.PI/4),y+.389+.004*sin(i),.026*sin(i*Math.PI/4),.022,.024,.022,i%2?oat:thread,7,4);
+ }
+}
+
 export function sculptResident(name,part,g,material,style){
+ if(name==='upper_diner_0'||name==='upper_diner_1')return upstairs(name,part,face);
  if(!style)return null;
- if(part==='anim_head'){
-  if(material.name==='HD paper'&&g.attributes.position.count===332)return eyes(name);
-  if(material.name==='HD figure paint')return face(name,style[0],style[2]);
-  if(material.name==='HD figure felt')return hat(name,style[0],style[2],g);
- }
- if(material.name!=='HD figure paint')return null;
- if(/^(anim_ankle|event_ankle|tap_foot)_/.test(part)&&g.attributes.position.count===144){
-  const shoe=shoes(g);
-  if(part.startsWith('event_'))shoe.scale(.9285,1,1).translate(0,.01,0);
-  if(part.startsWith('tap_'))shoe.scale(.9285,1,1).translate(0,.089,.06);
-  return shoe;
- }
- if(part.startsWith('event_knee')&&g.attributes.position.count===334){
-   const m=new Paper(),c=sourceColor(g),edge=tint(c,.75);
-   lathe(m,[[.015,-.321,edge],[.057,-.316,c],[.058,-.298,edge],[.054,-.293,c],[.056,-.124,c],[.059,-.06,c],[.056,.004,c],[.032,.016,edge],[.001,.022,c]],12);
-   return finished(m);
- }
- if(/^anim_(knee|leg)_/.test(part)&&g.attributes.position.count===144)return leg(part,g);
+ if(part!=='anim_head')return tailor(name,part,g,material,style);
+ if(material.name==='HD paper'&&g.attributes.position.count===332)return tiltHead(eyes(name),name);
+ if(material.name==='HD figure paint')return tiltHead(face(name,style[0]),name);
+ if(material.name==='HD figure felt')return tiltHead(hat(name,style[0],style[2],g),name);
  return null;
 }
