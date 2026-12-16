@@ -1,3 +1,4 @@
+import {rainStroke} from './rain-staging.mjs';
 import {canopy as foldingCanopy,poseCanopy,sizeAt} from './plates/folding-umbrella.mjs';
 import {canopyObstacles} from './canopy-clearance.mjs';
 import {cellPixels,silhouettes} from './puppet-atlas.mjs';
@@ -6,7 +7,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {handWorldPoint} from './prop-attachment.mjs';
 import {makeArmSolver} from './arm-ik.mjs';
 import {protectedNow} from './ensemble.mjs';
-import {clip,opening} from './set-pieces.mjs';
+import {clip,durations} from './set-pieces.mjs';
 import {farSeaPose,SEA_LOOK,DECK_SPOTS,deckPath,walkerPath,alongPath,deckProgress,deckHeight} from './far-sea.mjs';
 import {legPose} from './motion.mjs';
 const ease01=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
@@ -46,7 +47,7 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
  function remember(o){if(o&&!saved.has(o))saved.set(o,[o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.matrix.clone()]);}
  function restore(){for(const [o,[p,q,s,m]] of saved){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s);o.matrix.copy(m);o.matrixWorldNeedsUpdate=true;}saved.clear();}
  function bend(id,part,x,y=0,z=0){const o=parts.get(id+'/anim_'+part);if(!o)return;remember(o);const r=new T.Quaternion().setFromEuler(new T.Euler(x,y,z));if(o.matrixAutoUpdate)o.quaternion.multiply(r);else{o.matrix.multiply(new T.Matrix4().makeRotationFromQuaternion(r));o.matrixWorldNeedsUpdate=true;}}
- function grasp(id,side,p){for(const joint of ['arm','elbow'])remember(parts.get(id+'/anim_'+joint+'_'+side));solve(id,side,p);return handWorldPoint(ctx,id,side);}
+ function grasp(id,side,p,weight=1){for(const joint of ['arm','elbow'])remember(parts.get(id+'/anim_'+joint+'_'+side));solve(id,side,p,weight);return handWorldPoint(ctx,id,side);}
  // Keep a held handle beyond the enlarged brim in the performer's local frame.
  function brimReach(id,original){
   return headRadii?.[id]?Math.max(original,headRadii[id]/(sockets[id]?.scale?.[2]||1)+.025):original;
@@ -60,12 +61,12 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
   const mat=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.95,side:T.DoubleSide,...extra});
   const wood=()=>mat('#66422c'),box=()=>new T.BoxGeometry(1,1,1);
   let screen,anchors,crown,texture=null;
-  if(p.kind==='sky'){add('grip',effectIds[0],new T.CylinderGeometry(.009,.009,1,5),wood(),16);add('lantern',effectIds[0],lanternGeometry(),mat('white',{vertexColors:true,emissive:0xff831e,emissiveIntensity:1.55}),16);}
+  if(p.kind==='sky'){add('grip',effectIds[0],new T.CylinderGeometry(.009,.009,1,5),wood(),16);add('lantern',effectIds[0],lanternGeometry(),new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}),16);}
   if(p.kind==='sky'){
-   // Instance alpha follows the same terminal interval as the paper's size.
+   // The paper stays whole. Fade only after it passes the top of the sky.
    const alpha=new T.InstancedBufferAttribute(new Float32Array(16).fill(1),1);
    const paper=bins.get('lantern');paper.geometry.setAttribute('flightAlpha',alpha);
-   paper.material.transparent=true;paper.material.depthWrite=false;
+   paper.material.transparent=true;paper.material.depthWrite=true;
    paper.material.onBeforeCompile=shader=>{
     shader.vertexShader='attribute float flightAlpha;varying float vFlight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFlight=flightAlpha;');
     shader.fragmentShader='varying float vFlight;\n'+shader.fragmentShader.replace('#include <alphamap_fragment>','#include <alphamap_fragment>\ndiffuseColor.a*=vFlight;');
@@ -81,6 +82,8 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
   if(p.kind==='bloom'){
    add('canopy',effectIds[3],foldingCanopy(1,0,-.33,'neutral',18),mat('white',{vertexColors:true,flatShading:true}),10);
    add('lining',effectIds[3],foldingCanopy(1,0,-.33,'neutral',18),new T.MeshBasicMaterial({color:0xffbe70,side:T.BackSide,transparent:true,opacity:.28,depthWrite:false}),3);
+   // Prime both morph textures, even when no one has reached the first mark yet.
+   for(const k of ['canopy','lining'])poseCanopy(bins.get(k),0,0);
    add('shaft',effectIds[3],new T.CylinderGeometry(.013,.013,1,6),wood(),10);
   }
   if(p.kind==='bon'){
@@ -175,9 +178,12 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
      const moon=entities.get('moon.paper_crescent');
      const target=moon?moon.getWorldPosition(vec()):world(p.wind);
      const from=hand.clone().project(camera),to=target.project(camera);
-     // Aim past the moon, not at it: each lantern keeps rising beside it and fades into the sky instead of parking there.
-     to.y+=.20;to.x+=.16*Math.sin(i*2.3);
-     const u=clip(flight/h.life);
+     // Let the last light clear the sky, including when zoomed out. Preserve the
+     // angular spread so the lamps never converge into a single white point.
+     to.y=Math.max(1.22,to.y+.34);
+     to.x=Math.min(.78,Math.max(-.78,to.x))-.07+.206*Math.sin(i*2.3);
+     const u=clip(flight/Math.min(h.life,Math.max(.18,durations.sky-.75-(h.releasedAt??h.at))));
+     to.x+=.07*Math.sin(Math.PI*u)*Math.sin(4.1*u+i);
      // Screen coordinates define the heading; depth comes toward the viewer
      // to carry the lantern above the roofs as it crosses their projection.
      hand.copy(from).lerp(to,u);
@@ -185,68 +191,85 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
      hand.unproject(camera);
      {const target=root.worldToLocal(hand.clone());bend(id,'head',-Math.min(.78,Math.atan2(target.y,Math.hypot(target.x,target.z))),Math.max(-.55,Math.min(.55,Math.atan2(target.x,target.z))));}
     }
-    const distant=clip((h.life-flight)/2),size=h.size*fade*distant*clip((age-(h.prepareAt||0))/.18);
+    const lead=i===11,loft=ease01((flight-.34)/4.2);
+    const distant=clip((h.life-flight)/.55),size=h.size*fade*clip((age-(h.prepareAt||0))/.18)*(1+(lead?1.10:0)*loft);
     const paper=r.bins.get('lantern'),alpha=paper.geometry.attributes.flightAlpha;
     alpha.setX(paper.count,distant);alpha.needsUpdate=true;
     const projected=hand.clone().addScaledVector(up,size*.55).project(camera);
     if(size>.005&&Math.max(Math.abs(projected.x),Math.abs(projected.y),Math.abs(projected.z))<1)r.inFrame++;
-    put(r,'lantern',hand,vec(size,size,size),orient(vec(0,0,1),Math.sin(age+i)*.06),new T.Color().setScalar(.35+.65*distant));put(r,'halo',hand.clone().addScaledVector(up,size*.55),vec(size*3.5,size*3.5,1),camera.getWorldQuaternion(new T.Quaternion()));lit.push(hand);
+    put(r,'lantern',hand,vec(size,size,size),new T.Quaternion().setFromEuler(new T.Euler(-loft*(lead?.48:.26),.22+.17*Math.sin(.44*age+i),.058*Math.sin(.92*age+i),'YXZ')),new T.Color(lead?0xfffbef:i%3===0?0xffccaa:0xffebc7).multiplyScalar(lead?1.33:1.22));put(r,'halo',hand.clone().addScaledVector(up,size*.55),vec(size*3.5,size*3.5,1),camera.getWorldQuaternion(new T.Quaternion()));lit.push(hand);
    }else{
-    const closing=Math.min(p.end-t,p.close==null?Infinity:.7-(t-p.close));
-    const fan=clip((age-h.at)/1.27)*clip((closing-(h.at-1)*.18)/.88),hand=grasp(id,'right',[brimReach(id,.23),.90,.18]),head=parts.get(id+'/anim_head');
-    const headTop=head?new T.Box3().setFromObject(head).max.y:hand.y+.55;
-    const height=Math.max(.65,headTop+.13+h.size*.33-hand.y),apex=hand.clone().addScaledVector(up,height);
-    const spread=sizeAt(r.bins.get('canopy').geometry,fan)*h.size;
-    const inclination=.52*(1-ease01(fan/.78));
-    apex.x+=Math.sin(inclination)*height*(i%2===0?-1:1);
-    apex.y-=height*(1-Math.cos(inclination));
-    const shake=p.end-t<.75?Math.sin((p.end-t)*tau/.75)*.09:0;
-    if(h.partner&&entities.has(h.partner)){const shoulder=entities.get(h.partner).getWorldPosition(vec());if(Math.hypot(shoulder.x-hand.x,shoulder.z-hand.z)<1){apex.x=(hand.x+shoulder.x)/2;apex.z=(hand.z+shoulder.z)/2;}}
-    canopies.push({fan,hand,apex,warm:i<3,radius:spread*fade,size:h.size*fade,shake,color:palette[h.color]});if(i<3)lit.push(hand);
-   }
-  }
-  // Residents lean their long shafts outward when two open rims approach.
-  // Solve symmetrically so a crossing pair keeps both grips fixed in their hands.
-  for(let pass=0;pass<8;pass++)for(let j=0;j<canopies.length;j++)for(let k=0;k<j;k++){
-   const a=canopies[j],b=canopies[k],dx=a.apex.x-b.apex.x,dz=a.apex.z-b.apex.z,d=Math.hypot(dx,dz);
-   const separation=(a.radius+b.radius)*.96-d;if(separation<=0)continue;
-   const x=d?dx/d:1,z=d?dz/d:0;
-   a.apex.x+=x*separation*.5;a.apex.z+=z*separation*.5;b.apex.x-=x*separation*.5;b.apex.z-=z*separation*.5;
-  }
-  for(const c of canopies){
-   if(!canopyClear(c.apex,c.radius,c.size*.33)){
-    const initial=c.apex.clone();let found=false;
-    for(const radius of [.12,.24,.38,.55,.7,.9]){
-     for(let j=0;j<16;j++){
-      const point=initial.clone().add(vec(radius*Math.cos(j*tau/16),0,radius*Math.sin(j*tau/16)));
-      if(canopyClear(point,c.radius,c.size*.33)&&canopies.every(other=>other===c||Math.hypot(other.apex.x-point.x,other.apex.z-point.z)>=.96*(other.radius+c.radius))){
-       c.apex.copy(point);found=true;break;
+    const {hand:reach,fan,tip}=rainStroke(p,h,age,i);
+    if(reach<.001)continue;
+    const head=parts.get(id+'/anim_head'),body=root.getWorldPosition(vec());
+    const hand=grasp(id,'right',[brimReach(id,.246),.72+.184*tip,.228-.058*tip],reach);
+    const top=head?headBox.setFromObject(head).max.y:body.y+1.35;
+    // Locate the whole open brim before lifting the folded paper. Cache
+    // the side selected at this doorway, never teleport across a neighbour.
+    let spot=r.release.get(i);
+    if(!spot){
+     const x=h.place[0],z=-h.place[1],other=s.cueSheet?.cast?.find(c=>c.id===h.partner)?.slot;
+     const at=vec(x,top+.18+h.size*.33,z);
+     if(other){
+      const dx=other.x-x,dz=-other.y-z,k=Math.min(.35,.17/(Math.hypot(dx,dz)||1));
+      at.x+=dx*k;at.z+=dz*k;
+     }
+     const offsets=[[0,0],[.1,0],[-.1,0],[0,.12],[0,-.12],[.14,.13],[-.14,.13],[.14,-.13],[-.14,-.13]];
+     const target=at.clone();let size=h.size;
+     seek:for(const k of [1,.91,.81,.70]){
+      for(const [dx,dz] of offsets){
+       const q=at.clone();q.x+=dx;q.z+=dz;
+       if(Math.hypot(q.x-x,q.z-z)>.255||!canopyClear(q,h.size*k,h.size*k*.33))continue;
+       if(p.slots.some(b=>b!==h&&Math.hypot(b.place[0]-q.x,b.place[1]+q.z)<h.size*k+b.size+.21))continue;
+       target.copy(q);size=h.size*k;break seek;
       }
      }
-     if(found)break;
+     spot={dx:target.x-x,dz:target.z-z,size};r.release.set(i,spot);
     }
+    const size=spot.size*reach,apex=body.clone();
+    const angle=(1-tip)*.375,upward=Math.max(.73,top+.18+.33*size-hand.y);
+    const spread=sizeAt(r.bins.get('canopy').geometry,fan)*size;
+    apex.x+=spot.dx;apex.z+=spot.dz;
+    // Folded tips start outside the wrist. The hand guides them up, then
+    // settles the opened canopy over its owner without a sideways swing.
+    const outward=hand.clone().sub(body);outward.y=0;outward.normalize();
+    apex.lerp(hand,1-tip).addScaledVector(outward,Math.sin(angle)*upward*reach);
+    apex.y=hand.y+upward*reach*Math.cos(angle);
+    canopies.push({i,id,fan,hand,apex,warm:i<3,radius:spread,size,color:palette[h.color]});
+    if(i<3)lit.push(hand);
    }
-   // VF2: after the rims have been pushed apart, raise each canopy (a longer handle) until every head and hat
-   // under it clears the paper by a hand's width: holders, sheltered partners and anyone it drifted over.
-   if(p.kind==='bloom'&&c.radius>.05)for(const [hid,head] of bloomHeads()){
-    const root=entities.get(hid);if(!root||!root.visible)continue;
-    headBox.setFromObject(head);if(headBox.isEmpty())continue;headBox.getCenter(headCenter);
-    const reach=Math.max(0,Math.hypot(headCenter.x-c.apex.x,headCenter.z-c.apex.z)-(headBox.max.x-headBox.min.x)*.5);
-    if(reach>=c.radius||headBox.min.y>c.apex.y||headBox.max.y<c.apex.y-c.size*.33-.6)continue;
-    const need=headBox.max.y+.10+.33*c.size*(reach/c.radius);if(need>c.apex.y)c.apex.y=need;
-   }
-   const shaft=c.apex.clone().sub(c.hand),len=shaft.length();
-   put(r,'shaft',c.hand.clone().lerp(c.apex,.5),vec(fade,len,fade),new T.Quaternion().setFromUnitVectors(up,shaft.normalize()));
-   const frame=new T.Quaternion().setFromUnitVectors(up,shaft.normalize());
-   frame.multiply(new T.Quaternion().setFromAxisAngle(up,c.shake));
-   const unit=vec(c.size,c.size,c.size);
-   if(c.warm){
-    put(r,'lining',c.apex.clone().addScaledVector(up,-.004),unit,frame);
-    const lining=r.bins.get('lining');poseCanopy(lining,c.fan,lining.count-1);
-   }
-   put(r,'canopy',c.apex,unit,frame,c.color);
-   const silk=r.bins.get('canopy');poseCanopy(silk,c.fan,silk.count-1);
   }
+  if(canopies.length){
+   // One head sample per person, reused across all the umbrellas.
+   const heads=[];
+   for(const [id,n]of bloomHeads()){
+    if(!entities.get(id)?.visible)continue;
+    headBox.setFromObject(n);if(headBox.isEmpty())continue;
+    headBox.getCenter(headCenter);
+    heads.push([headCenter.x,headCenter.z,headBox.max.y,(headBox.max.x-headBox.min.x)*.5]);
+   }
+   for(const c of canopies){
+    let lift=0;
+    for(const [x,z,top,w]of heads){
+     const gap=Math.hypot(c.apex.x-x,c.apex.z-z)-w;
+     if(gap>c.radius+.31||top-c.apex.y>.58)continue;
+     const need=top+.084+.33*c.size-c.apex.y;
+     lift=Math.max(lift,need*ease01((c.radius+.31-gap)/.32));
+    }
+    c.apex.y+=lift*ease01(c.fan/.59);
+    const shaft=c.apex.clone().sub(c.hand),len=shaft.length();
+    const frame=new T.Quaternion().setFromUnitVectors(up,shaft.normalize());
+    put(r,'shaft',c.hand.clone().lerp(c.apex,.5),vec(1,len,1),frame);
+    const unit=vec(c.size,c.size,c.size);
+    if(c.warm){
+     put(r,'lining',c.apex.clone().addScaledVector(up,-.004),unit,frame);
+     const lining=r.bins.get('lining');poseCanopy(lining,c.fan,lining.count-1);
+    }
+    put(r,'canopy',c.apex,unit,frame,c.color);
+    const silk=r.bins.get('canopy');poseCanopy(silk,c.fan,silk.count-1);
+   }
+  }
+
   if(p.kind==='bloom')for(const id of p.onlookers)if(!p.slots.some(h=>h.id===id)&&!protectedNow(s,id)&&s.residents[id]?.activity==='shelter')grasp(id,'left',[-.28,.78,.28]);
   if(lit.length){const group=p.kind==='sky'?lit.sort((a,b)=>a.y-b.y).slice(0,5):lit;center=group.reduce((a,b)=>a.add(b),vec(0,0,0)).divideScalar(group.length);}
   if(p.kind==='bon'){

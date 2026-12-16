@@ -1,3 +1,4 @@
+import {advanceParade} from './rain-staging.mjs';
 import {headGap} from './head-scale.mjs';
 import {chooseRing,danceStep} from './bon-ring.mjs';
 import {seatAudience} from './audience-walk.mjs';
@@ -93,9 +94,10 @@ export function makePiece(s,nav,kind,sheet,cast,layout={}){
  const actors=cast.filter(c=>!protectedNow(s,c.id)&&c.role!=='lead'&&position(s,c.id));
  const rank=c=>distance(position(s,c.id),tree);
  const sorted=actors.sort((a,b)=>Number(!a.slot)-Number(!b.slot)||rank(a)-rank(b));
+ const reserved=kind==='bloom'?actors.filter(c=>c.canopy):[];
  const slots=[],limit=kind==='sky'?16:9;
  if(['sky','bloom'].includes(kind)){
-  for(const c of sorted){
+  for(const c of reserved.length>=5?reserved:sorted){
    if(slots.length===limit)break;
    const a=s.actors.find(a=>a.id===c.id),p=position(s,c.id);
    if(kind==='sky'&&!clearLaunch(nav,p))continue;
@@ -103,10 +105,10 @@ export function makePiece(s,nav,kind,sheet,cast,layout={}){
    const exposed=openSky(nav,p)||authored?.umbrellaClear&&distance(p,authored.position)<.32;
    if(!a||a.interactionLock||!nav.activities.sockets[c.id]?.hands?.right||!(exposed||c.slot&&openSky(nav,[c.slot.x,c.slot.y])))continue;
    if(['resident.cyclist','resident.kite_child','resident.water_companion','resident.musician'].includes(c.id))continue;
-   if(slots.some(h=>distance(p,position(s,h.id))<(kind==='sky'?.9:.90)))continue;
+   if(!c.canopy&&slots.some(h=>distance(p,position(s,h.id))<(kind==='sky'?.9:.90)))continue;
    slots.push({id:c.id,place:c.slot?[c.slot.x,c.slot.y]:p.slice(0,2)});
   }
-  slots.sort((a,b)=>rank(a)-rank(b));
+  slots.sort((a,b)=>kind==='bloom'?a.place[0]-b.place[0]||a.place[1]-b.place[1]:rank(a)-rank(b));
   if(kind==='sky'&&slots.length){
    const holders=slots.slice();slots.length=0;
    for(let i=0;i<14;i++)slots.push({...holders[i%holders.length],prepareAt:i<holders.length?0:1.5+4*(i-holders.length)/13+.15});
@@ -133,7 +135,7 @@ export function makePiece(s,nav,kind,sheet,cast,layout={}){
     return {id:c.id,from,spot:i,length:+(at-w.offset).toFixed(4),arrive:+(c.startAt-q.activeAt+c.pathLength/c.speed).toFixed(4)};}).filter(w=>w.length>.3&&distance(w.from,portal)<1.6);
   }
  }
- return {id:q.id,kind,start:q.activeAt,end:q.activeAt+durations[kind],slots,...(sea?{sea}:{}),tree,drummer,drum:layout.drum==null?null:layout.center.slice(0,3),...(layout.tree?{treeRing:true,drumAt:layout.drumAt.slice(0,3)}:{}),ring:layout.radius??null,freeSamples:layout.samples??null,...(layout.poles?{poles:layout.poles}:{}),
+ return {id:q.id,kind,...(kind==='bloom'?{parade:true,untilRain:q.activeAt+durations.bloom}:{}),start:q.activeAt,end:q.activeAt+durations[kind],slots,...(sea?{sea}:{}),tree,drummer,drum:layout.drum==null?null:layout.center.slice(0,3),...(layout.tree?{treeRing:true,drumAt:layout.drumAt.slice(0,3)}:{}),ring:layout.radius??null,freeSamples:layout.samples??null,...(layout.poles?{poles:layout.poles}:{}),
   arc:kind==='bon'?layout.arc:null,
   dancers:kind==='bon'?cast.filter(c=>c.slot&&c.id!==drummer&&layout.nodes.includes(c.node)).slice(0,20).map(c=>c.id):[],
   ...(layout.stage?{theatre:layout.stage}:{}),audience:cast.filter(c=>c.slot&&c.role!=='clearance').map(c=>c.id),onlookers:actors.filter(c=>!c.slot).map(c=>c.id),cells:(cells.length?cells:['moon','bird','dancer']).slice(0,3).map(t=>puppetTags.indexOf(t==='dancer'?'dance':t)),...(sheet?.giant?{leadScale:1.3}:{}),wind:nav.activities.objectCatalog['moon.paper_crescent']?.position};
@@ -141,6 +143,7 @@ export function makePiece(s,nav,kind,sheet,cast,layout={}){
 export function advancePiece(s,nav){
  const p=s.setPiece;if(!p)return;
  if(s.time>=p.end){delete s.setPiece;return;}
+ if(p.kind==='bloom')advanceParade(p,s.time-p.start,id=>position(s,id));
  if(p.kind==='bon'){
   p.rise=clip((s.time-p.start-1.45)/.30);
   if(s.sceneEvent?.phase==='active'&&s.cueSheet?.id===s.sceneEvent.id)s.sceneEvent.until=Math.max(s.sceneEvent.until,p.end);

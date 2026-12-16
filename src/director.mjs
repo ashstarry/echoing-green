@@ -1,3 +1,4 @@
+import {shelterPlaces} from './rain-staging.mjs';
 import {headGap} from './head-scale.mjs';
 import {routeZones} from './theatre-routes.mjs';
 import {nearby} from './nav-nearby.mjs';
@@ -304,6 +305,9 @@ export function directScene(s,nav){
    slotOwners.set(o.h,o.actor.a.id);used.push(o.h);taken.set(o.actor.a.id,o);
   }
  }
+ if(piece==='bloom'&&(!q.staging||sheet.scale==='town')){
+  select(shelterPlaces(pool,layout.nodes,nav,tree,variant));
+ }
  if(piece==='bon'&&layout.drum!=null){
   const drum=layout.drumAt||layout.center;
   const stools=nav.nodes.flatMap((p,n)=>gap(p,drum)>=.48&&gap(p,drum)<=.63&&(!layout.tree||gap(p,layout.center)>=1.55&&gap(p,layout.center)<=layout.radius-.6)?[n]:[]);
@@ -399,6 +403,7 @@ export function directScene(s,nav){
  }
  let changed=true;
  while(changed){changed=false;for(const [i,x] of assignments.entries())for(const y of assignments.slice(i+1)){
+  if(x.h.canopy||y.h.canopy)continue;
   if(piece==='shadow'&&[x,y].some(o=>o.actor.a.id==='resident.kite_child')||seatedHere.has(x.h.node)||seatedHere.has(y.h.node)||x.h.clearance||y.h.clearance||x.h.drummer||y.h.drummer||x.h.local||y.h.local||x.h.adults&&isChild(y.actor.a.id)||y.h.adults&&isChild(x.actor.a.id))continue;
   if(nav.headRadii&&assignments.some(z=>z!==x&&z!==y&&(
    gap(y.h.p,z.h.p)<headGap(nav,x.actor.a.id,z.actor.a.id,0)||
@@ -427,7 +432,7 @@ export function directScene(s,nav){
   const arcSeat=piece==='shadow'&&(layout.nodes.includes(h.node)||h.clearance&&(()=>{
    const [x,y]=theatreOffset(layout.stage,h.p);return Math.abs(x)<=3.5&&y>=2.20&&y<=2.35;
   })());
-  return {id:a.id,...(arcSeat?{row:front||h.clearance?'front':'back'}:{}),look:{x:look[0],y:look[1]},role:h.clearance&&!arcSeat?'clearance':'chorus',slot:{x:h.p[0],y:h.p[1]},node:h.node,pathLength:cost,startAt,speed,
+  return {id:a.id,...(arcSeat?{row:front||h.clearance?'front':'back'}:{}),look:{x:look[0],y:look[1]},...(h.canopy?{canopy:true}:{}),role:h.clearance&&!arcSeat?'clearance':'chorus',slot:{x:h.p[0],y:h.p[1]},node:h.node,pathLength:cost,startAt,speed,
    facing:Math.atan2(look[1]-h.p[1],look[0]-h.p[0])+Math.PI/2};
  });
  const signature=[e.kind,variant,...cast.slice(0,6).map(c=>c.id).sort()].join('/');

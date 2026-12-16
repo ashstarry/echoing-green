@@ -244,7 +244,10 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
    }
    const low=holder.localToWorld(new THREE.Vector3(-.50,.42,.03));
    low.y=Math.min(low.y,(kt.grip??holder).getWorldPosition(new THREE.Vector3()).y-.09-kt.high);
-   const amount=Math.max(0,reel),tip=hand.clone().add(direction).lerp(low,amount);
+   // Reel the kite in before the first umbrellas rise. Follow the wet
+   // street on the way out, so the line stays down through a second cue.
+   const wet=Math.min(1,Math.max(0,((s.eventWeather?.rain??0)-.025)/.83));
+   const amount=Math.max(0,reel,wet*wet*(3-2*wet)),tip=hand.clone().add(direction).lerp(low,amount);
    const turn=new THREE.Quaternion().slerp(kt.fold,amount);
    if(crest)turn.premultiply(new THREE.Quaternion().setFromAxisAngle(WZ,crest*.42*(1-amount)));
    const parent=kite.parent.getWorldQuaternion(new THREE.Quaternion());

@@ -18,9 +18,31 @@ function painted(parts){
  const g=mergeGeometries(geos);geos.forEach(p=>p.dispose());return g;
 }
 export function lanternGeometry(){
- const body=new T.CylinderGeometry(.70,.48,1.25,4).rotateY(Math.PI/4).translate(0,.625,0);
- const base=new T.CylinderGeometry(.49,.49,.055,4).rotateY(Math.PI/4);
- return painted([[body,'#ffbf68'],[base,'#fff3ab']]);
+ // Faceted washi with dyed lips, a luminous waist and a folded crane on
+ // the front. One reusable opaque mesh, including the inner ember and ink.
+ const parts=[],N=10,profile=[
+  [0,.34,'#923e1f'],[.058,.365,'#e2782e'],[.18,.412,'#ffb34e'],
+  [.42,.474,'#ffd486'],[.98,.554,'#ffb45f'],[1.172,.542,'#be4c27'],[1.22,.515]
+ ];
+ for(let j=1;j<profile.length;j++){
+  const [h,r,col]=profile[j-1],[height,radius]=profile[j];
+  const wrap=new T.CylinderGeometry(radius,r,height-h,N,1,true,Math.PI/N);
+  parts.push([wrap.translate(0,.5*(height+h),0),col]);
+ }
+ for(const [y,r,col] of [[.03,.335,'#ffdb8f'],[1.159,.517,'#f49540'],[1.21,.479,'#b64d22']])
+  parts.push([new T.CylinderGeometry(r,r,.012,N,1,false,Math.PI/N).translate(0,y,0),col]);
+ // Fold lines follow the paper taper. The emblem faces the default lens.
+ for(let i=0;i<N;i++){
+  const a=Math.PI*(2*i+1)/N;
+  const at=j=>vec((profile[j][1]+.003)*Math.sin(a),profile[j][0],(profile[j][1]+.003)*Math.cos(a));
+  for(let j=2;j<5;j++)parts.push([beam(at(j),at(j+1),.007),'#be693a']);
+ }
+ const onPaper=([x,y])=>vec(x,y,(.474+(y-.42)*(.08/.56))*Math.cos(Math.PI/N)+.009);
+ for(const tri of [[[-.28,.67],[0,.68],[.06,.55]],[[.05,.55],[-.13,.88],[.116,.683]],[[.04,.568],[.20,.82],[.13,.65]],[[.16,.755],[.20,.82],[.30,.735]]]){
+  const geom=new T.BufferGeometry().setFromPoints(tri.map(onPaper));geom.computeVertexNormals();
+  parts.push([geom,'#9d3d25']);
+ }
+ return painted(parts);
 }
 export function canopyGeometry(){
  const parts=[];
