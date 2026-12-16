@@ -64,7 +64,7 @@ export function rainStroke(p,h,age,i){
  const tail=(p.untilRain??p.end)-p.start-age;
  const remaining=tail-(p.slots.length-1-i)*.245;
  const out=p.close==null?1:ease((p.end-p.start-age)/.7);
- const hand=ease((elapsed+.15)/.6)*ease(remaining/.6)*out;
+ const hand=ease(elapsed/.48)*ease(remaining/.6)*out;
  const fan=ease((elapsed-.11)/1.53)*ease((remaining-.38)/1.36)*out;
  return {hand,fan,tip:ease((elapsed+.05)/.83)*ease((remaining-.11)/.89)*out};
 }

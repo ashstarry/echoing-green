@@ -202,11 +202,22 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
     const {hand:reach,fan,tip}=rainStroke(p,h,age,i);
     if(reach<.001)continue;
     const head=parts.get(id+'/anim_head'),body=root.getWorldPosition(vec());
-    const hand=grasp(id,'right',[brimReach(id,.246),.72+.184*tip,.228-.058*tip],reach);
-    const top=head?headBox.setFromObject(head).max.y:body.y+1.35;
+    // The companion is known before they reach the parasol. Reserve the
+    // taller person's clearance at the first lift. No snap on arrival.
+    let spot=r.release.get(i);
+    let overhead=spot?.overhead??0;
+    if(!spot&&h.partner){
+     const companion=entities.get(h.partner),crown=parts.get(h.partner+'/anim_head');
+     if(companion&&crown){
+      headBox.setFromObject(crown);
+      if(!headBox.isEmpty())overhead=Math.max(0,Math.min(1.77,headBox.max.y-companion.getWorldPosition(vec()).y+.06));
+     }
+    }
+    const own=head?headBox.setFromObject(head).max.y:body.y+1.35;
+    const top=Math.max(own,body.y+overhead);
+    const hand=grasp(id,'right',[brimReach(id,.246),.72+(.184+Math.min(.23,(top-own)*.51))*tip,.228-.058*tip],reach);
     // Locate the whole open brim before lifting the folded paper. Cache
     // the side selected at this doorway, never teleport across a neighbour.
-    let spot=r.release.get(i);
     if(!spot){
      const x=h.place[0],z=-h.place[1],other=s.cueSheet?.cast?.find(c=>c.id===h.partner)?.slot;
      const at=vec(x,top+.18+h.size*.33,z);
@@ -224,7 +235,7 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
        target.copy(q);size=h.size*k;break seek;
       }
      }
-     spot={dx:target.x-x,dz:target.z-z,size};r.release.set(i,spot);
+     spot={overhead,dx:target.x-x,dz:target.z-z,size};r.release.set(i,spot);
     }
     const size=spot.size*reach,apex=body.clone();
     const angle=(1-tip)*.375,upward=Math.max(.73,top+.18+.33*size-hand.y);
@@ -252,9 +263,9 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
     let lift=0;
     for(const [x,z,top,w]of heads){
      const gap=Math.hypot(c.apex.x-x,c.apex.z-z)-w;
-     if(gap>c.radius+.31||top-c.apex.y>.58)continue;
+     if(gap>c.radius+.78||top-c.apex.y>.66)continue;
      const need=top+.084+.33*c.size-c.apex.y;
-     lift=Math.max(lift,need*ease01((c.radius+.31-gap)/.32));
+     lift=Math.max(lift,need*ease01((c.radius+.78-gap)/.79));
     }
     c.apex.y+=lift*ease01(c.fan/.59);
     const shaft=c.apex.clone().sub(c.hand),len=shaft.length();
@@ -347,11 +358,14 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
     bend(id,'head',-.08,Math.max(-.75,Math.min(.75,Math.atan2(toDrum.x,toDrum.z))));
    }
    for(const id of [...p.audience,...p.onlookers]){if(['resident.listener','resident.child_listener'].includes(id)||id===rod||protectedNow(s,id))continue;const dance=p.dancers.includes(id),phase=((beat+(p.phases?.[id]??0))%8+8)%8,child=/child|runner/.test(id);
-    const clap=phase>=7||!dance,sweep=clap?0:Math.sin(beat*Math.PI/2),turn=phase>6?Math.sin((phase-6)*Math.PI/2):0;
+    // Blend the wrist and elbows through the clap instead of switching
+    // poses on a single frame when the eight-beat phrase turns around.
+    const clapping=dance?ease01((phase-6.59)/.54)*ease01((8-phase)/.41):1;
+    const sweep=Math.sin(beat*Math.PI/2)*(1-clapping),turn=phase>6?Math.sin((phase-6)*Math.PI/2):0;
     const actor=entities.get(id);
     bend(id,'head',child?.11*Math.sin(beat*tau):-.08,turn*.16);
     for(const [i,side] of ['left','right'].entries()){const sign=i?1:-1;
-     bend(id,'arm_'+side,clap?-.83:-.8-.65*sweep,0,clap?sign*(.28+.24*Math.cos(beat*tau)):sweep*.42);
+     bend(id,'arm_'+side,-.8-.03*clapping-.65*sweep,0,clapping*sign*(.28+.24*Math.cos(beat*tau))+sweep*.42);
 }
    }
   }
