@@ -122,7 +122,9 @@ export function stageReply(plan,text,current={}){
  }
  // A borrowed umbrella is a hand-to-hand exchange. Ordinary rain
  // and town-wide requests still use the full shelter and weather scene.
- const shared=/借.{0,7}伞|忘.{0,6}伞|没带伞|伞.{0,5}(?:一起|同撑|陪)|同撑.{0,6}伞|共.{0,4}伞|一把伞.{0,5}两个人|share.{0,9}umbrella|(?:borrow|forgot|lend|left|lost).{0,14}umbrella/i.test(text);
+ // In “把伞落在家里”, home describes the missing umbrella’s location.
+ const leftBehind=/[伞傘]我?[给給也又都]?(?:忘[记記]?了?[带帶]|[没沒]有?[带帶]|(?:落|忘|[遗遺]忘|[丢丟])了?在了?我?(?:家|屋|房[间間]|宿舍|[学學]校|公司|[办辦]公室|店[里裡]|[车車]上))/u.test(text);
+ const shared=leftBehind||/借.{0,7}伞|忘.{0,6}伞|没带伞|伞.{0,5}(?:一起|同撑|陪)|同撑.{0,6}伞|共.{0,4}伞|一把伞.{0,5}两个人|share.{0,9}umbrella|(?:borrow|forgot|lend|left|lost).{0,14}umbrella/i.test(text);
  const walkInRain=/(?:雨|rain|drizzle)/i.test(text)&&together.test(text);
  if(!variant&&(shared||walkInRain)&&(!primary||primary==='umbrella_bloom')&&
    !/(?:全镇|所有人|大家|街坊们|车站|末班车|火车|电车|everyone|all the|whole|train|tram|station|snow|雪)/i.test(text)){
