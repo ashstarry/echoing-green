@@ -171,12 +171,18 @@ html[data-sky=dawn]{--k2-mark:#4a2a28;--k2-mark-star:#8e5426;--k2-mark-shadow:0 
 .k2-pill__play{width:0;height:0;border-left:.52em solid currentColor;border-top:.33em solid transparent;border-bottom:.33em solid transparent;opacity:.9}
 /* on an upright tablet the words would run under the centred Look-closer capsule: the play mark alone stays */
 @media (max-width:959.98px){.k2-pill--film .k2-pill__label{display:none}.k2-pill--film{padding-inline:.95em}}
-.k2-watch{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#05060fd9}
+.k2-watch{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#05060fd9;opacity:0;transition:opacity .22s ease-out}
+.k2-watch.is-open{opacity:1;transition-duration:.3s}
 .k2-watch[hidden]{display:none}
-.k2-watch__box{position:relative;width:min(86vw,calc((100vh - 10rem)*16/9))}
-.k2-watch__frame{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 30px 80px #000b,0 0 0 1px #d6c4ba38}
-.k2-watch__frame iframe{display:block;width:100%;height:100%;border:0}
+.k2-watch__box{position:relative;width:min(86vw,calc((100vh - 10rem)*16/9));transform:scale(.965);transition:transform .24s ease-in;will-change:transform}
+.k2-watch.is-open .k2-watch__box{transform:none;transition:transform .42s cubic-bezier(.2,.8,.25,1)}
+/* the frame shows the film's own first picture until the player behind it is really playing */
+.k2-watch__frame{position:relative;aspect-ratio:16/9;background:#0b0e1c center/cover no-repeat;border-radius:6px;overflow:hidden;box-shadow:0 30px 80px #000b,0 0 0 1px #d6c4ba38}
+.k2-watch__frame iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s ease-out}
+.k2-watch__frame.is-playing iframe{opacity:1}
 .k2-watch__close{position:absolute;right:0;bottom:calc(100% + .7rem);min-width:2.6rem;height:2.15rem;border-radius:999px;border:1px solid #d6c4bab3;background:#14101e99;color:#e9ddd0;font:inherit;font-size:1.05rem;line-height:1;cursor:pointer}
+.k2-watch__away{position:absolute;left:50%;bottom:1.4rem;transform:translateX(-50%);padding:.42em 1.1em .5em;border-radius:999px;border:1px solid #d6c4bab3;background:#14101ecc;color:#e9ddd0;text-decoration:none;font-size:1rem;white-space:nowrap}
+.k2-watch__away[hidden]{display:none}
 .k2-watch__close:hover,.k2-watch__close:focus-visible{border-color:#f3e6c8;color:#fff;outline:none}
 .k2-pill[aria-pressed=false]{opacity:.78}
 .k2-pill[aria-pressed=false]:hover{opacity:1}
