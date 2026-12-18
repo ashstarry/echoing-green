@@ -30,7 +30,9 @@ export function createSound(button){
   (audio,name)=>sceneVoice(instrument(),audio,name));
  let enabled=true,audio=null,worldPaused=false,blocked=false,pending=null,shouldPlay=false;
  try{enabled=localStorage.getItem('echoing-green.sound.v1')!=='off';}catch{}
- function wanted(){return enabled&&!worldPaused&&!document.hidden;}
+ // while the film player is open (ui2/watch.mjs) the page's own music and event sounds wait
+ const watching=()=>typeof window!=='undefined'&&!!window.koyoiWatching;
+ function wanted(){return enabled&&!worldPaused&&!document.hidden&&!watching();}
  function stop(){score.stop();audio?.pause();effects.setEnabled(false);effects.stop();}
  // PL4: while the opening film is on, the film owns the music (it starts the same loop at its own cue, so the 29 MB
  // file is not fetched during loading and never plays twice); after the hand-over this module adopts that element
@@ -81,6 +83,7 @@ export function createSound(button){
  document.addEventListener('pointerup',e=>{if(blocked||e.pointerType==='touch')unlock(e);},{passive:true});
  document.addEventListener('keydown',unlock);
  document.addEventListener('visibilitychange',()=>{shouldPlay=wanted();if(shouldPlay)start();else stop();});
+ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('koyoi-watch',()=>{shouldPlay=wanted();if(shouldPlay)start();else stop();});
  show();shouldPlay=wanted();if(shouldPlay)start();
  window.koyoiFilm?.handedOver?.then(()=>{
   // The visitor can change the switch while town assets are loading.

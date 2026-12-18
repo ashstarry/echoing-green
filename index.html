@@ -166,6 +166,18 @@ html[data-sky=dawn]{--k2-mark:#4a2a28;--k2-mark-star:#8e5426;--k2-mark-shadow:0 
  box-shadow:var(--k2-pill-lift);
  transition:background-color var(--k2-sky-ease),border-color var(--k2-sky-ease),color var(--k2-sky-ease),box-shadow var(--k2-sky-ease),opacity .2s}
 .k2-pill:hover{border-color:var(--k2-pill-ink)}
+/* The film button: the same capsule as the sound pill, with a small play mark. It opens a plain player (ui2/watch.mjs). */
+.k2-pill--film{display:inline-flex;align-items:center;gap:.6em;white-space:nowrap}
+.k2-pill__play{width:0;height:0;border-left:.52em solid currentColor;border-top:.33em solid transparent;border-bottom:.33em solid transparent;opacity:.9}
+/* on an upright tablet the words would run under the centred Look-closer capsule: the play mark alone stays */
+@media (max-width:959.98px){.k2-pill--film .k2-pill__label{display:none}.k2-pill--film{padding-inline:.95em}}
+.k2-watch{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#05060fd9}
+.k2-watch[hidden]{display:none}
+.k2-watch__box{position:relative;width:min(86vw,calc((100vh - 10rem)*16/9))}
+.k2-watch__frame{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 30px 80px #000b,0 0 0 1px #d6c4ba38}
+.k2-watch__frame iframe{display:block;width:100%;height:100%;border:0}
+.k2-watch__close{position:absolute;right:0;bottom:calc(100% + .7rem);min-width:2.6rem;height:2.15rem;border-radius:999px;border:1px solid #d6c4bab3;background:#14101e99;color:#e9ddd0;font:inherit;font-size:1.05rem;line-height:1;cursor:pointer}
+.k2-watch__close:hover,.k2-watch__close:focus-visible{border-color:#f3e6c8;color:#fff;outline:none}
 .k2-pill[aria-pressed=false]{opacity:.78}
 .k2-pill[aria-pressed=false]:hover{opacity:1}
 .k2-knob{position:relative;width:2.27em;height:2.27em;padding:0;border:0;border-radius:50%;cursor:pointer;
@@ -321,6 +333,7 @@ html[data-sky=dawn]{--k2-mark:#4a2a28;--k2-mark-star:#8e5426;--k2-mark-shadow:0 
 </section>
 
 <div class="k2-corner">
+ <button id="watchFilm" class="k2-pill k2-pill--film" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="k2-watch" aria-label="How I met your father: watch the film"><span class="k2-pill__play" aria-hidden="true"></span><span class="k2-pill__label">How I met your father</span></button>
  <button id="sound" class="k2-pill" type="button" aria-pressed="true">Sound on</button>
  <button class="k2-knob" type="button" aria-expanded="false" aria-controls="k2-drawer" aria-label="Open the drawer: journal, activities, view and picture"><span aria-hidden="true"></span></button>
  <div id="k2-drawer" class="k2-drawer" role="region" aria-label="Drawer" hidden>
@@ -338,6 +351,8 @@ html[data-sky=dawn]{--k2-mark:#4a2a28;--k2-mark-star:#8e5426;--k2-mark-shadow:0 
 </div>
 
 
+<div id="k2-watch" class="k2-watch" role="dialog" aria-modal="true" aria-label="Koyoi, the film" hidden><div class="k2-watch__box"><button class="k2-watch__close" type="button" aria-label="Close the film">✕</button><div class="k2-watch__frame"></div></div></div>
+<script type="module" src="./src/ui2/watch.mjs"></script>
 <div id="toast" role="status"></div>
 <div id="loading" class="k2-sr" role="status"><span id="loadText">Unfolding the paper town…</span></div>
 
