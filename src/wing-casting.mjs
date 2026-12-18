@@ -59,6 +59,7 @@ export function secondaryChoice(text,show,stage={}){
  if(show==='homecoming'&&(tags.has('train')||stage.lead==='tram'))return 'railsky';
  return null;
 }
+// How many turns the same theatre rests after it has been out. Another one takes its place meanwhile.
 export const QUIET_TURNS=3;
 export function bookDrawer(s,q,plan){
  if(!s.wishMemory||q.source==='resume'||q.source==='opening'||q.staging?.show==='stillness')return;
@@ -71,18 +72,16 @@ export function bookDrawer(s,q,plan){
   m.previous=m.turn;m.used[name]=m.turn;return;
  }
  if(!request||direct||q.scoped||q.staging?.guard?.othersUnchanged||s.retiringPiece)return;
- const {name,explicit=false}=request;
- if(!explicit){
-  if(m.previous!=null&&m.turn-m.previous<=QUIET_TURNS)return;
-  if(m.used[name]!=null&&m.turn-m.used[name]<7)return;
- }
+ const {explicit=false,auto=false}=request,rested=k=>m.used[k]==null||m.turn-m.used[k]>QUIET_TURNS;
+ const name=explicit?request.name:(request.ranked||[request.name]).find(rested);
+ if(!name)return;
  if(!Object.hasOwn(BOOK,name)&&!['railsky','garden','winter','planet','gull','sea'].includes(name))return;
  const late=q.staging?.show==='homecoming';
  const delay=late?6.8:1.22;
- const duration=late?13.1:q.staging?.show==='music'?13.2:15.8;
+ const duration=late?13.1:q.staging?.show==='music'?13.2:17;
  const start=q.activeAt+delay;
  q.accent={id:q.id+'/accompaniment',kind:'sea',start,end:start+duration,
-  support:true,lead:q.staging?.show,sea:{variant:name==='sea'?undefined:name,fish:name==='gull'?0:3,whale:name==='gull',boats:0}};
+  support:true,...(auto||name!==request.name?{auto:true}:{}),lead:q.staging?.show,sea:{variant:name==='sea'?undefined:name,fish:name==='gull'?0:3,whale:name==='gull',boats:0}};
  m.previous=m.turn;m.used[name]=m.turn;
 }
 export function dismissDrawer(s,q){

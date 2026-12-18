@@ -57,7 +57,7 @@ export function createGrade(){
 export function windowLit(index,fraction){const u=((index*0.6180339887)+.137)%1;return u<fraction?1:0;}
 // VF2 breath: the instant a sentence is sent the house lights dip (0.3 s down), hold until the answer arrives
 // (at most 1.2 s) and come back; the lantern tree's lamps pulse once. At night the lamps carry the response while the sky stays legible.
-export const BREATH={dip:.5,down:.3,minHold:.55,maxHold:1.2,up:.45};
+export const BREATH={dip:.34,down:.3,minHold:.55,maxHold:1.2,up:.9};
 export function breathAmount(s){
  const q=s.inputSession;if(!q?.listenStarts||!Number.isFinite(q.started))return {dip:0,pulse:0};
  const age=s.time-q.started;if(age<0||age>BREATH.maxHold+BREATH.up)return {dip:0,pulse:0};

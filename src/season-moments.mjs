@@ -33,7 +33,7 @@ export function momentFor(q){
  if(target==='quiet'&&glassWind.test(text))return 'coolAir';
  if(target==='homecoming')return 'porch';
  if(target==='market'||target==='supper')return 'supper';
- if((target==='quiet'||tag==='stillWater'&&target==='lantern')&&!q.accent)return 'stillWater';
+ if((target==='quiet'||tag==='stillWater'&&target==='lantern')&&(!q.accent||q.accent.auto))return 'stillWater';
  if(target==='paper_hang'||show==='paper_note')return 'letter';
  if(target==='reopen'&&tag==='morning')return 'morning';
  return null;

@@ -11,7 +11,7 @@ import {clip,durations} from './set-pieces.mjs';
 import {farSeaPose,SEA_LOOK,DECK_SPOTS,deckPath,walkerPath,alongPath,deckProgress,deckHeight} from './far-sea.mjs';
 import {legPose} from './motion.mjs';
 const ease01=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);};
-import {vec,world,lanternGeometry,canopyGeometry,drumGeometry,theatreFrame,roofAnchors} from './set-piece-geometry.mjs';
+import {vec,world,lanternGeometry,canopyGeometry,drumGeometry,DRUM_SKIN,theatreFrame,roofAnchors} from './set-piece-geometry.mjs';
 export const effectIds=['sky_lanterns','bon_drum','bon_strings','umbrella_bloom','paper_theatre','shadow_puppets'].map(k=>'effect.'+k);
 const sstep=x=>x*x*(3-2*x);
 const tau=Math.PI*2,up=vec(0,1,0),palette=[0xad443e,0x4e5a85,0xf0deb6,0xc57148];
@@ -167,7 +167,7 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
    if(p.kind==='sky'){
     if(age<(h.prepareAt||0))continue;
     const flight=age-(h.releasedAt??h.at),lift=clip((flight+1)/.85),side=h.size*.32;
-    let hand;
+    let hand,aloft=0;
     if(!h.origin||flight<=0){
      const a=grasp(id,'right',[side,.77+.60*lift,brimReach(id,.22)]),b=grasp(id,'left',[-side,.77+.60*lift,brimReach(id,.22)]);
      hand=a.clone().lerp(b,.5);const line=b.clone().sub(a);put(r,'grip',hand,vec(1,line.length(),1),new T.Quaternion().setFromUnitVectors(up,line.normalize()));r.release.set(i,hand.clone());
@@ -182,7 +182,8 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
      // angular spread so the lamps never converge into a single white point.
      to.y=Math.max(1.22,to.y+.34);
      to.x=Math.min(.78,Math.max(-.78,to.x))-.07+.206*Math.sin(i*2.3);
-     const u=clip(flight/Math.min(h.life,Math.max(.18,durations.sky-.75-(h.releasedAt??h.at))));
+     // It hesitates above the hand that let it go, finds the wind, then keeps one calm speed all the way out of the picture.
+     const part=clip(flight/Math.min(h.life,Math.max(.18,durations.sky-.75-(h.releasedAt??h.at)))),u=part*(1-.62*Math.exp(-part*7.5))/(1-.62*Math.exp(-7.5));aloft=part;
      to.x+=.07*Math.sin(Math.PI*u)*Math.sin(4.1*u+i);
      // Screen coordinates define the heading; depth comes toward the viewer
      // to carry the lantern above the roofs as it crosses their projection.
@@ -192,7 +193,7 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
      {const target=root.worldToLocal(hand.clone());bend(id,'head',-Math.min(.78,Math.atan2(target.y,Math.hypot(target.x,target.z))),Math.max(-.55,Math.min(.55,Math.atan2(target.x,target.z))));}
     }
     const lead=i===11,loft=ease01((flight-.34)/4.2);
-    const distant=clip((h.life-flight)/.55),size=h.size*fade*clip((age-(h.prepareAt||0))/.18)*(1+(lead?1.10:0)*loft);
+    const distant=clip((h.life-flight)/.55),size=h.size*fade*clip((age-(h.prepareAt||0))/.18)*(1+(lead?1.08:0)*loft)*(1-.48*ease01((aloft-.28)/.72));
     const paper=r.bins.get('lantern'),alpha=paper.geometry.attributes.flightAlpha;
     alpha.setX(paper.count,distant);alpha.needsUpdate=true;
     const projected=hand.clone().addScaledVector(up,size*.55).project(camera);
@@ -301,10 +302,10 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
    // Hatches: open, let the machinery through, close around it.
    const hatch=(centre,half,q,open,y)=>{
     if(open<=.001)return;
-    put(r,'hole',centre.clone().setY(y+.004),vec(2*half,1,2*half),q);
+    put(r,'hole',centre.clone().setY(y+.022),vec(2*half,1,2*half),q);
     for(const sign of [-1,1]){
      const fold=orient(vec(0,0,1),-sign*1.45*open),hinge=vec(sign*half,0,0),leaf=vec(-sign*half/2,0,0).applyQuaternion(fold);
-     put(r,'flap',centre.clone().add(hinge.add(leaf).applyQuaternion(q)).setY(y+.016+Math.max(0,leaf.y)),vec(half,.022,2*half),q.clone().multiply(fold));
+     put(r,'flap',centre.clone().add(hinge.add(leaf).applyQuaternion(q)).setY(y+.034+Math.max(0,leaf.y)),vec(half,.022,2*half),q.clone().multiply(fold));
     }
    };
    const centreFlap=span(.3,.55)*(1-span(1.85,2.2)),outerFlap=span(.35,.6)*(1-span(1.85,2.2));
@@ -344,11 +345,17 @@ export function createSetPieceView({scene,entities,parts,sockets,camera,controls
    if(open>.01)put(r,'pool',(crown?hub:floor).clone().setY((crown?hub:floor).y+.008),vec(2*ring+1.1,1,2*ring+1.1));
    center=floor.clone().addScaledVector(up,2.74);
    for(const [i,side] of ['left','right'].entries())if(rod){
-    const hit=.5+.5*Math.sin(beat*Math.PI+i*Math.PI),actor=entities.get(rod),rest=actor.getWorldPosition(vec()),near=Math.hypot(rest.x-floor.x,rest.z-floor.z)<.85;
-    const contact=floor.clone().add(vec(i?.12:-.12,1.29,0)),direction=rest.clone().sub(contact);direction.y=0;direction.normalize();
-    const grip=contact.clone().addScaledVector(direction,.22).addScaledVector(up,.12+hit*.30);
+    // Hands take turns: a slow lift, a held breath at the top, then the fall lands exactly on the beat. The last two
+    // beats of every eight are the big ones, with the arm right up.
+    const actor=entities.get(rod),rest=actor.getWorldPosition(vec()),near=Math.hypot(rest.x-floor.x,rest.z-floor.z)<.85;
+    const u=(((beat-i)%2+2)%2)/2,full=((beat%8)+8)%8>5.7?1.45:1,lift=(u<.70?ease01(u/.62):1-((u-.70)/.30)**2)*full;
+    const sideways=vec(1,0,0).applyQuaternion(actor.getWorldQuaternion(new T.Quaternion())).setY(0).normalize();
+    const direction=rest.clone().sub(floor).setY(0).normalize();
+    const contact=floor.clone().addScaledVector(sideways,i?.105:-.105).addScaledVector(direction,.07).addScaledVector(up,DRUM_SKIN+.015);
+    const grip=contact.clone().addScaledVector(direction,.30-.05*lift).addScaledVector(sideways,(i?.05:-.05)*lift).addScaledVector(up,.14+.36*lift);
     const hand=grasp(rod,side,near?actor.worldToLocal(grip).toArray():[i?.18:-.18,.75,brimReach(rod,.26)]);
-    const axis=near?contact.addScaledVector(up,hit*.35).sub(hand).normalize():up;
+    const axis=near?contact.addScaledVector(up,lift*.62).sub(hand).normalize():up;
+    if(near&&!i)bend(rod,'head',.20-.16*Math.abs(Math.sin(beat*Math.PI/2)),.09*Math.sin(beat*Math.PI));
     put(r,'stick',hand,vec(fade,fade,fade),new T.Quaternion().setFromUnitVectors(up,axis));
    }
    for(const id of ['resident.listener','resident.child_listener']){

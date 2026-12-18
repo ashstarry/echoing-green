@@ -264,7 +264,9 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
      // things that must stand out over the box (the far-sea drawer, screen, waves, lighthouse): drawn after the town,
      // without a depth test against the plates, but with their own depth among themselves
      const over=overlayRoots().filter(o=>o.visible);for(const o of over)o.visible=false;
-     try{renderer.render(scene,liftCam);}finally{for(const o of over)o.visible=true;}
+     // CP68: what comes out of the drawer is drawn after it, against the true depth of both the town and the drawer
+     const late=scene.children.filter(o=>o.userData.plateLate&&o.visible);for(const o of late)o.visible=false;
+     try{renderer.render(scene,liftCam);}finally{for(const o of over)o.visible=true;for(const o of late)o.visible=true;}
      if(over.length){
       // squeeze their depth into the front 1/10000 of the range (in front of everything, order among themselves kept),
       // then write their true depth (no colour) so the tilt-shift still focuses by real distance (clearing the depth
@@ -283,6 +285,7 @@ export async function createPlateMode({renderer,scene,camera,asset,entities,regi
        try{for(const o of over)renderer.render(o,liftCam);}finally{for(const [m,mat] of swapped)m.material=mat;}
       }finally{renderer.clippingPlanes=priorPlanes;}
      }
+     for(const o of late)renderer.render(o,liftCam);
     }
     // PL3b: the moon and stars stay crisp: their pixels get the focus distance in the depth the tilt-shift reads
     if(state.dof&&lid.items.length){const sky=lid.items.filter(o=>o.visible);if(sky.length){

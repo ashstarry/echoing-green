@@ -35,20 +35,21 @@ export function cueFor(s){
   if(q.moment==='drizzle')return 'rain';
   if(q.moment==='eaves')return 'canopy';
   if(q.moment==='duckCall')return 'paddles';
-  if(q.moment==='coolAir')return q.accent?'reef':'chimes';
+  const paired=q.accent&&!q.accent.auto;
+  if(q.moment==='coolAir')return paired?'reef':'chimes';
   if(q.moment==='celebration')return 'ribbon';
   if(q.moment==='rainbow')return 'rainbow';
   if(q.moment==='maple')return 'maple';
   if(q.moment==='comets')return 'starlace';
   if(q.moment==='stillWater')return 'slumber';
-  if(q.moment==='supper'&&!q.accent)return 'supper';
-  if(q.accent?.sea?.variant==='band'&&q.staging?.show==='music')return 'band';
+  if(q.moment==='supper'&&!paired)return 'supper';
+  if(paired&&q.accent.sea?.variant==='band'&&q.staging?.show==='music')return 'band';
   if(['railsky','winter','planet','garden','gull','fair','reef','balloon','mill','firefly','band'].includes(q.staging?.wing))return q.staging.wing;
   if(q.items?.some(item=>item.target==='cloud'))return 'cloud';
   if(q.items?.some(item=>item.target==='craft'&&item.action==='company'))return 'together';
   if(q.items?.some(item=>item.target==='animal.garden_fox'&&['greet','play'].includes(item.action)))return 'fox';
   const kind=q.staging?.show || q.expectedSceneKind || (q.sceneId&&q.sceneId===s.sceneEvent?.id?s.sceneEvent.kind:null);
-  if(kind==='music'&&!q.accent)return 'parlor';
+  if(kind==='music'&&!paired)return 'parlor';
   if(Object.hasOwn(scores,kind))return scores[kind];
   // Ordinary local actions without a full theatrical staging still have a voice.
   if(q.staging?.show==='stillness')return null;

@@ -31,6 +31,7 @@ import {createEnsembleView} from './ensemble-view.mjs';
 import {createResidentActionView} from './resident-action-view.mjs';
 import * as THREE from 'three';
 import {motionPose} from './living-motion.mjs';
+import {footRoll} from './gait.mjs';
 import {legPose,railPose,sampleRail,ease,sampleClip} from './motion.mjs';
 import {createIntentView} from './intent-view.mjs';
 import {createFireworks} from './fireworks.mjs';
@@ -161,7 +162,7 @@ export function createLifeView({scene,entities,parts,registry,lights,weatherSupp
    const baseGround=a.p[2]+.02*scale-.006;let ground=baseGround;const cs=Math.cos(a.yaw),sn=Math.sin(a.yaw),sx=side==='left'?-.1:.1;
    for(const dx of [-.07,.07])for(const dy of [-.14,.07]){const lx=(sx+dx)*scale,ly=(-.01+pose.footY+dy)*scale,x=a.p[0]+cs*lx-sn*ly,y=a.p[1]+sn*lx+cs*ly,ix=Math.round((x-nav.origin[0])/nav.step),iy=Math.round((y-nav.origin[1])/nav.step),n=nav.grid[`${ix},${iy}`];if(n!==undefined)ground=Math.max(ground,nav.nodes[n][2]);}
    const offset=(Math.max(0,ground-baseGround)+.010)/scale;
-   const applyLeg=pose=>{rotate(`${id}/anim_leg_${side}`,X,pose.hip);rotate(`${id}/anim_knee_${side}`,X,pose.knee);rotate(`${id}/anim_ankle_${side}`,X,pose.ankle);};
+   const applyLeg=pose=>{rotate(`${id}/anim_leg_${side}`,X,pose.hip);rotate(`${id}/anim_knee_${side}`,X,pose.knee);rotate(`${id}/anim_ankle_${side}`,X,pose.ankle+footRoll(pose.phase)*weight*Math.min(1,stride));};
    pose=legPose(distance,scale,side,weight,offset,stride);applyLeg(pose);
    const foot=parts.get(`${id}/anim_ankle_${side}`);
    if(paving&&foot&&weight>.05){foot.updateWorldMatrix(true,true);const bounds=[Infinity,-Infinity,Infinity,-Infinity];let low=Infinity;

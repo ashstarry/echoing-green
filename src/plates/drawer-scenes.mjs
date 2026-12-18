@@ -341,7 +341,9 @@ export function createDrawerScenes(drawer,track,paper){
   if(active.drops)active.drops.visible=!!wet;
   const up=pose.strips[0];
   active.root.visible=up>.001;
-  active.root.rotation.x=(1-up)*Math.PI*.46;
+  // like a pop-up page: it stands up out of the deck and sinks back into it (tipping it over its front edge let the
+  // tree tops and peaks swing out below the tray)
+  active.root.rotation.x=(1-up)*.16;active.root.scale.y=Math.max(.012,up);
   if(active.root.visible){
    const t=Math.max(0,pose.age-3.24);
    const action=pose.accent??(.5+.5*Math.cos(t*3.33));

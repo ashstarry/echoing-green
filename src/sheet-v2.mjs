@@ -1,9 +1,11 @@
+import {mourning} from './aside-choice.mjs';
 import {palettes,defaultScale,replyLines,preciseLine,skyBase,nightVariant} from './show-palettes.mjs';
 // Staging vocabulary. The event column names the existing foreground executor;
 // other channels can therefore change without accidentally selecting a rain event.
 import {explicitScene} from './explicit-scenes.mjs';
 import {explicitWeather} from './explicit-intents.mjs';
 import {plainGreeting,puppetTags} from './puppet-vocabulary.mjs';
+import {rankedAsides} from './aside-choice.mjs';
 import {scopedWish,preservationClause} from './wish-scenery.mjs';
 
 const rows = [
@@ -148,6 +150,7 @@ function resolveStaging(a,text,state,precise,source){
    if(confidence<.6)energy=down(energy,'energy');
   }
  }
+ if(!precise.length&&!guard.othersUnchanged&&!['still','impossible','noise'].includes(reading)&&show!=='sky_lanterns'&&show!=='stillness'&&asksAloft(text))show='sky_lanterns';
  if(show&&!precise.length&&!['greeting','noise'].includes(reading)){
   scale=defaultScale[show];
   if(show!=='stillness'&&(picked(a,'scale')==='town'&&prob(a,'scale')>=.5||reading==='hostile'))scale='town';
@@ -156,6 +159,7 @@ function resolveStaging(a,text,state,precise,source){
  const active=show&&!precise.length&&show!=='stillness';
  const s={source,reading,show,runnerUp,energy,mood,scale,lead,place:picked(a,'place')||shows[show]?.place||'plaza',
  imagery:nouns.filter(n=>chance(a,'image:'+n,'yes')>=.6),guard,precise,literals,confidence};
+ const aside=rankedAsides(a.aside);if(aside)s.aside=aside;
  s.literalPuppets=literalPuppets(text);s.giant=giantImage(s.imagery,text);
  const current={sky:state.day_phase||'dusk',weather:state.weather||'clear',air:state.air||'none',glow:state.light||'warm',wind:state.breeze||'gentle'};
  for(const k of Object.keys(current)){
@@ -193,12 +197,30 @@ function resolveStaging(a,text,state,precise,source){
  if(guard.lightsUnchanged){s.glow=current.glow;s.sky=current.sky;}
  return s;
 }
+// CP68: whoever names a sky lantern wants it to leave the ground, not to be carried along the street.
+export const asksAloft=text=>!/(?:不要|不想|别再?|不用|先别|停止?)[^，。！？]{0,6}(?:天灯|孔明灯|放灯)|\b(?:no|don'?t|do not|without|stop|never)\b[^,.!?]{0,24}\blanterns?\b/i.test(text)&&
+ /天灯|孔明灯|(?:纸灯|灯笼|灯|心愿|愿望)[^，。！？]{0,8}(?:飞上|飞向|飞到|飞起|升上|升起|升空|送上|送到天|放飞|飘上|飘向)|\bsky[- ]?lanterns?\b|\blanterns?\b[^,.!?]{0,30}\b(?:into the (?:sky|air|night)|to the (?:sky|moon|stars)|go(?:es|ing)? up|rise|float|fly|drift away|let go)\b|\b(?:release|let go of|send up|launch)\b[^,.!?]{0,20}\blanterns?\b/i.test(text);
+// Without the model the words for a feeling still choose a scene that feels the same; the sentence picks which of them.
+const FEELINGS=[
+ [/(?:scared|afraid|fear) of the dark|so dark|too dark|in the dark|怕黑|好黑|太黑|黑漆漆/i,['lantern_night']],
+ [/\bmoon(?:light)?\b|\bstars?\b|\buniverse\b|why (?:are we|am i) here|月亮|月色|月光|星空|宇宙|人为什么/i,['sky_lanterns','rest']],
+ [/goodbye|farewell|moving (?:away|out|abroad)|(?:have|has|had|time|going|about) to leave|(?:she|he|they|you) (?:left|moved)|last day|告别|离别|分别|要走了|搬走|离开/i,['train','sky_lanterns','paper_note']],
+ [/\b(?:forget|forgotten|grandm\w*|grandp\w*|granny|old days|used to|years ago|childhood|if only|regret\w*|wish i had|photo\w*)\b|忘不了|忘记|外婆|奶奶|爷爷|外公|小时候|以前|从前|后悔|旧照片|长大/i,['paper_note','sky_lanterns','lantern_night']],
+ [/\b(?:sad|cry\w*|heartbr\w*|broken|hurts?|upset|miserable|depress\w*|alone|empty|sorry|grief|lost (?:my|him|her))\b|难过|伤心|哭|心碎|失恋|委屈|孤独|一个人|对不起|失去/i,['reunion','tea','lantern_night']],
+ [/\b(?:anxious|worr\w*|nervous|afraid|scared|stress\w*|overwhelm\w*|pressure|exam\w*|deadline\w*|don['’]?t know|confus\w*|exhaust\w*|burn\w* out|give up)\b|焦虑|担心|紧张|害怕|压力|考试|迷茫|不知道|加班|好累|放弃|撑不住/i,['tea','rest','sky_lanterns']],
+ [/\b(?:love\w*|in love|crush|kiss\w*|darling|marry|married|wedding|anniversary|date night|hold (?:my|your) hand)\b|喜欢(?:你|他|她|上)|爱你|爱上|恋爱|结婚|婚礼|纪念日|约会|牵手|心动/i,['lantern_night','spring','reunion']],
+ [/\b(?:happy|happiest|excited|yay|hooray|amazing|wonderful|great|awesome|smil\w*|laugh\w*|won|passed|got (?:the|a|an|in|into)|finally|did it|no more (?:exams?|work|school|homework|meetings?|deadlines?)|joy|thrilled|lucky)\b|开心|高兴|快乐|太好了|太棒|成功|录取|终于|哈哈|幸福|幸运|赢了|买房/i,['bon_dance','music','market','play']]
+];
+export function localFeeling(text){
+ if(mourning(text))return ['sky_lanterns','paper_note','lantern_night'][text.length%3];
+ const row=FEELINGS.find(([re])=>re.test(text));if(!row)return null;let h=2166136261;for(const c of text.trim().toLowerCase())h=Math.imul(h^c.codePointAt(0),16777619);return row[1][(h>>>0)%row[1].length];
+}
 export function localStaging(text,state={}){
- const scene=explicitScene(text),w=explicitWeather(text);
+ const scene=asksAloft(text)?null:explicitScene(text),w=explicitWeather(text);
  // On a dropped connection keep the familiar cast and the right score.
  // A train shouldn't call rain, nor a teacup the rain for tears.
  const patterns={fireworks:/fireworks?|victory|celebrat|烟花|花火|焰火/i,far_sea:/\b(?:seas?|ocean|waves|beach|shore|harbou?r|ships?|boats?|sail|lighthouse|whales?|tide|horizon)\b|far away|faraway|somewhere far|take me away|大海|看海|海边|海浪|远方/i,sky_lanterns:/\bwish(?:es)?\b|\bhope\b|许愿|孔明灯/i,bon_dance:/danc|drum|起舞|跳舞|跳支舞|庆典/i,lantern_night:/lantern|welcome|灯笼|点灯|灯火/i,
- market:/market|stalls?|food|hungr|lunch|breakfast|bread|夜市|晚市|小吃|饿了|肚子饿|吃点什么|开饭|饭香|吃碗|吃饭了/i,
+ market:/market|stalls?|food|hungr|lunch|breakfast|bread|夜市|晚市|小吃|饿了|肚子饿|火锅|烧烤|拉面|饺子|做的(?:汤|饭|菜|面)|好吃|宵夜|\b(?:soup|noodles?|ramen|dumplings?|pizza|delicious|snacks?)\b|吃点什么|开饭|饭香|吃碗|吃饭了/i,
  shadow_play:/dragon|dream|puppet|giant|皮影|怪兽|巨龙|龙的故事/i,
  train:/\b(?:trains?|tram(?:s|way)?|railway|railroad|station|travel|goodbye)\b|电车|列车|站台|火车|末班车/i,
  paper_snow:/snow|winter|cold|雪|冬天/i,
@@ -211,14 +233,20 @@ export function localStaging(text,state={}){
  // PL5: times of day and supper have their own scenes (a keyword table; the model does this when it is reachable)
  // A time-of-day modifier must not swallow the event (e.g. 'a
  // warm night market'). Keep the explicit weather and time-of-day rules.
- const main=Object.keys(patterns).find(k=>patterns[k].test(text));
+ // 'no sky lanterns, just rain' asks for rain
+ const wanted=text.replace(/\b(?:no|without)\b(?! (?:place like|one\b|idea|matter|longer|regrets?|more (?:exams?|work|school|homework|meetings?|deadlines?)))\s+(?:[a-z]+\s+){0,2}[a-z]+/gi,' ')
+  .replace(/^(?:please )?(?:stop|cancel|end|do ?n['’]?t (?:play|start|show|launch|let|make|do)|no more)\b(?! (?:exams?|work|school|homework|meetings?|deadlines?))[^,.;!?]*/i,' ')
+  .replace(/(?:不要|不想要?|别再?|先别|不用|停止|停下|取消)(?=下|放|开|唱|弹|跳|刮|演|点|飞|吵|闹|音乐|烟花|花火|天灯|灯会|舞会|晚市|夜市)[^，。！？,.!?]*/g,' ');
+ const refused=wanted!==text&&!/[\p{L}]{2}/u.test(wanted);
+ const main=asksAloft(text)?'sky_lanterns':mourning(text)?undefined:Object.keys(patterns).find(k=>patterns[k].test(wanted));
  const time=scene||main&&!['morning','lantern_night','rest'].includes(main)?null:LOCAL_TIMES.find(([re])=>re.test(text))?.[1];
  let show=time?.show||({festival:'fireworks',lantern:'lantern_night',market:'market'})[scene?.kind]||({rain:'umbrella_bloom',snow:'paper_snow',clear:'morning'})[w?.action]||main;
- const reading=/^(?:please )?(?:stop|do nothing|turn everything off|leave (?:it|everything) (?:alone|as it is)|别动|不要动|什么都别做|停下)[。！.! ]*$/i.test(text.trim())?'still':plainGreeting(text)||/^(thanks|thank you)[!. ]*$/i.test(text.trim())?'greeting':show?'request':'noise';
- show??=noiseShow(text,state);
+ const reading=/^(?:please )?(?:stop|do nothing|turn everything off|leave (?:it|everything) (?:alone|as it is)|(?:do ?n['’]?t|do not) change (?:anything|a thing)|keep (?:it|everything) (?:as it is|like this|the same)|(?:就|都)?保持(?:现在)?(?:这样|原样|不变)|什么都不要变|别动|不要动|什么都别做|停下)[。！.! ]*$/i.test(text.trim())?'still':plainGreeting(text)||/^(thanks|thank you)[!. ]*$/i.test(text.trim())?'greeting':show?'request':refused?'request':localFeeling(text)?'feeling':'noise';
+ show??=refused?'rest':localFeeling(text)||noiseShow(text,state);
  const choices={reading,show,energy:'gentle',scale:defaultScale[show],mood:'calm',lead:'anyone_nearby',place:shows[show].place,
  only_this:/\bonly (?:this|that|the|one|a single|spin|move|light|open|close|make)\b|\b(?:nobody|nothing|no one) else\b|leave (?:everyone|everything) else/i.test(text)?'yes':'no'};
  for(const k of ['sky','weather','air','glow','wind'])choices[k]='as_is';
+ if(!['umbrella_bloom','paper_snow','fireworks','sky_lanterns','bon_dance','far_sea','morning'].includes(show)){if(/\brain(?:s|ing|y)?\b|下雨|下.{0,5}雨|雨天/i.test(wanted))choices.weather='rain';else if(/\bsnow(?:s|ing|y)?\b|下雪|下.{0,5}雪/i.test(wanted))choices.weather='snow';}
  if(time){choices.sky=time.sky;if(time.weather)choices.weather=time.weather;}
  for(const n of nouns)if(new RegExp('\\b'+n+'s?\\b','i').test(text))choices['image:'+n]='yes';
  const answers=Object.fromEntries(Object.entries(choices).map(([k,choice])=>[k,{choice,probabilities:{[choice]:1}}]));
@@ -323,7 +351,7 @@ export function stageAnswers(raw,request,fields){
  const {user_utterance:text,current}=JSON.parse(request.state);
  for(const [id,q] of Object.entries(request.questions)){
   const a=raw?.answers?.[id];
-  if(id==='image:time')continue;
+  if(id==='image:time'||id==='aside')continue; // an answer without the side stage is still a complete answer
   if(raw?.error||a?.type!=='choice'||!Object.hasOwn(q.criteria,a.choice)||Object.keys(q.criteria).some(v=>!Number.isFinite(a.probabilities?.[v])||a.probabilities[v]<0||a.probabilities[v]>1))return localStaging(text,current);
  }
  return resolveStaging(raw.answers,text,current,preciseItems(raw.answers,current,fields,text),'model');

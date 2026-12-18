@@ -1,3 +1,4 @@
+import {mood,lampHush} from '../crossing-mood.mjs';
 import {relay,district} from '../district-relay.mjs';
 // PL2: every sky on the plates. The classic machinery keeps its timing and state (day-phase weights, the show
 // grade and sky variants, overcast, house dimming and breath, light plots, glow, window on/off, lamp waves,
@@ -80,7 +81,7 @@ const RIM_GROUPS=['west','station','garden','hill'];
 const TREE_WARM=(new URLSearchParams(globalThis.location?.search||'').get('treewarm')??'1,.93,.74').split(',').map(Number);
 export const TREE_PULSE_CAP=+(new URLSearchParams(globalThis.location?.search||'').get('treecap')??1.25);
 const BREATH_REACH={tree:0,tea:3.2,win:4.5,garden:5,station:6,west:6.5,hill:7.5};
-export const BREATH_WAVE={dur:.8,spread:.2,rmax:12,dip:+(new URLSearchParams(globalThis.location?.search||"").get("breathdip")??.5),swell:.15,split:.6};
+export const BREATH_WAVE={dur:1.25,spread:.25,rmax:12,dip:+(new URLSearchParams(globalThis.location?.search||"").get("breathdip")??.3),swell:.15,split:.6};
 export function breathWave(age,d){
  if(!(age>=0))return 1;const W=BREATH_WAVE,u=(age-W.spread*Math.min(1,Math.max(0,d)/W.rmax))/W.dur;
  if(u<=0||u>=1)return 1;return u<W.split?1-W.dip*Math.sin(Math.PI*u/W.split):1+W.swell*Math.sin(Math.PI*(u-W.split)/(1-W.split));
@@ -119,7 +120,8 @@ export function createPlateSky({plates,environment,entities}){
    if(!enabled)return;stats.frames++;
    if(!ready&&stats.frames>1){for(const p of paper.values())p.ref=p.ms.map(m=>m.emissiveIntensity||1e-6);ready=true;}
    const G=environment.grade(),g=G.g||0,mix=G.mix||{golden:0,festival:0,moonlit:0};
-   const states=stateWeights(G.weights||s.dayWeights||{night:1},g?mix:{golden:0,festival:0,moonlit:0});
+   // the refined sky leaves with the show grade: it used to be dropped whole in the frame the grade reached zero
+   const states=stateWeights(G.weights||s.dayWeights||{night:1},{golden:(mix.golden||0)*g,festival:(mix.festival||0)*g,moonlit:(mix.moonlit||0)*g});
    const entries=Object.entries(states).filter(([,w])=>w>1e-6);
    // 1. presets by lighting state
    const out={};const groups=manifest.groups;
@@ -228,6 +230,12 @@ export function createPlateSky({plates,environment,entities}){
     out.sky=out.sky.map((v,i)=>v*(1+u*[-.32,.08,.36][i]));
     out.garden=out.garden.map((v,i)=>v*(1+u*[.04,.42,.78][i]));
    }
+   // CP68: visitors from the side stage (crossings.mjs) are seen because the town goes quiet for them
+   if(mood.amount>.001){
+    const a=mood.amount*(1-.6*Math.min(1,(states.day||0)+.5*(states.dawn||0)));stats.hush=+a.toFixed(3);
+    for(const k of Object.keys(out)){if(!Array.isArray(out[k])||k==='boxBG')continue;const own=k==='tree'?.86:LAMP_GROUPS.includes(k)||k==='win'?.62:k==='sky'?.50:1;out[k]=out[k].map((v,i)=>v*(1-a*own)*(k==='sky'||k==='fill'?1+(mood.tint[i]-1)*Math.min(1,a*1.4):1));}
+    if(Array.isArray(out.boxBG))out.boxBG=out.boxBG.map(v=>v*(1-.35*a));
+   }else stats.hush=0;
    if(BG_CAP)out.bgCap=BG_CAP;
    if(LIVE_CAP)out.liveCap=LIVE_CAP;
    stats.tree=+Math.max(...out.tree).toFixed(3);
@@ -251,13 +259,13 @@ export function createPlateSky({plates,environment,entities}){
     return 1+district(lampPath,zone)*.8;
    };
    plates.lamps.setMany(it=>{
-    if(it.kind==='window'){const lit=windowLit(it.index,litShare);const f=(1+((windowSky*(.16+.84*lit))-1)*g)*plotted('windows',it.world.x,it.world.z)*wave(it)*lift(it,'windows')*responseAt(it)*windowResponse(s.inputSession,s.time,it.world.x,it.world.z,it.index);return Math.round(f*128)/128;}
+    if(it.kind==='window'){const lit=windowLit(it.index,litShare);const f=(1+((windowSky*(.16+.84*lit))-1)*g)*plotted('windows',it.world.x,it.world.z)*wave(it)*lift(it,'windows')*responseAt(it)*windowResponse(s.inputSession,s.time,it.world.x,it.world.z,it.index)*lampHush(it.world.x,it.world.z);return Math.round(f*128)/128;}
     const p=paper.get(it.entity);
-    if(p&&p.ref){let r=0;p.ms.forEach((m,i)=>r=Math.max(r,(m.emissiveIntensity||0)/p.ref[i]));return Math.round(r*wave(it)*128)/128;}
+    if(p&&p.ref){let r=0;p.ms.forEach((m,i)=>r=Math.max(r,(m.emissiveIntensity||0)/p.ref[i]));return Math.round(r*wave(it)*lampHush(it.world.x,it.world.z)*128)/128;}
     const pos=[it.world.x,it.world.y,it.world.z];
     let f=(1+(lampSky*glow.lamps-1)*g)*plotted(isTree(it)?'local':'lamps',it.world.x,it.world.z)*lanternLightFactor(s,pos)*(1+.48*streetLampWave(s,zone(it)));
     if(isTree(it))f*=1+.82*(treePulse-1);else f*=lift(it,'lamps');
-    f*=wave(it)*responseAt(it);
+    f*=wave(it)*responseAt(it)*(isTree(it)?1:lampHush(it.world.x,it.world.z));
     return Math.round(f*128)/128;
    });
    // 6. weather on the paint

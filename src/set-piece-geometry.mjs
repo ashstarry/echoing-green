@@ -53,10 +53,25 @@ export function canopyGeometry(){
  }
  return painted(parts);
 }
+// A town drum that a person can stand over: a round-bellied barrel of staves, tacked hide, a tied cord, a low cradle.
+export const DRUM_SKIN=.735;
 export function drumGeometry(){
- const parts=[[new T.CylinderGeometry(.33,.30,.35,16).translate(0,1.085,0),'#944434']];
- for(const h of [.90,1.27])parts.push([new T.CylinderGeometry(.335,.335,.04,16).translate(0,h,0),'#dcc394']);
- for(const x of [-.22,.22])for(const z of [-.18,.18])parts.push([beam(vec(x,0,z),vec(x*.8,.91,z*.8),.038),'#75563b']);
+ const top=DRUM_SKIN,tall=.43,mid=top-tall/2,parts=[],N=18;
+ const girth=k=>.318+.058*(1-(2*k-1)**2);
+ for(let i=0;i<N;i++){
+  const a=2*Math.PI*(i+.04)/N,w=2*Math.PI*.92/N,pts=[];
+  for(let k=0;k<=5;k++)pts.push(new T.Vector2(girth(k/5),top-tall+tall*k/5));
+  parts.push([new T.LatheGeometry(pts,1,a,w),['#8e3527','#9c3d2b','#7f2d22'][i%3]]);
+ }
+ parts.push([new T.CylinderGeometry(.318,.318,tall-.02,18).translate(0,mid,0),'#4c1d18']);
+ for(const y of [top-.012,top-tall+.012])parts.push([new T.CylinderGeometry(.332,.332,.036,24).translate(0,y,0),'#e6d3aa']);
+ parts.push([new T.CylinderGeometry(.326,.326,.006,24).translate(0,top+.009,0),'#f1e4c6']);
+ parts.push([new T.RingGeometry(.150,.168,28).rotateX(-Math.PI/2).translate(0,top+.0145,0),'#7a3a2c']);
+ for(let i=0;i<24;i++)for(const y of [top-.052,top-tall+.052]){const a=2*Math.PI*i/24;parts.push([new T.BoxGeometry(.022,.022,.018).rotateY(a).translate(.334*Math.sin(a),y,.334*Math.cos(a)),'#d9a63f']);}
+ parts.push([new T.TorusGeometry(.379,.013,5,28).rotateX(Math.PI/2).translate(0,mid,0),'#d8b36a']);
+ // the cradle: two crossed pairs of legs and the rails the barrel rests on
+ for(const x of [-.25,.25]){parts.push([beam(vec(x,0,-.27),vec(x*.92,top-tall+.05,.17),.032),'#6d4a30'],[beam(vec(x,0,.27),vec(x*.92,top-tall+.05,-.17),.032),'#7d5738']);}
+ for(const z of [-.16,.16])parts.push([beam(vec(-.29,.235,z),vec(.29,.235,z),.026),'#8a6240']);
  return painted(parts);
 }
 // Keep view-dependent occlusion on the GLB side of the simulation boundary.

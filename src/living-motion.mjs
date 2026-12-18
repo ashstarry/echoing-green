@@ -1,6 +1,7 @@
 import {measureWalk} from './street-manners.mjs';
 import {protectedNow} from './ensemble.mjs';
 import {stableUnit} from './cadence.mjs';
+import {walkPose} from './gait.mjs';
 
 const clampYaw=x=>Math.max(-.65,Math.min(.65,Math.atan2(Math.sin(x),Math.cos(x))));
 export function prepareStep(s,a,goal,waypoint,dt,scheduled){
@@ -42,6 +43,7 @@ export function advanceMotion(s,spaces,dt=.05){
 
  for(const a of s.actors){
   measureWalk(a,dt);advanceStride(a,dt);
+  a.easedSpeed=(a.easedSpeed??0)+((a.actualSpeed||0)-(a.easedSpeed??0))*(1-Math.exp(-dt*3.2));
   const e=s.sceneEvent;
   const standing=e&&['gather','active','closing'].includes(e.phase)&&e.slots?.[a.id]===a.node&&!a.path.length&&a.mode==='idle'&&(!s.eventGuests?.[a.id]?.active||s.eventGuests[a.id].phase==='hold');
   if(!standing)a.heldPose=null;
@@ -86,9 +88,12 @@ export function motionPose(s,id,spaces){
  // Steering already limits angular speed. Delaying that yaw again during
  // anticipation made the whole body catch up in one frame at the threshold.
  const bodyYaw=a?.yaw;
+ const gait=walking?walkPose(a,stepPhase,strideWeight):null;
+ if(gait&&!other)gaze=clampYaw(gaze+gait.head);
  return {pre,holdStep:a?.holdStep||false,walking,idle,bodyYaw,headAt:a?.lookAtTime??null,stepAt:a?.firstStepAt??null,gaze,
-  weightShift:idle?.014*Math.sin(2*Math.PI*(s.time/(3+2*phase)+phase)):walking?.013*strideWeight*Math.sin(stepPhase):0,
-  dip:pre&&age>=.13?-.03*Math.sin(Math.PI*(age-.13)/.12):0,
-  sway:settle<.4?.045*Math.exp(-9*settle)*Math.sin(16*settle):0,
-  armSwing:walking&&!a.interactionLock?.115*strideWeight*Math.sin(stepPhase):0};
+  weightShift:idle?.014*Math.sin(2*Math.PI*(s.time/(3+2*phase)+phase)):gait?gait.shift:0,
+  twist:gait?.twist||0,lean:gait?.lean||0,
+  dip:pre&&age>=.13?-.03*Math.sin(Math.PI*(age-.13)/.12):gait?gait.bob:0,
+  sway:gait?gait.roll:settle<.4?.045*Math.exp(-9*settle)*Math.sin(16*settle):0,
+  armSwing:walking&&!a.interactionLock?.115*strideWeight*Math.sin(stepPhase)*(gait?.arms||1):0};
 }

@@ -14,7 +14,7 @@ import {SEA_DURATION,SEA_CUT,SEA_LOOK,SEA_LOOKOUT,seaExtras,DECK_SPOTS,deckPath,
 
 export const clip=x=>Math.max(0,Math.min(1,x));
 export const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-export const durations={sky:24,bon:29,bloom:18,shadow:18,sea:SEA_DURATION};
+export const durations={sky:31,bon:29,bloom:18,shadow:18,sea:SEA_DURATION};
 export const radii=[.46,.59,.49,.64,.52,.66,.54,.61,.48,.63];
 export const lanternSizes=Array.from({length:16},(_,i)=>.16+.013*(i%2?8+(i>>1):i>>1));
 import {puppetTags,plainGreeting} from './puppet-vocabulary.mjs';
@@ -111,11 +111,11 @@ export function makePiece(s,nav,kind,sheet,cast,layout={}){
   slots.sort((a,b)=>kind==='bloom'?a.place[0]-b.place[0]||a.place[1]-b.place[1]:rank(a)-rank(b));
   if(kind==='sky'&&slots.length){
    const holders=slots.slice();slots.length=0;
-   for(let i=0;i<14;i++)slots.push({...holders[i%holders.length],prepareAt:i<holders.length?0:1.5+4*(i-holders.length)/13+.15});
+   for(let i=0;i<14;i++)slots.push({...holders[i%holders.length],prepareAt:i<holders.length?0:1.5+6.2*(i-holders.length)/13+.15});
   }
   for(const [i,h] of slots.entries()){
    const fraction=i/Math.max(1,slots.length-1);
-   Object.assign(h,kind==='sky'?{size:1.35*lanternSizes[i],at:1.5+4*fraction,speed:1.9+.25*((i*7)%17)/16,life:16.5+2*((i*3)%13)/12}:
+   Object.assign(h,kind==='sky'?{size:1.35*lanternSizes[i],at:1.5+6.2*fraction,speed:1.9+.25*((i*7)%17)/16,life:21.5+2*((i*3)%13)/12}:
     {size:radii[i],at:1+1.6*fraction,color:i%4});
   }
  }

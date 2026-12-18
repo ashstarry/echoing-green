@@ -70,7 +70,7 @@ const staged={
 };
 export function tapeAct(q){
  if(q?.staging?.wing)return q.staging.wing;
- if(q?.accent?.sea?.variant)return q.accent.sea.variant;
+ if(q?.accent?.sea?.variant&&!q.accent.auto)return q.accent.sea.variant;
  if(['maple','rainbow','comets','stillWater'].includes(q?.moment))return q.moment;
  const kind=q?.staging?.show||q?.expectedSceneKind;
  if(q?.theatreFallback==='sky')return 'night';

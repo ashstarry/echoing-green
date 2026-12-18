@@ -1,5 +1,6 @@
 import {momentWish,glassWind} from './season-moments.mjs';
 import {BOOK,namedWings,linkedShow,everydayScene,secondaryChoice} from './wing-casting.mjs';
+import {asideFor} from './aside-choice.mjs';
 import {compileStaging,localStaging,shows} from './sheet-v2.mjs';
 
 // The small theatres share the real folding drawer, viewing places and
@@ -13,11 +14,26 @@ export const wingScores={
 };
 const stop=/不想|不要|別|别|取消|停止|不许|不用|只有|保持|除了|禁止|不下|不要再|留在原地|\b(?:no|without|not|never|stop|cancel|stay|keep|only|except|don['’]?t)\b/iu;
 const wantSomeone=/stay(?: up)? with me|keep me company|(?:不想|不愿)(?:再|只|就)?(?:一个人|独自)|(?:don['’]?t want|hate|tired of)(?: to be| being| to walk| walking)? (?:alone|by myself)/i;
+// "I can't sleep", "I'll never forget her", "特别开心", "停不下来": a feeling that happens to contain a word of refusal.
+// Those phrases are read out before anything looks for a request to stop, to stay quiet or to leave things alone.
+const feeling=new RegExp([
+ String.raw`\b(?:can['’]?t|cannot|could ?n['’]?t|can not)(?: \w+)? (?:sleep|fall asleep|wait|stop (?:smiling|laughing|crying|thinking|dreaming|dancing|singing|talking|loving|missing)\b[^,.;!?]*)`,
+ String.raw`\bi (?:do ?n['’]?t|do not|did ?n['’]?t) (?:(?:even|really) )?(?:know|care|understand|feel|think|have|believe|belong|remember|deserve|fit|expect)\b`,
+ String.raw`\bi (?:do ?n['’]?t|do not|never) want (?:(?:this|it|the|today|summer|tonight)\b[^,.;!?]{0,24}\bend\b|to (?:grow up|go home|say goodbye|lose|forget|be forgotten))`,
+ String.raw`\b(?:i|we|you|he|she|they|it)(?:['’]?(?:ll|ve|d|s|re))?(?: will| have| had| has)? never (?:forget|forgot|felt|been|thought|knew|known|seen|saw|had|got|met|give up|stop loving|said|told|came|learned)\b`,
+ String.raw`\bnever (?:been|felt|better|give up|too late|alone)\b`,
+ String.raw`\bno (?:place like|one\b|idea|longer|matter|more (?:exams?|work|school|homework|meetings?|deadlines?)|regrets?|school|work)`,
+ String.raw`\b(?:if only|the only (?:one|person|thing)|only child|not only|quiet life|sleepless|sleepy|sleepover)\b`,
+ String.raw`\b(?:(?:have|has|had|got|going|about|hard|time|want|wants|ready) to leave|(?:he|she|they|you|who|everyone|someone) (?:left|leaves?)|leave (?:home|town|work|school|the city|my job|early|tomorrow))\b`,
+ String.raw`\bdo ?n['’]?t (?:give up|worry|cry|be (?:sad|afraid|scared)|forget (?:me|us))\b`,
+ String.raw`睡不着|睡不好|睡不醒|没睡|失眠|特别|别人|别处|别墅|离别|告别|分别|道别|惜别|别(?:难过|伤心|怕|担心|放弃|灰心|哭|忘了我)|不要(?:放弃|难过|忘记我|离开我)|停不下来|忍不住|禁不住|停电|不停地?|取消了|只有(?:你|我|他|她|一个人|自己)|只要有你|安静不下来|不想(?:长大|分开|结束|回家|离开|说再见|忘记)`
+].join('|'),'giu');
+const plain=text=>String(text||'').replace(wantSomeone,' ').replace(feeling,' ');
 const together=/陪.{0,9}(?:走|散步|逛)|[一二两]个?人.{0,6}(?:并肩|一起|散步)|并肩|一起走走|散散步|walk.{0,18}(?:with|together|beside|alongside)|stroll.{0,18}(?:together|with)|side by side|company.{0,10}walk/i;
 const sea=/鲸|大海|海浪|远海|\b(?:whale|whales|ocean|sea|sailboats?)\b/i;
 export function wingFor(text,stage={}){
  const t=String(text||'');
- if(stop.test(t))return null;
+ if(stop.test(plain(t)))return null;
  const named=namedWings.find(([,pattern])=>pattern.test(t));if(named)return named[0];
  const skyTrain=/银河.{0,6}(?:火车|夜车|列车|电车|铁道)|星.{0,5}(?:铁道|列车|电车)|(?:列车|铁道|电车).{0,8}(?:夜空|星|银河|天上)|\b(?:night train|sky train|star express|star train|galaxy express|starlight express)\b/i;
  if(skyTrain.test(t)||(/train|tram|railway|locomotive/i.test(t)&&/stars?|milky way|galaxy|celestial|across the sky|clouds?/i.test(t)))return 'railsky';
@@ -49,12 +65,24 @@ function mainScene(plan,show,current){
 function duet(main,name,explicit){
  return {...main,echo:{name,explicit},resolution:{...main.resolution,drawer:name}};
 }
+// The side stage answers every wish that is not a request for less, for one thing only, or for things to stay as they are.
+const less=/安静|别吵|不要|別|别|取消|停|不许|不用|只有|只要|保持|除了|禁止|仅|晚安|睡|\b(?:no|without|never|stop|cancel|only|except|don['’]?t|keep (?:the|it|this|that|everything|things|all)|as it is|quiet|silence|silent|hush|leave|good ?night|asleep|sleep)\b/iu;
+const refuses=(text,s)=>s?.source==='model'&&s.aside?.length?/不要|別|别|取消|停|只有|保持|除了|禁止|\b(?:without|stop|cancel|only|except|don['’]?t|leave|keep (?:the|it|this|that|everything|things|all)|as it is)\b/iu.test(text):less.test(text);
 export function stageReply(plan,text,current={}){
+ const out=arrangeReply(plan,text,current),s=out?.staging;
+ if(!out||!text||['refused','keep','no_change'].includes(out.status)||s?.reading==='still'||s?.reading==='refusal'||s?.show==='stillness'||s?.precise?.length||
+    s?.guard?.othersUnchanged||s?.guard?.lightsUnchanged||s?.guard?.weatherUnchanged||out.resolution?.scopeGuard==='explicit-others-unchanged'||['shadow','sea'].includes(out.pieceKind)||s?.wing)return out;
+ if(out.echo)return {...out,echo:{...out.echo,ranked:asideFor(out,text,current,out.echo.name)}};
+ if(refuses(plain(text),s))return out;
+ const ranked=asideFor(out,text,current);
+ return ranked.length?{...out,echo:{name:ranked[0],explicit:false,auto:true,ranked}}:out;
+}
+function arrangeReply(plan,text,current={}){
  const s=plan?.staging,companyWanted=wantSomeone.test(text||'');
  if(!plan||!text||['refused','keep'].includes(plan.status)||s?.reading==='refusal'||
     s?.guard?.othersUnchanged||s?.guard?.lightsUnchanged||s?.guard?.weatherUnchanged||
     plan.resolution?.scopeGuard==='explicit-others-unchanged')return plan;
- if(stop.test(text.replace(wantSomeone,''))){
+ if(stop.test(plain(text))){
   // Only act on a clearly affirmative, separate clause. "No dancing,
   // just tea" is an invitation for tea, not an invitation to the dance.
   const clauses=text.split(/[，,。.;；!?！？]/u).map(x=>x.trim()).filter(Boolean);

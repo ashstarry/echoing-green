@@ -29,14 +29,14 @@ export function createEnsembleView(parts,entities,activities){
    const m=motionPose(s,id,activities.spaces);
    if(m&&parts.has(id+'/anim_arm_left')){
     // Rigid CP rigs keep the torso, head and arms as siblings of the legs.
-    if(!parts.has(id+'/anim_torso')&&(m.dip||m.weightShift||m.sway)){
-     const shift=new THREE.Matrix4().makeRotationZ(m.sway);shift.setPosition(m.weightShift,m.dip,0);
+    if(!parts.has(id+'/anim_torso')&&(m.dip||m.weightShift||m.sway||m.lean)){
+     const shift=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(m.lean||0,m.twist||0,m.sway,'YXZ'));shift.setPosition(m.weightShift,m.dip,0);
      for(const o of entities.get(id)?.children||[]){
       if(!o.name.endsWith('/body')&&!['head','arm_left','arm_right'].some(k=>parts.get(id+'/anim_'+k)===o))continue;
       remember(o);if(o.matrixAutoUpdate)o.applyMatrix4(shift);else{o.matrix.premultiply(shift);o.matrixWorldNeedsUpdate=true;}
      }
     }
-    for(const [name,x,y,z,dx,dy] of [['head',0,m.gaze,0,0,0],['torso',0,0,m.sway,m.weightShift,m.dip],['arm_left',m.armSwing,0,0,0,0],['arm_right',-m.armSwing,0,0,0,0]]){
+    for(const [name,x,y,z,dx,dy] of [['head',-(m.lean||0)*.45,m.gaze-(m.twist||0),-m.sway*(m.walking?.8:0),0,0],['torso',m.lean||0,m.twist||0,m.sway,m.weightShift,m.dip],['arm_left',m.armSwing,0,0,0,0],['arm_right',-m.armSwing,0,0,0,0]]){
      const joint=parts.get(id+'/anim_'+name);
      if(!joint||!(x||y||z||dx||dy))continue;
      remember(joint);offset.setFromEuler(angles.set(x,y,z));
