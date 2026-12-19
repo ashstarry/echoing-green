@@ -18,7 +18,7 @@ Serve this directory with any static HTTP server. No build step is required for 
 
 ## Editable source and project history
 
-See [development/](development/README.md) for editable code, API source, tests and authoring history up to checkpoint 54. The site at the repository root is the built snapshot of checkpoint 67 (Koyoi 2.0); the assets used by the older checkpoints are in the history before this release.
+See [development/](development/README.md) for editable code, API source, tests and authoring history up to checkpoint 70. The site at the repository root is the built snapshot of checkpoint 67 (Koyoi 2.0); the assets used by the older checkpoints are in the history before this release.
 
 ## Sources and credits
 
@@ -26,6 +26,12 @@ See [development/](development/README.md) for editable code, API source, tests a
 - Three.js and its decoder libraries retain their bundled license notices under `vendor/`.
 - Background music: the owner-provided **灯火未眠 B — game loop**, played at its original speed and pitch.
 - Town models, the music box, the opening film, scene design and behavior logic are project assets. No license grant is implied for these assets.
+
+## License
+
+The source code in this repository (JavaScript, HTML, CSS, scripts, tests and the gateway) is released under the [MIT License](LICENSE).
+
+The MIT License does not cover the creative assets: the town and character models, textures and painted plates, the music box, the opening and showcase films, the music and sound, images and the Koyoi name and logo. All rights to these are reserved. Third-party libraries under `vendor/` keep their own licenses.
 
 ## Security
 
