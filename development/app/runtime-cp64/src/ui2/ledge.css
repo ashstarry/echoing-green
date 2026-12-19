@@ -1,0 +1,481 @@
+/* Koyoi 2.0 — the music-box ledge (UI3 layout).
+   Pictures: every object takes its image from a --k2-*-image custom property. The rendered Blender sprites in
+   /public/ui2/*.webp (small set) or /public/ui2/hd/*.webp (large set) are switched on per sprite by html.k2-s-<name>
+   (and k2-h-<name> for the large set) once that image has decoded (ui2/ledge.mjs); until then the CSS/SVG
+   drawings in this folder stand in.
+   Geometry: 1 ledge unit (--k2-u) = 1/1.6 of a 10.5vw ledge, so the whole console keeps its proportions at every
+   width (the row is 15.24u wide). On tall screens the board grows (--k2-h > 1.6u) and the extra height goes below
+   the objects, where the reply slip has more room. Sizes and positions are listed in
+   outputs/koyoi-2.0-frontend/SPRITES.md. */
+:root{
+ --k2-u:calc(min(var(--k2-h),10.5vw) / 1.6);
+ --k2-extra:calc(var(--k2-h) - 1.6 * var(--k2-u));   /* board height beyond 1.6u (tall screens) */
+ /* UI6a: the box grows --k2-rise above the old top so its two ends can climb into the 3D lip (the objects stay put: the
+    rise is added to --k2-top); its top edge is then cut to the drawn lip's arc by ledge.mjs (rim.mjs). */
+ --k2-rise:calc(var(--k2-u) * .19);
+ --k2-hb:calc(var(--k2-h) + var(--k2-rise));          /* the console box's real height */
+ --k2-top:calc(var(--k2-extra) * .34 + var(--k2-rise));   /* the objects' row moves down on a tall board */
+ --k2-crank-w:calc(var(--k2-u) * .7);               /* UI6a: the column at the far left that the winding crank stands in */
+ --k2-base:1.42;                                     /* the row's baseline (window sills, horn foot), u below the lip */
+ --k2-t:calc(var(--k2-u) * 1.1);                     /* tape + slot unit: the paper is .62t = .68u (~43% of the board) */
+ --k2-band:.3;                                       /* the tape's paper band starts this many u below the lip */
+ --k2-tx:calc(var(--k2-t) * .52);                    /* UI3c: words, caret and stars start here, clear of the wheel (.09-.39t) */
+ --k2-wh:calc(var(--k2-u) * 1.43);                   /* peek-window box height (UI6a: 1.59u -> 1.43u, so the tape keeps its width beside the crank) */
+ --k2-ts:.86;                                        /* tag scale */
+ --k2-pin:.44;                                       /* tag pins, u below the lip */
+ --k2-hs:1;                                          /* horn scale */
+ --k2-rs:.64;                                        /* reply plate height scale */
+ --k2-rw:3.9;                                        /* reply plate width, u: a 43-letter reply fits on one line */
+ --k2-rfoot:max(3px,calc(var(--k2-u) * .035));       /* UI5: a thin strip of board below the slip (two lines need the room) */
+ --k2-tape-font:clamp(22px,calc(var(--k2-u) * .25),40px);   /* replaced by ledge.mjs so ~24 letters fit */
+ --k2-motion:1;
+ /* load-time drawings */
+ --k2-board-image:url("walnut.svg");
+ --k2-washi-image:url("washi.svg");
+ --k2-window-left-image:url("window-left.svg");
+ --k2-window-right-image:url("window-right.svg");
+ --k2-pin-image:url("pin.svg");
+ --k2-tag-lantern-image:url("tag-lantern.svg");
+ --k2-tag-firework-image:url("tag-firework.svg");
+ --k2-tag-snow-image:url("tag-snow.svg");
+ --k2-tag-bowl-image:url("tag-bowl.svg");
+ --k2-tape-image:url("washi.svg");
+ --k2-tape-deckle-image:url("deckle.svg");
+ --k2-tape-curl-image:url("taper.svg");
+ --k2-slot-image:url("slot.svg");
+ --k2-horn-image:url("horn.svg");
+ --k2-rack-image:url("rack.svg");
+ --k2-reply-image:url("reply-plate.svg");
+ --k2-slip-image:url("washi.svg");
+ --k2-punch-image:url("punch.svg");
+ --k2-fibre-image:url("fibre.svg");
+ --k2-torn-image:url("torn.svg");
+ /* UI6b: the winding crank, the modeller's renders (box-v1 manifest "crank": both sprites cover the 0.9 x 1.4 unit
+    space; the arm turns about the boss centre, pivot (180,280) of 360x560 = 50% 50%). Copied by
+    scripts/sync-box-layers.mjs; the screen's pixel density picks the pair (one fetch, no stand-in). */
+ --k2-crank-boss-image:image-set(url("../../ui2/crank-boss.webp") 1x,url("../../ui2/hd/crank-boss.webp") 2x);
+ --k2-crank-arm-image:image-set(url("../../ui2/crank-arm.webp") 1x,url("../../ui2/hd/crank-arm.webp") 2x);
+ --k2-crank-pivot:50% 50%;
+}
+/* rendered sprites, enabled one by one as they decode (ledge.mjs). Two sets of the same renders: the small set
+   (public/ui2/*.webp, 200 px per manifest unit) and the large set (public/ui2/hd/*.webp, 400 px per unit). ledge.mjs
+   loads only the set the screen needs (the large one once a sprite would be drawn above 1:1 in device pixels), so
+   k2-s-* (small) and k2-h-* (large) classes; a large sprite wins once it has decoded. */
+html.k2-s-board{--k2-board-image:url("../../ui2/board.webp")}
+html.k2-s-window-left{--k2-window-left-image:url("../../ui2/window-left.webp")}
+html.k2-s-window-right{--k2-window-right-image:url("../../ui2/window-right.webp")}
+html.k2-s-tag-lantern{--k2-tag-lantern-image:url("../../ui2/tag-lantern.webp")}
+html.k2-s-tag-firework{--k2-tag-firework-image:url("../../ui2/tag-firework.webp")}
+html.k2-s-tag-snow{--k2-tag-snow-image:url("../../ui2/tag-snow.webp")}
+html.k2-s-tag-bowl{--k2-tag-bowl-image:url("../../ui2/tag-bowl.webp")}
+html.k2-s-slot{--k2-slot-image:url("../../ui2/slot.webp");--k2-slot-lip-image:url("../../ui2/slot-lip.webp")}
+html.k2-s-loading-slot{--k2-loading-slot-image:url("../../ui2/loading-slot.webp")}
+html.k2-s-slot-feeding{--k2-slot-feeding-image:url("../../ui2/slot-feeding.webp")}
+html.k2-s-horn{--k2-horn-image:url("../../ui2/horn.webp")}
+html.k2-s-rack{--k2-rack-image:url("../../ui2/rack.webp")}
+html.k2-s-slip-plate-long{--k2-reply-image:url("../../ui2/slip-plate-long.webp")}
+html.k2-s-tape{--k2-tape-left-image:url("../../ui2/tape-left.webp");--k2-tape-mid-image:url("../../ui2/tape-mid.webp")}
+html.k2-h-board{--k2-board-image:url("../../ui2/hd/board.webp")}
+html.k2-h-window-left{--k2-window-left-image:url("../../ui2/hd/window-left.webp")}
+html.k2-h-window-right{--k2-window-right-image:url("../../ui2/hd/window-right.webp")}
+html.k2-h-tag-lantern{--k2-tag-lantern-image:url("../../ui2/hd/tag-lantern.webp")}
+html.k2-h-tag-firework{--k2-tag-firework-image:url("../../ui2/hd/tag-firework.webp")}
+html.k2-h-tag-snow{--k2-tag-snow-image:url("../../ui2/hd/tag-snow.webp")}
+html.k2-h-tag-bowl{--k2-tag-bowl-image:url("../../ui2/hd/tag-bowl.webp")}
+html.k2-h-slot{--k2-slot-image:url("../../ui2/hd/slot.webp");--k2-slot-lip-image:url("../../ui2/hd/slot-lip.webp")}
+html.k2-h-loading-slot{--k2-loading-slot-image:url("../../ui2/hd/loading-slot.webp")}
+html.k2-h-slot-feeding{--k2-slot-feeding-image:url("../../ui2/hd/slot-feeding.webp")}
+html.k2-h-horn{--k2-horn-image:url("../../ui2/hd/horn.webp")}
+html.k2-h-rack{--k2-rack-image:url("../../ui2/hd/rack.webp")}
+html.k2-h-slip-plate-long{--k2-reply-image:url("../../ui2/hd/slip-plate-long.webp")}
+html.k2-h-tape{--k2-tape-left-image:url("../../ui2/hd/tape-left.webp");--k2-tape-mid-image:url("../../ui2/hd/tape-mid.webp")}
+
+.k2-drawer,.k2-phone__card{background-image:var(--k2-washi-image);background-size:180px}
+
+/* ---------- the board ----------
+   The walnut lives on ::before so it can be graded (richer, a little lighter than the raw render) without
+   touching the objects. ::after draws the lip: a soft warm highlight on its edge and a shadow just under it. */
+.k2-ledge{position:fixed;z-index:4;left:0;right:0;bottom:0;height:var(--k2-hb);display:flex;align-items:stretch;justify-content:space-between;padding:0;
+ user-select:none;-webkit-user-select:none;isolation:isolate}
+/* UI6a: ONE box. The walnut board is cut to the drawn lip's arc (clip-path from ledge.mjs) and, in the two corners
+   where the real 3D wall shows above it, fades into that wall over --k2-feather (mask), toned to the wall's own colour
+   (--k2-tone-*: a multiply and a screen layer that are neutral in the middle). The rendered board's own straight
+   moulding (the top 10.6% of board.webp) is drawn above the box and never seen: the lip is the rim's (.k2-rim). */
+.k2-board{
+ -webkit-mask:linear-gradient(180deg,#0000 0,#0000004d calc(var(--k2-feather,0px) * .3),#000000c0 calc(var(--k2-feather,0px) * .62),#000 var(--k2-feather,0px)),linear-gradient(90deg,#000 calc(var(--k2-sl,-999px) - 24px),#0000 var(--k2-sl,-999px),#0000 calc(var(--k2-j1,-999px) - var(--k2-jr,40px)),#000 var(--k2-j1,-999px),#000 var(--k2-j2,99999px),#0000 calc(var(--k2-j2,99999px) + var(--k2-jr,40px)),#0000 var(--k2-sr,99999px),#000 calc(var(--k2-sr,99999px) + 24px));
+ mask:linear-gradient(180deg,#0000 0,#0000004d calc(var(--k2-feather,0px) * .3),#000000c0 calc(var(--k2-feather,0px) * .62),#000 var(--k2-feather,0px)),linear-gradient(90deg,#000 calc(var(--k2-sl,-999px) - 24px),#0000 var(--k2-sl,-999px),#0000 calc(var(--k2-j1,-999px) - var(--k2-jr,40px)),#000 var(--k2-j1,-999px),#000 var(--k2-j2,99999px),#0000 calc(var(--k2-j2,99999px) + var(--k2-jr,40px)),#0000 var(--k2-sr,99999px),#000 calc(var(--k2-sr,99999px) + 24px))}
+.k2-board{position:absolute;inset:0;z-index:-2;pointer-events:none;clip-path:var(--k2-board-clip,none);
+ background:var(--k2-board-image) center bottom/2400px auto repeat-x,var(--k2-walnut);filter:brightness(1.1) saturate(1.22) contrast(1.04)}
+html.k2-s-board .k2-board{background:var(--k2-board-image) center bottom/auto calc(var(--k2-hb) * 1.127) no-repeat,var(--k2-walnut);filter:none}
+.k2-board::before,.k2-board::after{content:"";position:absolute;inset:0;pointer-events:none}
+.k2-board::before{z-index:0;mix-blend-mode:multiply;background:linear-gradient(90deg,var(--k2-tone-ml,#fff) 0,var(--k2-tone-ml,#fff) calc(var(--k2-j1,0px) - var(--k2-jr,40px)),#fff calc(var(--k2-j1,0px) + var(--k2-jt,160px)),#fff calc(var(--k2-j2,100%) - var(--k2-jt,160px)),var(--k2-tone-mr,#fff) calc(var(--k2-j2,100%) + var(--k2-jr,40px)),var(--k2-tone-mr,#fff) 100%)}
+.k2-board::after{z-index:1;mix-blend-mode:screen;background:linear-gradient(90deg,var(--k2-tone-sl,#000) 0,var(--k2-tone-sl,#000) calc(var(--k2-j1,0px) - var(--k2-jr,40px)),#000 calc(var(--k2-j1,0px) + var(--k2-jt,160px)),#000 calc(var(--k2-j2,100%) - var(--k2-jt,160px)),var(--k2-tone-sr,#000) calc(var(--k2-j2,100%) + var(--k2-jr,40px)),var(--k2-tone-sr,#000) 100%)}
+/* In the corners' fade band the room tint layers (below) are not drawn (blending them with the half-transparent board
+   would wash the band out), so the board there is toned straight to the wall's colour: a second multiply/screen pair
+   that takes the room-compensated tone back to the wall's own (--k2-band-*), only above --k2-feather and outside the
+   junctions, exactly where the room layers' clip leaves off. */
+.k2-board__band{position:absolute;z-index:2;left:0;right:0;top:0;height:var(--k2-feather,0px);pointer-events:none}
+.k2-board__band--m{mix-blend-mode:multiply;background:linear-gradient(var(--k2-band-ml,#fff),var(--k2-band-ml,#fff)) left top/var(--k2-j1,0px) 100% no-repeat,linear-gradient(var(--k2-band-mr,#fff),var(--k2-band-mr,#fff)) right top/calc(100% - var(--k2-j2,100%)) 100% no-repeat,#fff}
+.k2-board__band--s{z-index:3;mix-blend-mode:screen;background:linear-gradient(var(--k2-band-sl,#000),var(--k2-band-sl,#000)) left top/var(--k2-j1,0px) 100% no-repeat,linear-gradient(var(--k2-band-sr,#000),var(--k2-band-sr,#000)) right top/calc(100% - var(--k2-j2,100%)) 100% no-repeat,#000}
+/* Corners: the board fades into the box's wall only where the wall is behind it, between each junction and the
+   box's silhouette (--k2-sl, --k2-sr); beyond a silhouette (the far-sea glide moves the box aside) the board's edge is
+   crisp again and carries a plain straight moulding (.k2-rim tails). */
+/* the lip itself: bands of the moulding drawn along the arc (ledge.mjs), coloured from the 3D lip beside each junction */
+.k2-rim{position:absolute;z-index:-1;left:0;top:calc(-1 * var(--k2-rim-above,160px));width:100%;height:calc(var(--k2-rim-above,160px) + var(--k2-rim-below,80px));overflow:visible;pointer-events:none;transition:opacity 220ms ease-out}
+.k2-rim.is-swapping{opacity:0;transition:none}
+.k2-ledge__center{position:relative;flex:1 1 auto;min-width:0;display:flex;align-items:stretch;justify-content:flex-start}
+
+/* UI3c: the room's light on the console (html[data-sky], style.css). A multiply over every ledge object, so it
+   can only darken a little; the horn's bell above the lip gets the same tint on its own (.k2-horn__img::after). */
+.k2-ledge__room{position:absolute;inset:0;z-index:4;pointer-events:none;clip-path:var(--k2-under-clip,none);background-color:var(--k2-room);mix-blend-mode:multiply;transition:background-color var(--k2-sky-ease)}
+/* UI4: under the pale skies (dawn, day, dusk) the town's colour is soft, so the warm v2 console is drawn a little
+   paler in colour too (a saturation blend with grey at --k2-desat; same luminosity, so brightness is unchanged). */
+.k2-ledge__air{position:absolute;inset:0;z-index:4;pointer-events:none;clip-path:var(--k2-under-clip,none);background:#808080;mix-blend-mode:saturation;opacity:var(--k2-desat,0);transition:opacity var(--k2-sky-ease)}
+
+/* thin brass loading line along the lip */
+.k2-progress{display:none}
+.k2-progress span{display:block;height:100%;transform-origin:0 50%;transform:scaleX(var(--k2-p,.03));background:linear-gradient(90deg,#7a5418,#d9b56a 45%,#e9cd8c 70%,#b88a3f);transition:transform 420ms var(--k2-ease)}
+html.k2-live .k2-progress{opacity:0}
+
+/* ---------- peek windows (decorative, aria-hidden) ----------
+   window-*.webp: 1248x680 (large set) with the arch at 60..1188 x 60..620, i.e. 4.8%..95.2% across and 8.8%..91.2%
+   down. The box is --k2-wh tall (1.59u) so the arch is 1.31u = 82% of the board; its sill sits on the row's
+   baseline and its outer edge .12u from the screen edge. UI4: drawn as rendered (the v2 interiors are lit in the
+   render; UI3b's interior lift is gone). */
+.k2-window{cursor:pointer;-webkit-tap-highlight-color:transparent;--k2-ww:calc(var(--k2-wh) * 1248 / 680);position:relative;flex:0 0 var(--k2-ww);align-self:flex-end;height:var(--k2-wh);
+ margin-bottom:calc(var(--k2-hb) - var(--k2-top) - var(--k2-u) * var(--k2-base) - var(--k2-wh) * .088);
+ background:var(--k2-window-left-image) center bottom/100% 100% no-repeat}
+.k2-window--left{margin-left:calc(var(--k2-crank-w) + var(--k2-u) * .02 - var(--k2-ww) * .048)}
+.k2-window--right{background-image:var(--k2-window-right-image);margin-right:calc(var(--k2-u) * .08 - var(--k2-ww) * .048)}
+/* small life: on a sent sentence a sheen runs once along the comb's teeth (as if the fork had just rung them;
+   UI4: the v2 window shows a hand with a tuning fork over the comb), and the three paper figures bob */
+.k2-window__life{position:absolute;pointer-events:none;opacity:0}
+.k2-window--left .k2-window__life{left:36%;right:11%;top:46%;height:42%;border-radius:30%/50%;
+ background:linear-gradient(90deg,transparent 0,#fff2c400 30%,#fff2c470 50%,#fff2c400 70%,transparent 100%) -100% 0/60% 100% no-repeat;mix-blend-mode:soft-light}
+/* the figures' band is a copy of the same picture, stretched a hair upward from the sill (no seam can open) */
+.k2-window--right .k2-window__life{inset:0;background:var(--k2-window-right-image) center bottom/100% 100% no-repeat;clip-path:inset(28% 5% 9% 5%);transform-origin:50% 91%;
+ -webkit-mask:linear-gradient(180deg,transparent 28%,#000 40%);mask:linear-gradient(180deg,transparent 28%,#000 40%)}
+.k2-ledge.is-playing .k2-window--left .k2-window__life{animation:k2-sheen calc(1100ms * var(--k2-motion)) ease-in-out 1}
+.k2-ledge.is-playing .k2-window--right .k2-window__life{animation:k2-bob calc(900ms * var(--k2-motion)) cubic-bezier(.3,.6,.3,1) 1}
+@keyframes k2-sheen{0%{opacity:1;background-position:-100% 0}100%{opacity:1;background-position:250% 0}}
+@keyframes k2-bob{0%,100%{opacity:1;transform:none}35%{opacity:1;transform:scaleY(1.045)}65%{opacity:1;transform:scaleY(.992)}}
+
+
+/* ---------- UI6a: the opening ----------
+   A first visit (html.k2-opening, set by the page's head script) starts on the whole box with the console below the
+   page; it rises (transform only) over the push-in's last second and lands with it (ledge.mjs pushIn). */
+html.k2-opening .k2-ledge{transform:translateY(calc(100% + var(--k2-rim-above,160px)))}
+html.k2-rising .k2-ledge{transition:transform var(--k2-rise-ms,1000ms) cubic-bezier(.18,.6,.22,1) var(--k2-rise-delay,600ms)}
+@media (prefers-reduced-motion:reduce){html.k2-opening .k2-ledge{transform:none}}
+
+/* ---------- UI6a: the winding crank at the far left (as in the approved pictures) ----------
+   A brass boss on the wood and an arm with a turned handle, each a sprite on the same 0.9 x 1.4 unit canvas; the arm
+   turns about --k2-crank-pivot. Rest: the arm hangs a little forward, like the 3D crank on the body's wall. UI6b: a
+   click, a drag or Enter/Space winds the page down into the box (or back up); the arm turns once per trip with the
+   travel (box-way.mjs). The peek windows are the other door in. */
+.k2-crank{--k2-crank-rest:24deg;position:absolute;z-index:3;cursor:pointer;left:calc(var(--k2-u) * -.1);top:calc(var(--k2-top) + var(--k2-u) * .1);width:calc(var(--k2-u) * .9);height:calc(var(--k2-u) * 1.4);padding:0;border:0;background:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.k2-crank__boss,.k2-crank__arm{position:absolute;inset:0;pointer-events:none;background:var(--k2-crank-boss-image) center/100% 100% no-repeat}
+.k2-crank__arm{background-image:var(--k2-crank-arm-image);transform-origin:var(--k2-crank-pivot);transform:rotate(var(--k2-crank-rest))}
+.k2-crank:focus-visible{outline:none}
+.k2-crank:focus-visible .k2-crank__boss::after{content:"";position:absolute;left:22%;top:32%;width:56%;height:36%;border:2px solid #e2b866;border-radius:50%}
+.k2-crank:hover .k2-crank__arm,.k2-crank:focus-visible .k2-crank__arm{filter:brightness(1.06)}
+
+/* ---------- ema tags: sprite includes pin, cord and card; it sways about the pin ----------
+   tag-*.webp: the pin's top is .15u below the sprite's top (all four), card .5u wide of .82u. Cards step .5u apart
+   at scale --k2-ts; the pins sit --k2-pin below the lip so the longest card ends just above the baseline. */
+.k2-tags{display:flex;align-self:stretch;flex:0 0 auto;margin-left:calc(var(--k2-u) * (.1 - .14 * var(--k2-ts)))}
+.k2-tag{--i:0;--th:1.145;--img:var(--k2-tag-lantern-image);position:relative;flex:0 0 calc(var(--k2-u) * .82 * var(--k2-ts));min-width:44px;height:100%;margin-right:calc(var(--k2-u) * (.47 - .82 * var(--k2-ts)));padding:0;border:0;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.k2-tag:last-child{margin-right:0}
+.k2-tag:nth-child(2){--i:1;--th:1.225;--img:var(--k2-tag-firework-image)}
+.k2-tag:nth-child(3){--i:2;--th:1.105;--img:var(--k2-tag-snow-image)}
+.k2-tag:nth-child(4){--i:3;--th:1.185;--img:var(--k2-tag-bowl-image)}
+.k2-tag__swing{position:absolute;left:0;right:0;top:calc(var(--k2-top) + var(--k2-u) * (var(--k2-pin) - .15 * var(--k2-ts)));height:calc(var(--k2-u) * var(--th) * var(--k2-ts));transform-origin:50% calc(var(--k2-u) * .2 * var(--k2-ts))}
+.k2-tag__img{position:absolute;inset:0;background:var(--img) center/100% 100% no-repeat}
+/* load-time drawing of the same tag (pin, cord, card) inside the sprite box */
+.k2-tag__pin{position:absolute;left:50%;top:calc(var(--k2-u) * .1);width:calc(var(--k2-u) * .2);height:calc(var(--k2-u) * .25);transform:translateX(-50%);background:var(--k2-pin-image) center/contain no-repeat}
+.k2-tag__cord{position:absolute;left:50%;top:calc(var(--k2-u) * .3);width:2.4px;height:calc(var(--k2-u) * .2);margin-left:-1.2px;border-radius:2px;background:repeating-linear-gradient(160deg,#d24a3c 0 2px,#8e2219 2px 3.4px)}
+.k2-tag__card{position:absolute;left:50%;bottom:calc(var(--k2-u) * .12);width:calc(var(--k2-u) * .55);height:calc(var(--k2-u) * .7);transform:translateX(-50%);background:var(--k2-tag-lantern-image) center/contain no-repeat}
+.k2-tag:nth-child(2) .k2-tag__card{background-image:var(--k2-tag-firework-image)}.k2-tag:nth-child(3) .k2-tag__card{background-image:var(--k2-tag-snow-image)}.k2-tag:nth-child(4) .k2-tag__card{background-image:var(--k2-tag-bowl-image)}
+.k2-tag__img{display:none}
+html.k2-s-tag-lantern .k2-tag--lantern .k2-tag__img,html.k2-s-tag-firework .k2-tag--firework .k2-tag__img,html.k2-s-tag-snow .k2-tag--snow .k2-tag__img,html.k2-s-tag-bowl .k2-tag--bowl .k2-tag__img{display:block}
+html.k2-s-tag-lantern .k2-tag--lantern :is(.k2-tag__pin,.k2-tag__cord,.k2-tag__card),html.k2-s-tag-firework .k2-tag--firework :is(.k2-tag__pin,.k2-tag__cord,.k2-tag__card),html.k2-s-tag-snow .k2-tag--snow :is(.k2-tag__pin,.k2-tag__cord,.k2-tag__card),html.k2-s-tag-bowl .k2-tag--bowl :is(.k2-tag__pin,.k2-tag__cord,.k2-tag__card){display:none}
+.k2-tag:hover:not(:disabled) .k2-tag__swing,.k2-tag:focus-visible .k2-tag__swing{animation:k2-sway 1.7s ease-in-out infinite}
+.k2-tags.is-inviting .k2-tag .k2-tag__swing{animation:k2-sway 1.15s ease-in-out calc(var(--i) * 150ms) 1 both}
+.k2-tag:disabled{cursor:default}
+.k2-tag:disabled .k2-tag__swing{filter:saturate(.8) brightness(.85)}
+.k2-tag:focus-visible{outline:none}
+.k2-tag:focus-visible .k2-tag__swing::after{content:"";position:absolute;left:18%;right:18%;top:32%;bottom:10%;border:2px solid #e2b866;border-radius:5px}
+.k2-tag.is-dragging{cursor:grabbing}
+@keyframes k2-sway{0%{transform:rotate(0)}28%{transform:rotate(3.2deg)}72%{transform:rotate(-2.6deg)}100%{transform:rotate(0)}}
+
+/* ---------- UI5b: the paper's own light under each sky ----------
+   The room's tint (.k2-ledge__room, a multiply over the whole console) turns cream paper grey-lavender under the cool
+   night skies. The washi keeps the lamplight it sits in instead: its pieces (tape, end piece, slip) multiply by
+   --k2-pw and then soft-light --k2-pl (two flat colour layers under the paper's own alpha; soft-light keeps the shadows black), before the room's tint: at
+   night the paper stays warm and readable; by day it is held a little below white so it never glows. Registered so
+   each piece eases with the room's tint (only while the sky changes; nothing runs at rest). */
+@property --k2-pw{syntax:"<color>";inherits:true;initial-value:#fff}
+@property --k2-pl{syntax:"<color>";inherits:true;initial-value:#808080}
+html[data-sky=night]{--k2-pw:#ffe4c6;--k2-pl:#eaa864}
+html[data-sky=moonlit]{--k2-pw:#ffdcb8;--k2-pl:#f0a462}
+html[data-sky=day]{--k2-pw:#f3ece2}
+html[data-sky=dawn]{--k2-pw:#fff7ee}
+:is(.k2-tape__left,.k2-tape__mid,.k2-tape__end,.k2-slip){transition:--k2-pw var(--k2-sky-ease),--k2-pl var(--k2-sky-ease)}
+
+/* ---------- tape (the input) feeding the slot ----------
+   UI5b, sprite mode: ONE sheet of washi runs from the tape's rounded left end, along the taper and under the slot's lip
+   into the mouth. It is the moving strip: tape-left + stretched tape-mid + the paper of slot-feeding itself
+   (.k2-tape__end, drawn from sf x 120 to its cut end and cut to the sheet's own outline, feed-sheet.svg). The track
+   holds the strip inside the paper's fixed outline (feed-paper.svg; both traced from that render by trace-paper.mjs in the QA scripts): when it slides right on a send,
+   its words and stars follow the taper's narrowing edges and pass under slot-lip (drawn above the paper) into the dark
+   of the mouth; nothing is left behind. Under the paper: slot.webp (the plate) and, at rest, slot-feeding with its
+   paper cut out (feed-plate.svg), which carries the paper's own shadows on the board and the brass; those fade while
+   the sheet is away. A fresh sheet is fed back in from the left, its cut leader threading the taper into the mouth.
+   Geometry (t units): slot-feeding spans the form's last 4.64t; the tape box ends .4t from the form's right (sf x 1696,
+   past the paper's cut end at 1679), so --k2-te = 1.9t is the part of the box beyond the flat paper (the words stop
+   where they stopped before, 2.4t from the form's right). The slot box's paper band starts .21t below its top; the
+   tape box's .145t below its top. */
+.k2-tapeform{--k2-slot-top:calc(var(--k2-top) + var(--k2-u) * var(--k2-band) - var(--k2-t) * .21);--k2-te:0px;position:relative;isolation:isolate;flex:1 1 auto;min-width:calc(var(--k2-u) * 5.2);align-self:stretch;margin:0 0 0 calc(var(--k2-u) * .04)}
+html.k2-s-tape.k2-s-slot-feeding .k2-tapeform{--k2-te:calc(var(--k2-t) * 1.9);
+ --k2-sf-at:right calc(var(--k2-t) * -.4) top calc(var(--k2-t) * -.065);--k2-sf-size:calc(var(--k2-t) * 4.64) calc(var(--k2-t) * 1.04)}
+.k2-tape{position:absolute;z-index:2;left:0;right:calc(var(--k2-t) * .9);top:calc(var(--k2-slot-top) + var(--k2-t) * .065);height:calc(var(--k2-t) * .9)}
+html.k2-s-tape.k2-s-slot-feeding .k2-tape{right:calc(var(--k2-t) * .4)}
+.k2-tape__track{position:absolute;left:0;right:0;top:calc(var(--k2-t) * .145);height:calc(var(--k2-t) * .61);overflow:hidden;
+ -webkit-mask:linear-gradient(#000,#000) left/calc(100% - var(--k2-t) * .7 + 1px) 100% no-repeat,var(--k2-tape-curl-image) right/calc(var(--k2-t) * .7) 100% no-repeat;
+ mask:linear-gradient(#000,#000) left/calc(100% - var(--k2-t) * .7 + 1px) 100% no-repeat,var(--k2-tape-curl-image) right/calc(var(--k2-t) * .7) 100% no-repeat}
+/* the fixed outline: everything up to sf x 208 (flat paper and its shadow on the board), then the paper's outline */
+html.k2-s-tape.k2-s-slot-feeding .k2-tape__track{top:0;height:100%;
+ -webkit-mask:linear-gradient(#000,#000) left/calc(100% - var(--k2-t) * 3.72) 100% no-repeat,url("feed-paper.svg") var(--k2-sf-at)/var(--k2-sf-size) no-repeat;
+ mask:linear-gradient(#000,#000) left/calc(100% - var(--k2-t) * 3.72) 100% no-repeat,url("feed-paper.svg") var(--k2-sf-at)/var(--k2-sf-size) no-repeat}
+.k2-tape__strip{position:absolute;inset:0;cursor:text;
+ background:linear-gradient(180deg,#fffaf2 0,#fff6e400 22%,#00000000 68%,#6a40182e 100%),var(--k2-tape-image) 0 0/220px,#efe2c2;
+ -webkit-mask:var(--k2-tape-deckle-image) left/16px 100% no-repeat,linear-gradient(#000,#000) right/calc(100% - 15px) 100% no-repeat;
+ mask:var(--k2-tape-deckle-image) left/16px 100% no-repeat,linear-gradient(#000,#000) right/calc(100% - 15px) 100% no-repeat;
+ transform:translateX(0);transition:transform calc(420ms * var(--k2-motion)) cubic-bezier(.2,.7,.25,1)}
+html.k2-s-tape.k2-s-slot-feeding .k2-tape__strip{background:none;-webkit-mask:none;mask:none}
+.k2-tape__mid,.k2-tape__left,.k2-tape__end{display:none;position:absolute;top:0;bottom:0;pointer-events:none}
+html.k2-s-tape.k2-s-slot-feeding :is(.k2-tape__mid,.k2-tape__left,.k2-tape__end){display:block}
+/* The renders are drawn as rendered: the modeller's warm cream washi (about rgb 227/209/184 on all three pieces) with
+   its own kozo fibres, rolled and lit top rim, and soft deckled left end; no grade, no fibre overlay (UI5b). */
+/* tape-mid: its paper spans 28..427 of 456 px, so 114.3% / 49.1% puts only the paper inside the box. In sprite mode it
+   runs on under the end piece to sf x 208 and fades out over its last .12t there (the end piece is opaque from sf 160
+   on, so only tape-mid's own shadow on the board fades, into slot-feeding's). */
+.k2-tape__mid{left:calc(var(--k2-t) * .7);right:calc(var(--k2-t) * -.3);background:var(--k2-tape-mid-image) 49.1% 0/114.3% 100% no-repeat}
+html.k2-s-tape.k2-s-slot-feeding .k2-tape__mid{right:calc(var(--k2-t) * 3.72);-webkit-mask:linear-gradient(90deg,#000 calc(100% - var(--k2-t) * .12),#0000);mask:linear-gradient(90deg,#000 calc(100% - var(--k2-t) * .12),#0000)}
+.k2-tape__left{left:0;width:calc(var(--k2-t) * .855);background:var(--k2-tape-left-image) 0 0/calc(var(--k2-t) * 1) 100% no-repeat}
+/* the sky's paper light on these two pieces: two overlays cut to the paper alone (tape-mid's paper band is 15.8..84.2% of
+   its height; tape-left's outline is traced, tape-left-paper.svg), so the rendered shadows on the board stay as they are */
+:is(.k2-tape__left,.k2-tape__mid)::before,:is(.k2-tape__left,.k2-tape__mid)::after{content:"";position:absolute;left:0;right:0;top:15.8%;bottom:15.8%;pointer-events:none}
+:is(.k2-tape__left,.k2-tape__mid)::before{background:var(--k2-pw);mix-blend-mode:multiply}
+:is(.k2-tape__left,.k2-tape__mid)::after{background:var(--k2-pl);mix-blend-mode:soft-light}
+.k2-tape__left::before,.k2-tape__left::after{top:0;bottom:0;-webkit-mask:url("tape-left-paper.svg") 0 0/calc(var(--k2-t) * 1) 100% no-repeat;mask:url("tape-left-paper.svg") 0 0/calc(var(--k2-t) * 1) 100% no-repeat}
+/* the end piece: slot-feeding's own paper from sf x 120 (fading in over .1t onto tape-mid) to its cut end, cut to the
+   sheet's own outline (feed-sheet.svg: no brass of the lip comes along when a fresh leader is fed back in) */
+.k2-tape__end{right:0;width:calc(var(--k2-t) * 3.94);background:linear-gradient(var(--k2-pl),var(--k2-pl)),linear-gradient(var(--k2-pw),var(--k2-pw)),var(--k2-slot-feeding-image,none) var(--k2-sf-at)/var(--k2-sf-size) no-repeat;background-blend-mode:soft-light,multiply,normal;
+ -webkit-mask:linear-gradient(90deg,#0000,#000 calc(var(--k2-t) * .1)),url("feed-sheet.svg") var(--k2-sf-at)/var(--k2-sf-size) no-repeat;-webkit-mask-composite:source-in;
+ mask:linear-gradient(90deg,#0000,#000 calc(var(--k2-t) * .1)),url("feed-sheet.svg") var(--k2-sf-at)/var(--k2-sf-size) no-repeat;mask-composite:intersect}
+/* the send: the whole sheet slides into the slot, steady at first so the words can be seen running along the taper,
+   then quickening as the mouth takes it */
+.k2-tape.is-in .k2-tape__strip{transform:translateX(104%);transition:transform calc(640ms * var(--k2-motion)) cubic-bezier(.42,0,.72,.5)}
+/* a fresh tape end is fed back in from the left, from the roll */
+.k2-tape.is-fresh .k2-tape__strip{transform:translateX(-102%);transition:none}
+.k2-tapeform.is-locked .k2-tape__strip{filter:saturate(.88) brightness(.93)}
+.k2-tape__shade{position:absolute;top:0;bottom:0;right:0;width:calc(var(--k2-t) * .7);pointer-events:none;background:linear-gradient(90deg,transparent 0,#3b200c24 45%,#2a160a80 100%)}
+html.k2-s-tape.k2-s-slot-feeding .k2-tape__shade{display:none}
+/* the words: dark-brown serif with generous spacing on the paper band (.145t..755t of the .9t box); the punched
+   stars run along the lower part of the band. */
+.k2-tape__input,.k2-tape__hint{position:absolute;z-index:2;left:var(--k2-tx);right:calc(var(--k2-t) * .1 + var(--k2-te,0px));top:calc(var(--k2-t) * .19);height:calc(var(--k2-t) * .34);padding:0;margin:0;border:0;background:transparent;color:#2f1b0e;
+ font-family:var(--k2-serif);font-weight:var(--k2-tape-weight);font-variation-settings:var(--k2-text-vs);font-size:var(--k2-tape-font);line-height:calc(var(--k2-t) * .34);letter-spacing:var(--k2-tape-track);word-spacing:var(--k2-tape-ws);
+ font-kerning:normal;font-variant-numeric:oldstyle-nums;font-synthesis:none}
+/* UI5: ink printed into the washi: warm sepia-black (never pure black), multiplied into the paper so its fibres show
+   through the strokes, with a hair of ink spread and the faint light lip of a pressed impression. The system caret is
+   hidden: .k2-tape__caret draws a small brass one (ledge.mjs places it). */
+.k2-tape__input{caret-color:transparent;outline:none;mix-blend-mode:multiply;text-shadow:0 0 .55px #3a20107a,0 .06em .02em #fff4e126}
+/* a long line scrolled left: its first visible letters fade in from the left instead of being cut (ledge.mjs) */
+.k2-tape__strip.is-scrolled .k2-tape__input{-webkit-mask:linear-gradient(90deg,#0000 0,#000 calc(var(--k2-t) * .16));mask:linear-gradient(90deg,#0000 0,#000 calc(var(--k2-t) * .16))}
+/* The town still writes its suggestion into the placeholder; only the hint below draws it. Chrome lets the
+   input's -webkit-text-fill-color (set while disabled) reach ::placeholder, so both are cleared here. */
+.k2-tape__input::placeholder{color:transparent;-webkit-text-fill-color:transparent;opacity:0}
+.k2-tape__input:disabled{opacity:1;-webkit-text-fill-color:#2f1b0e;color:#2f1b0e}
+.k2-tape__input::selection{background:#d8a85a66;color:#2a1608;-webkit-text-fill-color:#2a1608}
+/* the pale line (the promise, then the town's suggestions): the same face in its true italic, in faded ink */
+.k2-tape__hint{display:block;pointer-events:none;color:#7f6249;opacity:.92;font-family:var(--k2-it-family);font-style:var(--k2-it-style);white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:.022em;word-spacing:.16em;
+ font-size:calc(var(--k2-tape-font) * var(--k2-fit,1));transition:opacity 260ms ease-out}
+html[data-type="3"] .k2-tape__hint{font-weight:500}
+/* a long suggestion: two balanced lines across the paper's height (the stars' row is free while the tape is empty) */
+.k2-tape__hint.is-two{white-space:normal;top:calc(var(--k2-t) * .155);height:calc(var(--k2-t) * .585);display:flex;align-items:center;line-height:1.1;text-wrap:balance;letter-spacing:.018em;word-spacing:.1em}
+/* one line at a time: the old line fades fully out (ledge.mjs waits for it) before the new one fades in */
+.k2-tape__hint.is-swapping{opacity:0;transition:opacity 180ms ease-in}
+.k2-tape__strip.has-value .k2-tape__hint{opacity:0;transition:none}
+.k2-tape__hint.is-invite{letter-spacing:.02em;word-spacing:.14em}
+.k2-tape__hint.is-invite.is-swapping{opacity:0}
+/* UI5: one caret, drawn: a fine brass-ink stroke that breathes. It rests at the start of the empty tape and follows
+   the insertion point while typing (ledge.mjs sets --k2-cx after each keystroke; never per frame); hidden over a
+   selection; solid for a moment after each key. Perf (UI5 D): the breath is a stepped colour change on the main
+   thread (about 12 small repaints a second of a 2 px stroke), NOT an opacity animation: an animated opacity would
+   promote the caret to its own compositor layer, and its overlap then splits the whole ledge (with its two blend
+   layers) into separate layers that are recomposited every frame. This is the only running animation on the ledge
+   between interactions. */
+.k2-tape__caret{position:absolute;z-index:3;left:calc(var(--k2-tx) - 1px);top:calc(var(--k2-t) * .19 + var(--k2-t) * .05);height:calc(var(--k2-t) * .25);width:1.6px;border-radius:1px;pointer-events:none;background-color:transparent;transform:translateX(var(--k2-cx,0px))}
+.k2-tape__strip.is-resting .k2-tape__caret,.k2-tape__strip.is-typing .k2-tape__caret{animation:k2-caret 1.3s steps(16,jump-none) infinite}
+.k2-tape__strip.is-typing.is-keyed .k2-tape__caret{animation:none;background-color:#4a2a0ef2}
+@keyframes k2-caret{0%,100%{background-color:#5a3210eb}50%{background-color:#8a5a2226}}
+.k2-tape__strip:not(.has-value) .k2-tape__hint{left:calc(var(--k2-tx) + 9px)}
+/* the resting line sits in the middle of the paper (the stars' row is free while the tape is empty); typed words
+   start on the writing line above the stars, where the caret moves as soon as the tape has focus */
+.k2-tape__hint:not(.is-two){top:calc(var(--k2-t) * .275)}
+.k2-tape__strip:not(.has-value) .k2-tape__caret{top:calc(var(--k2-t) * .275 + var(--k2-t) * .05)}
+/* keyboard focus: the caret, plus a fine brass rule along the writing line (a ruled guide, not a box) */
+.k2-tape:has(.k2-tape__input:focus-visible)::after{content:"";position:absolute;z-index:3;left:calc(var(--k2-tx) - var(--k2-t) * .04);right:calc(var(--k2-u) * .14 + var(--k2-te,0px));top:calc(var(--k2-t) * .56);height:1px;border-radius:1px;background:linear-gradient(90deg,#9a6a2800,#9a6a2870 8%,#9a6a2870 88%,#9a6a2800);pointer-events:none}
+html:not(.k2-s-tape.k2-s-slot-feeding) .k2-tape:has(.k2-tape__input:focus-visible)::after{top:calc(var(--k2-t) * .425)}
+.k2-tape:is(.is-in,.is-arriving)::after{display:none}   /* UI5b: the ruled guide belongs to the sheet: it leaves with it */
+/* load-time drawing: the washi strip is only the paper band (.145t..755t), so its words and stars move up with it */
+html:not(.k2-s-tape.k2-s-slot-feeding) .k2-tape__strip :is(.k2-tape__input,.k2-tape__hint,.k2-tape__holes,.k2-tape__caret){translate:0 calc(var(--k2-t) * -.135)}
+/* punched stars: one under each finished word, its centre under the word's centre */
+.k2-tape__holes{position:absolute;z-index:2;left:0;right:calc(var(--k2-u) * .08 + var(--k2-te,0px));top:calc(var(--k2-t) * .545);height:calc(var(--k2-t) * .2);pointer-events:none;overflow:hidden;
+ clip-path:inset(0 0 0 calc(var(--k2-tx) - var(--k2-t) * .1))}   /* a star never slides under the wheel while a long line scrolls */
+/* UI3c: while a fresh tape end slides back in from the roll, its words wait (they never pass under the wheel) */
+.k2-tape.is-arriving :is(.k2-tape__hint,.k2-tape__caret,.k2-tape__input,.k2-tape__holes){opacity:0;transition:none}
+.k2-tape.is-in .k2-tape__caret{opacity:0}   /* UI5b: the caret stays on the ledge; it does not ride into the slot */
+.k2-tape__input,.k2-tape__holes{transition:opacity 220ms ease-out}
+.k2-hole{position:absolute;top:50%;width:calc(var(--k2-t) * .15);height:calc(var(--k2-t) * .15);margin:calc(var(--k2-t) * -.075) 0 0 calc(var(--k2-t) * -.075);background:var(--k2-punch-image) center/100% 100% no-repeat}
+/* UI3c: a real hole. The walnut board itself shows through the star (in the paper's shadow, darkest under the
+   upper cut edge); punch-lip.svg draws the lower cut edge catching a little light around it. */
+html.k2-s-board .k2-hole{background:url("punch-lip.svg") center/100% 100% no-repeat}
+html.k2-s-board .k2-hole::before{content:"";position:absolute;inset:0;
+ background:linear-gradient(180deg,#0a040394 0,#0a040338 34%,#0a040300 64%),var(--k2-board-image) calc(var(--k2-t) * -2.3) calc(var(--k2-hb) * -.55)/auto calc(var(--k2-hb) * 1.127);
+ -webkit-mask:url("punch-mask.svg") center/100% 100% no-repeat;mask:url("punch-mask.svg") center/100% 100% no-repeat}
+.k2-hole.is-new{animation:k2-punch calc(260ms * var(--k2-motion)) cubic-bezier(.2,.9,.3,1.2)}
+@keyframes k2-punch{0%{transform:scale(.2) rotate(-24deg);opacity:.2}55%{transform:scale(1.22) rotate(4deg);opacity:1}100%{transform:none}}
+/* the paper dimples a little around a fresh punch */
+.k2-tape__strip.is-punched{animation:k2-dimple calc(180ms * var(--k2-motion)) ease-out}
+@keyframes k2-dimple{40%{translate:0 .6px}}   /* UI5b: translate, not transform: a dimple from the last word punched on Enter must not cancel the strip's feed transition */
+
+/* "another idea": a tiny knurled brass wheel at the tape's left end (UI3c: on the rounded end, .09-.39t; the
+   words start at --k2-tx = .52t) */
+.k2-wheel{position:absolute;z-index:3;left:calc(var(--k2-t) * .09);top:calc(var(--k2-t) * .45);width:calc(var(--k2-t) * .3);height:calc(var(--k2-t) * .3);margin-top:calc(var(--k2-t) * -.15);padding:0;border:0;border-radius:50%;background:none;cursor:pointer;filter:drop-shadow(0 1.5px 1.5px #0009);transition:opacity .3s}
+.k2-tape.is-in .k2-wheel{opacity:0;pointer-events:none}
+.k2-wheel::before{content:"";position:absolute;inset:-10px}
+.k2-wheel svg{display:block;width:100%;height:100%}
+.k2-wheel[hidden]{display:none}
+.k2-wheel:hover svg{filter:brightness(1.1)}
+
+/* slot. Sprite mode (UI5b), bottom to top: slot.webp (the plate, its empty mouth and lip bar), slot-feeding with its
+   paper cut out (the paper's shadows on the board and brass; it fades while the sheet is away), the tape (the paper
+   itself, z 2), the dark of the mouth over the tongue's far end, and slot-lip (the lip bar and its two screws), so the
+   paper always passes UNDER the lip. The lip's box is also the slot's click target. Load-time drawing: slot.svg on
+   top (z 3) with the drawn mouth under it. */
+.k2-slot{position:absolute;right:0;top:var(--k2-slot-top);width:calc(var(--k2-t) * 4.64);height:calc(var(--k2-t) * 1.04);pointer-events:none}
+.k2-slot__feed{position:absolute;z-index:1;inset:0;background:var(--k2-slot-feeding-image,none) center/100% 100% no-repeat;
+ -webkit-mask:url("feed-plate.svg") 0 0/100% 100% no-repeat,linear-gradient(90deg,#0000 8.62%,#000 11.21%);-webkit-mask-composite:source-in;
+ mask:url("feed-plate.svg") 0 0/100% 100% no-repeat,linear-gradient(90deg,#0000 8.62%,#000 11.21%);mask-composite:intersect;
+ transition:opacity calc(300ms * var(--k2-motion)) ease-out calc(400ms * var(--k2-motion))}   /* back once a fresh sheet has arrived */
+html:not(.k2-s-tape.k2-s-slot-feeding) .k2-slot__feed{display:none}
+/* on a send the paper's shadows stay until its tail has reached the taper, then fade (CSS timing only, no script timer) */
+.k2-tapeform:has(>.k2-tape.is-in) .k2-slot__feed{opacity:0;transition:opacity calc(200ms * var(--k2-motion)) ease-in calc(330ms * var(--k2-motion))}
+.k2-slot__plate{position:absolute;z-index:3;right:0;top:0;bottom:0;width:calc(var(--k2-t) * 1.64);background:var(--k2-slot-image) center/100% 100% no-repeat}
+html.k2-s-tape.k2-s-slot-feeding .k2-slot__plate{z-index:0}
+.k2-slot__mouth{position:absolute;z-index:1;right:calc(var(--k2-t) * 1.64 * .185);width:calc(var(--k2-t) * 1.64 * .63);top:39%;height:22%;border-radius:calc(var(--k2-t) * .06);background:radial-gradient(70% 90% at 50% 25%,#000 40%,#1c0d05 100%)}
+html.k2-s-slot .k2-slot__mouth{display:none}
+/* the tongue's far end (sf x 1520..1679 of the 1856 x 416 render, under the lip at y 179) goes on down into the dark */
+.k2-slot__deep{display:none;position:absolute;z-index:3;left:81.9%;width:8.8%;top:43%;height:17%;pointer-events:none;background:linear-gradient(90deg,#1e0e0600,#1e0e0630 40%,#1a0c0580 78%,#140904b8)}
+html.k2-s-tape.k2-s-slot-feeding .k2-slot__deep{display:block}
+.k2-slot__lip{position:absolute;z-index:3;right:0;top:0;bottom:0;width:calc(var(--k2-t) * 1.64);background:var(--k2-slot-lip-image,none) center/100% 100% no-repeat;cursor:pointer;pointer-events:auto}
+/* while the town is thinking: a slow, faint warm breath in the slot's mouth (no glow outside the plate) */
+.k2-slot__breath{position:absolute;z-index:4;right:calc(var(--k2-t) * .3);width:calc(var(--k2-t) * 1.04);top:36%;bottom:36%;border-radius:6px;pointer-events:none;opacity:0;background:radial-gradient(60% 70% at 50% 50%,#ffe2a0 0,#ffe2a000 75%);mix-blend-mode:soft-light}
+.k2-tapeform.is-breathing .k2-slot__breath{animation:k2-breathe 2.6s ease-in-out infinite}
+@keyframes k2-breathe{0%,100%{opacity:.1}50%{opacity:.7}}
+.k2-slot:has(.k2-slot__plate.is-click) :is(.k2-slot__plate,.k2-slot__feed,.k2-slot__lip){animation:k2-click calc(150ms * var(--k2-motion)) ease-out 2}
+@keyframes k2-click{50%{transform:translateY(.6px)}}
+
+/* spare rolls on a brass rack, mounted above the tape (rack.png: rolls at y 35..85, rail bottom at 93 of 122) */
+.k2-rack{--k2-rack-top:calc(var(--k2-top) + var(--k2-u) * (var(--k2-band) - .015) - var(--k2-u) * .61 * .92 * 93 / 122);position:absolute;z-index:1;right:calc(var(--k2-t) * 2.3 + var(--k2-u) * .45);top:var(--k2-rack-top);width:calc(var(--k2-u) * 1.88 * .92);height:calc(var(--k2-u) * .61 * .92);background:var(--k2-rack-image) center bottom/100% 100% no-repeat;pointer-events:none}
+
+/* UI4: the rolls rise a little above the lip, outside .k2-ledge__room: that part gets the same room tint and
+   pale-sky desaturation on its own (masked by the rack picture), like the horn's bell, so it never stays bright
+   on a dark sky. */
+.k2-rack::before,.k2-rack::after{content:"";position:absolute;inset:0;pointer-events:none;
+ -webkit-mask:var(--k2-rack-image) center bottom/100% 100% no-repeat;mask:var(--k2-rack-image) center bottom/100% 100% no-repeat;
+ clip-path:inset(0 0 calc(100% + var(--k2-rack-top) - var(--k2-arc-rack,0px)) 0)}
+.k2-rack::after{background-color:var(--k2-room);mix-blend-mode:multiply;transition:background-color var(--k2-sky-ease)}
+.k2-rack::before{background:#808080;mix-blend-mode:saturation;opacity:var(--k2-desat,0);transition:opacity var(--k2-sky-ease)}
+
+/* ---------- reply: a brass plate hanging from the slot plate's lower edge (as in ref-03); the slip slides down
+   out of its slit. UI4: the plate is the v2 slip-plate-long render (626x100, screws at both ends, uniform middle),
+   still drawn as three slices (12% end caps with the screws kept, the slit stretched) so its width can follow
+   --k2-rw. --k2-rw = plate width, --k2-rs = height scale. */
+.k2-reply{--k2-rh:calc(var(--k2-u) * .5 * var(--k2-rs));position:absolute;z-index:1;right:calc(var(--k2-t) * .1);top:calc(var(--k2-slot-top) + var(--k2-t) * .9 - var(--k2-rh) * .42);width:calc(var(--k2-u) * var(--k2-rw));bottom:0;pointer-events:none}
+.k2-reply__plate{position:absolute;z-index:2;left:0;right:0;top:0;height:var(--k2-rh);border-style:solid;border-width:0 calc(var(--k2-rh) * .7);border-image:var(--k2-reply-image) 0 12% fill / 0 calc(var(--k2-rh) * .7) stretch}
+.k2-reply__mouth{position:absolute;z-index:1;left:5%;right:5%;top:calc(var(--k2-rh) * .62);bottom:var(--k2-rfoot);overflow:hidden;pointer-events:none;filter:drop-shadow(0 1.5px 1.2px #0a0403a0)}
+/* option B (kept for the comparison sheet only): the plate under the tape's flat paper, left of the taper */
+.k2-ledge.k2-reply-b .k2-reply{right:calc(var(--k2-t) * 2.45);top:calc(var(--k2-slot-top) + var(--k2-t) * .835 - var(--k2-rh) * .25)}
+/* UI5b: the slip is cut from the same sheet as the tape: the rendered tape-mid washi (its paper band only, stretched to
+   the slip), with the plate's shadow along its top edge. Same warm cream, same kozo fibres, same rolled rim. */
+.k2-slip{position:relative;padding:calc(var(--k2-u) * .02 + 1px) 10px 7px;background:linear-gradient(var(--k2-pl),var(--k2-pl)),linear-gradient(var(--k2-pw),var(--k2-pw)),linear-gradient(180deg,#4a2a1238,#4a2a1200 16%),var(--k2-tape-mid-image,url("washi.svg")) 49.1% 50.2%/114.3% 146.4% no-repeat,#e3d1b8;background-blend-mode:soft-light,multiply,normal,normal,normal;color:#2f1b0e;text-align:center;pointer-events:auto;
+ -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 5px) no-repeat,var(--k2-torn-image) bottom left/calc(var(--k2-u) * 1.6) 6px repeat-x;
+ mask:linear-gradient(#000,#000) top/100% calc(100% - 5px) no-repeat,var(--k2-torn-image) bottom left/calc(var(--k2-u) * 1.6) 6px repeat-x;
+ transform:translateY(calc(-100% + 6px))}
+/* UI5: the box prints its answer: the slip comes out of the slit in three short mechanical feeds (transform only),
+   and slides back in one smooth pull. The resting slip shows only its torn edge in the plate. */
+.k2-slip.is-out{transform:none;animation:k2-print calc(620ms * var(--k2-motion)) linear 1}
+@keyframes k2-print{0%{transform:translateY(calc(-100% + 6px));animation-timing-function:cubic-bezier(.3,.7,.4,1)}30%{transform:translateY(-62%);animation-timing-function:steps(1,end)}38%{transform:translateY(-62%);animation-timing-function:cubic-bezier(.3,.7,.4,1)}64%{transform:translateY(-27%);animation-timing-function:steps(1,end)}72%{transform:translateY(-27%);animation-timing-function:cubic-bezier(.25,.75,.3,1)}100%{transform:none}}
+.k2-slip.is-hiding{transition:transform calc(260ms * var(--k2-motion)) ease-in}
+.k2-slip__title{display:block;font-size:calc(max(10.5px,calc(var(--k2-u) * .105)) * var(--k2-slip-fit,1));font-variant-caps:all-small-caps;letter-spacing:var(--k2-caps-track);color:#6a5039;line-height:1.25}
+.k2-slip__title:empty,.k2-slip__note:empty{display:none}
+.k2-slip__text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--k2-slip-lines,2);overflow:hidden;text-overflow:ellipsis;font-size:calc(max(14px,calc(var(--k2-u) * .158)) * var(--k2-slip-fit,1));line-height:1.1;letter-spacing:.008em;word-spacing:.04em;text-wrap:balance;mix-blend-mode:multiply;text-shadow:0 0 .45px #3a20106b}
+.k2-slip__note{display:block;margin-top:2px;font-family:var(--k2-it-family);font-size:calc(max(11.5px,calc(var(--k2-u) * .12)) * var(--k2-slip-fit,1));font-style:var(--k2-it-style);color:#6a5039;line-height:1.22}
+.k2-slip__shadow{display:none}
+/* ---------- speaking horn (rises above the lip on purpose) ----------
+   horn.png 320x400: the bell starts 16% from the box's left and 5.5% from its top; the base sits at ~92%. */
+.k2-horn{position:relative;z-index:3;flex:0 0 calc(var(--k2-u) * 1.6 * var(--k2-hs));align-self:flex-start;height:calc(var(--k2-u) * 2 * var(--k2-hs));margin:calc(var(--k2-top) + var(--k2-u) * (var(--k2-base) - 1.852 * var(--k2-hs))) 0 0 calc(var(--k2-u) * -.5);padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+/* brass kept warm and a little below the town's brightest lamps */
+.k2-horn__img{position:absolute;inset:0;background:var(--k2-horn-image) center bottom/contain no-repeat;transform-origin:62% 88%;transition:filter .3s}
+.k2-horn:hover .k2-horn__img{filter:brightness(1.04)}
+/* the bell above the ledge's lip, outside .k2-ledge__room: same room tint, masked by the horn picture itself */
+.k2-horn__img::after{content:"";position:absolute;inset:0;pointer-events:none;background-color:var(--k2-room);mix-blend-mode:multiply;transition:background-color var(--k2-sky-ease);
+ -webkit-mask:var(--k2-horn-image) center bottom/contain no-repeat;mask:var(--k2-horn-image) center bottom/contain no-repeat;
+ clip-path:inset(0 0 calc(100% + var(--k2-top) + var(--k2-u) * (var(--k2-base) - 1.852 * var(--k2-hs)) - var(--k2-arc-horn,0px)) 0)}
+.k2-horn__img::before{content:"";position:absolute;inset:0;pointer-events:none;background:#808080;mix-blend-mode:saturation;opacity:var(--k2-desat,0);transition:opacity var(--k2-sky-ease);
+ -webkit-mask:var(--k2-horn-image) center bottom/contain no-repeat;mask:var(--k2-horn-image) center bottom/contain no-repeat;
+ clip-path:inset(0 0 calc(100% + var(--k2-top) + var(--k2-u) * (var(--k2-base) - 1.852 * var(--k2-hs)) - var(--k2-arc-horn,0px)) 0)}
+.k2-horn:focus-visible{outline-offset:-10px}
+/* listening: the bell's mouth breathes (a soft warm disc inside the mouth only; nothing spills outside) */
+.k2-horn__mouth{position:absolute;left:19%;top:10.5%;width:34%;height:24%;border-radius:50%;transform:rotate(-40deg);pointer-events:none;opacity:0;
+ background:radial-gradient(closest-side,#f6cf8600 0,#f6cf8600 38%,#f6cf86 55%,#f6cf8600 78%);mix-blend-mode:screen}
+.k2-horn.is-listening .k2-horn__mouth{animation:k2-listen 1.4s ease-out infinite}
+@keyframes k2-listen{0%{opacity:0;transform:rotate(-40deg) scale(.55)}35%{opacity:.2}100%{opacity:0;transform:rotate(-40deg) scale(1.02)}}
+.k2-horn.is-listening .k2-horn__img{filter:brightness(1.04)}
+.k2-horn.is-puff .k2-horn__img{animation:k2-puff calc(260ms * var(--k2-motion)) ease-out}
+@keyframes k2-puff{40%{transform:scale(1.03) rotate(-1deg)}}
+.k2-horn.is-muted .k2-horn__img{filter:grayscale(.6) sepia(.15) brightness(.86) contrast(.9);opacity:.82}
+.k2-horn.is-muted{cursor:help}
+.k2-horn__tip{position:absolute;right:calc(100% - var(--k2-u) * .2);top:calc(var(--k2-u) * .6);width:max-content;max-width:calc(var(--k2-u) * 3.6);padding:6px 10px;border-radius:3px;background:var(--k2-washi-image) 0 0/160px,#efe3c6;color:var(--k2-ink);font-size:13px;line-height:1.35;text-align:left;box-shadow:0 4px 12px #000a;opacity:0;transform:translateX(4px);pointer-events:none;transition:opacity .18s,transform .18s;white-space:normal;z-index:5}
+.k2-horn:hover .k2-horn__tip,.k2-horn:focus-visible .k2-horn__tip,.k2-horn.show-tip .k2-horn__tip{opacity:1;transform:none}
+.k2-horn:disabled{cursor:default}
+
+/* ---------- narrower screens ---------- */
+@media (max-width:1279.98px){.k2-rack{display:none}}
+@media (max-width:1099.98px){.k2-tape__input,.k2-tape__hint{letter-spacing:.03em;word-spacing:.22em}}
+@media (prefers-reduced-motion:reduce){
+ :root{--k2-motion:0}
+ .k2-tag:hover:not(:disabled) .k2-tag__swing,.k2-tag:focus-visible .k2-tag__swing,.k2-tags.is-inviting .k2-tag .k2-tag__swing{animation:none}
+ .k2-tapeform.is-breathing .k2-slot__breath{animation:none;opacity:.4}
+ .k2-horn.is-listening .k2-horn__mouth{animation:none;opacity:.35}
+ .k2-tape__strip.is-resting .k2-tape__caret,.k2-tape__strip.is-typing .k2-tape__caret{animation:none;background-color:#5a3210cc}
+ .k2-slip,.k2-tape__strip,.k2-progress span{transition:none}
+ .k2-slip.is-out,.k2-hole.is-new,.k2-tape__strip.is-punched,.k2-slot:has(.k2-slot__plate.is-click) :is(.k2-slot__plate,.k2-slot__feed,.k2-slot__lip),.k2-horn.is-puff .k2-horn__img,.k2-ledge.is-playing .k2-window__life{animation:none}
+}
+
+/* ---------- UI5: textures of the first screen (layout in style.css) ----------
+   The sheet: the cream washi tile multiplied down to night blue (so its mottling becomes the paper's cloud), a few
+   pale kozo fibres lying on it, and a soft dark edge. The town's lamps glow through it (the still underneath). */
+.k2-veil__paper{background:var(--k2-fibre-image) 0 0/390px auto,radial-gradient(90% 85% at 50% 44%,#1d22378a 0,#171b2dc4 52%,#0f1220f5 100%),var(--k2-washi-image) 0 0/420px,#252b45;background-blend-mode:soft-light,normal,multiply,normal}
+/* the feeder (UI5b): a strip of the tape's own warm cream washi (the rendered tape-mid paper once it has decoded, the drawn
+   washi until then), with a lit top edge and a fine shadow line along its lower edge */
+.k2-feeder__paper{border-radius:3px 0 0 3px/50% 0 0 50%;background:linear-gradient(180deg,#fff6e48c 0,#fff6e400 1.5px,#fff6e400 calc(100% - 2px),#4a28103d 100%),var(--k2-tape-mid-image,url("washi.svg")) 49.1% 50.2%/114.3% 146.4% no-repeat,#e3d1b8;box-shadow:0 2px 3px #0000004d}
+.k2-feeder__hole{background:url("punch-lip.svg") center/100% 100% no-repeat}
+.k2-feeder__hole::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#05060c 0,#0e1222 60%,#1a1f33 100%);-webkit-mask:url("punch-mask.svg") center/100% 100% no-repeat;mask:url("punch-mask.svg") center/100% 100% no-repeat}
+.k2-feeder__slot{background:var(--k2-loading-slot-image,var(--k2-slot-image)) center/100% 100% no-repeat;filter:brightness(.84) saturate(.84);
+ -webkit-mask:linear-gradient(90deg,#0000 19%,#000 22.5%);mask:linear-gradient(90deg,#0000 19%,#000 22.5%)}   /* night patina on the dark sheet (static); the render's own short tongue and its shadow left of the plate are left out: the moving strip is the paper there */
+html:not(.k2-s-loading-slot) .k2-feeder__slot{filter:brightness(.74) saturate(.86)}   /* the large slot's drawing stands in until the small plate has decoded */
+.k2-feeder__lip{background:linear-gradient(180deg,#1a0c05b0 0,#1a0c0558 14%,#1a0c0500 36%),linear-gradient(90deg,#1a0c0500 0,#1a0c0500 55%,#1a0c0559 100%);-webkit-mask:linear-gradient(90deg,#0000,#000 22%);mask:linear-gradient(90deg,#0000,#000 22%)}

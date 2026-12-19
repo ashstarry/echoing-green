@@ -1,0 +1,54 @@
+/* Koyoi 2.0 — type (UI5). Self-hosted faces only (public/ui2/fonts, SIL OFL 1.1; see README.md there). This file is
+   NOT inlined into dist/index.html (style.css is), so its url()s resolve from src/ui2/ in both the dev server and the
+   static build.
+   Direction 1 (shipped): Cormorant Garamond for the mark and the promise, EB Garamond for everything you read and
+   type. ?type=2 (Fraunces, soft) and ?type=3 (Shippori Mincho) are kept switchable for the lead; their files load
+   only when that direction is chosen (index.html sets html[data-type] before any paint). */
+@font-face{font-family:"K Cormorant";src:url("../../ui2/fonts/CormorantGaramond.woff2") format("woff2");font-weight:300 700;font-style:normal;font-display:block}
+@font-face{font-family:"K Cormorant";src:url("../../ui2/fonts/CormorantGaramond-Italic.woff2") format("woff2");font-weight:300 700;font-style:italic;font-display:block}
+@font-face{font-family:"K Garamond";src:url("../../ui2/fonts/EBGaramond.woff2") format("woff2");font-weight:400 600;font-style:normal;font-display:swap}
+@font-face{font-family:"K Garamond";src:url("../../ui2/fonts/EBGaramond-Italic.woff2") format("woff2");font-weight:400 600;font-style:italic;font-display:swap}
+@font-face{font-family:"K Fraunces";src:url("../../ui2/fonts/Fraunces.woff2") format("woff2");font-weight:300 600;font-style:normal;font-display:block}
+@font-face{font-family:"K Shippori";src:url("../../ui2/fonts/ShipporiMincho-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"K Shippori";src:url("../../ui2/fonts/ShipporiMincho-SemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:block}
+@font-face{font-family:"K Infant";src:url("../../ui2/fonts/CormorantInfant-Italic.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap}
+
+/* Roles. --k2-display: the wordmark and the promise. --k2-serif (style.css name, kept): tape, slip, labels.
+   --k2-it-family/--k2-it-style: the italic voice (placeholder, second lines, notes). Each direction also sets the
+   tracking it needs per size (--k2-track-*) and the tape's word space (--k2-tape-ws), because the faces differ in
+   width and colour. */
+:root{
+ --k2-fallback:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+ --k2-display:"K Cormorant",var(--k2-fallback);
+ --k2-serif:"K Garamond",var(--k2-fallback);
+ --k2-it-family:var(--k2-serif);--k2-it-style:italic;
+ --k2-mark-weight:500;--k2-mark-track:.004em;--k2-mark-size:1;
+ --k2-promise-weight:500;--k2-promise-track:.004em;--k2-promise-size:1;
+ --k2-tape-track:.045em;--k2-tape-ws:.36em;--k2-tape-weight:400;--k2-tape-scale:1;
+ --k2-text-weight:400;--k2-caps-track:.14em;--k2-display-vs:normal;--k2-text-vs:normal
+}
+/* ?type=2 ships reduced: Newsreader (279 KB with italic) and Fraunces italic (149 KB) would take the folder past
+   its 420 KB budget, so this direction sets its text in Fraunces too (its optical-size axis at text sizes) and
+   borrows EB Garamond's italic for the italic voice. The full Fraunces + Newsreader pairing is in the comparison
+   sheet (outputs/koyoi-2.0-qa/cp64/ui5/type/compare.jpg). */
+html[data-type="2"]{
+ --k2-display:"K Fraunces",var(--k2-fallback);
+ --k2-serif:"K Fraunces",var(--k2-fallback);
+ --k2-it-family:"K Garamond",var(--k2-fallback);
+ --k2-mark-weight:350;--k2-mark-track:-.01em;--k2-mark-size:.86;
+ --k2-promise-weight:340;--k2-promise-track:-.012em;--k2-promise-size:.84;
+ --k2-tape-track:.03em;--k2-tape-ws:.28em;--k2-tape-scale:.9;
+ --k2-display-vs:"SOFT" 100,"WONK" 0,"opsz" 72;--k2-text-vs:"SOFT" 50,"WONK" 0,"opsz" 14
+}
+html[data-type="3"]{
+ --k2-display:"K Shippori",var(--k2-fallback);
+ --k2-serif:"K Shippori",var(--k2-fallback);
+ --k2-it-family:"K Infant",var(--k2-fallback);
+ --k2-mark-weight:600;--k2-mark-track:.06em;--k2-mark-size:.78;
+ --k2-promise-weight:600;--k2-promise-track:.05em;--k2-promise-size:.74;
+ --k2-tape-track:.06em;--k2-tape-ws:.3em;--k2-tape-weight:500;--k2-tape-scale:.86;
+ --k2-text-weight:500;--k2-caps-track:.2em
+}
+
+/* Typographic defaults everywhere: kerning and common ligatures on, old-style figures, no synthetic bold/italic. */
+body.k2{font-family:var(--k2-serif);font-weight:var(--k2-text-weight);font-kerning:normal;font-variant-ligatures:common-ligatures;font-variant-numeric:oldstyle-nums proportional-nums;font-synthesis:none;font-variation-settings:var(--k2-text-vs);text-rendering:optimizeLegibility}

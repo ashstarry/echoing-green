@@ -1,0 +1,272 @@
+import {palettes,defaultScale,replyLines} from './show-palettes.mjs';
+// Staging vocabulary. The event column names the existing foreground executor;
+// other channels can therefore change without accidentally selecting a rain event.
+import {explicitScene} from './explicit-scenes.mjs';
+import {explicitWeather} from './explicit-intents.mjs';
+import {plainGreeting,puppetTags} from './set-pieces.mjs';
+import {scopedWish,preservationClause} from './wish-scenery.mjs';
+
+const rows = [
+ ['market','market','night clear none warm gentle','restaurant','occasion:market','Food, hunger, bustle or a party: stalls open and neighbours queue.'],
+ ['fireworks','festival','night clear none bright calm','sky','festival:fireworks','Celebration, victory, good news or awe: fireworks and upturned faces.'],
+ ['lantern_night','lantern','night clear none warm gentle','plaza','','Welcome, warmth or a gentle evening: carry lanterns along the street.'],
+ ['sky_lanterns','reunion','night clear none warm gentle','sky','occasion:reunion','Hope, release or wishes for someone: paper lanterns rise past the moon.','sky'],
+ ['bon_dance','reunion','dusk clear none bright lively','plaza','occasion:reunion','Dancing, singing, joy or festival: drum and ring dance.','bon'],
+ ['shadow_play','reunion','dusk clear none soft calm','plaza','occasion:reunion','Dreams, stories, monsters, sea or impossible places: shadow puppet theatre.','shadow'],
+ ['umbrella_bloom','rain','dusk rain none warm gentle','pond','weather:rain','Rain, tears or shared sadness: umbrellas open across town.','bloom'],
+ ['paper_snow','snow','dusk snow none soft calm','everywhere','weather:snow','Winter, silence, cold or stillness: paper snow settles on roofs.'],
+ ['music','music','dusk clear none warm gentle','plaza','music:play street:gather','Song, lullaby or gentle joy: guitarist, children and fox.'],
+ ['reunion','reunion','dusk clear none warm gentle','plaza','occasion:reunion','Company, loneliness or friendship: neighbours gather and talk.'],
+ ['paper_note','paper_hang','dusk clear leaves soft gentle','plaza','paper:hang','Missing someone, letters, thanks or memory: write and hang a note.'],
+ ['tea','tea_service','dusk clear none warm calm','restaurant','craft:tea','A hard day, tiredness or care: bring someone a warm cup.'],
+ ['homecoming','homecoming','night clear none warm calm','homes','neighborhood:homecoming','Missing home, return or belonging: a welcome at a lit window.'],
+ ['train',null,'dawn clear none warm gentle','station','','Travel, goodbye or arrival: a farewell at the station.'],
+ ['spring','spring','day clear petals bright gentle','garden','neighborhood:spring','Flowers, fresh starts and growth: carry pots and unfold paper flowers.'],
+ ['morning','reopen','dawn clear none bright gentle','everywhere','neighborhood:reopen street:wander','Waking or a new day: morning light and opening streets.'],
+ ['rest','quiet','dusk clear none soft calm','pond','occasion:quiet','Calm, sleep or slowing down: sit by tree and water.'],
+ ['play',null,'day clear petals bright lively','garden','street:wander','Childhood, silliness or energy: hopping children, kite and fox.'],
+ ['stillness',null,'as_is as_is as_is soft as_is','everywhere','','Only for stop, do nothing or leave things as they are.']
+];
+export const shows=Object.fromEntries(rows.map(([id,event,channels,place,macros,description,piece=null])=>
+ [id,{event,defaults:Object.fromEntries(['sky','weather','air','glow','wind'].map((k,i)=>[k,channels.split(' ')[i]])),place,macros,description,piece}]));
+export const places={
+ plaza:['tree.lantern_tree','Plaza and lantern tree'],restaurant:['resident.vendor_bread','Restaurant street'],
+ station:['resident.station_attendant','Tram station'],garden:['workstation.greenhouse_potting_table','Garden and greenhouse'],
+ pond:['resident.water_visitor','Pond and bridge'],homes:['resident.postman','West homes and post office'],
+ terrace:['resident.quiet_reader','Upper terrace'],sky:['moon.paper_crescent','Sky'],everywhere:['tree.lantern_tree','Everywhere']
+};
+export const leads={anyone_nearby:null,children:'resident.child_runner',elder:'resident.elder',vendors:'resident.vendor_bread',musician:'resident.musician',postman:'resident.postman',bridge_pair:'resident.water_companion',gardeners:'resident.gardener',fox:'animal.garden_fox',tram:'tram.tram_car_front',birds:'bird.paper_bird_0',no_one:null};
+export const nouns='bread letter sea moon star cat dragon train flower lantern music tea kite bird fish fox bell book home wind dance river tree child dream fire ghost giant mountain'.split(' ');
+export const channels={sky:'dawn day dusk night as_is',weather:'clear rain snow as_is',air:'petals leaves none as_is',glow:'warm bright soft as_is',wind:'calm gentle lively as_is',energy:'hush gentle lively festive',mood:'tender joyful longing playful calm wonder',scale:'one two few town'};
+const macro=(target,action)=>({kind:'macro',target,action});
+const cue=(target,action)=>({kind:target.startsWith('resident.')?'resident':'object',target,action});
+export const garnishes={
+ bread:cue('resident.vendor_bread','offer_food'),letter:cue('resident.postman','check_letter'),sea:cue('boat.pond_boat','bob'),
+ moon:cue('moon.paper_crescent','glow'),star:cue('star.sky_star_00','twinkle'),cat:cue('animal.doorstep_cat','look'),
+ dragon:cue('bird.paper_bird_0','glide'),train:cue('resident.station_attendant','signal_train'),flower:cue('plant.garden_planter_00','rustle'),
+ lantern:cue('water_lantern.pond_paper_lantern_0','float'),music:cue('resident.listener','tap_music'),tea:cue('resident.elder','sip_tea'),
+ kite:cue('resident.kite_child','kite_play'),bird:cue('bird.paper_bird_0','flap'),fish:cue('fish.pond_fish_0','nibble'),
+ fox:cue('animal.garden_fox','play'),bell:cue('resident.station_attendant','signal_train'),book:cue('resident.quiet_reader','read_pages'),
+ home:cue('resident.porch_resident','greet'),wind:cue('windmill.hill_windwheel','brisk'),dance:cue('resident.child_listener','tap_music'),
+ river:cue('fish.pond_fish_0','swim'),tree:cue('tree.lantern_tree','rustle'),child:cue('resident.child_runner','hop'),
+ dream:cue('moon.paper_crescent','glow'),fire:cue('star.sky_star_01','twinkle'),ghost:cue('bird.paper_bird_1','hover'),
+ giant:cue('resident.elder','watch_sky'),mountain:cue('bird.paper_bird_2','glide')
+};
+export function hash(text){let h=2166136261;for(const c of text.trim().toLowerCase())h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0;}
+const noiseShow=text=>['play','music','lantern_night','spring','shadow_play'][hash(text)%5];
+const down=(value,key)=>{const values=channels[key].split(' ');return values[Math.max(0,values.indexOf(value)-1)];};
+const picked=(answers,id)=>answers[id]?.choice;
+const prob=(answers,id)=>answers[id]?.probabilities?.[picked(answers,id)]??0;
+const chance=(a,id,value)=>a[id]?.probabilities?.[value]??0;
+const confidentLead=a=>prob(a,'lead')>=.6?picked(a,'lead'):'anyone_nearby';
+function resolveStaging(a,text,state,precise,source){
+ let reading=picked(a,'reading'),show=picked(a,'show'),energy=picked(a,'energy'),scale=picked(a,'scale');
+ const confidence=prob(a,'show'),ranked=Object.entries(a.show.probabilities).sort((x,y)=>y[1]-x[1]);
+ const runnerUp=ranked.find(([id])=>id!==show)?.[0]??null;
+ const keep=new Set(scopedWish(text).keep);
+ // Standalone locks also apply when there is no positive clause to strip.
+ for(const clause of text.split(/[,，;；。.!！\n]+/u)){const lock=preservationClause(clause);if(lock)keep.add(lock);}
+ const guard={othersUnchanged:chance(a,'only_this','yes')>=.6,weatherUnchanged:keep.has('weather'),lightsUnchanged:keep.has('light')};
+ const impossible=chance(a,'reading','impossible')>=.3;
+ const mood=picked(a,'mood'),lead=confidentLead(a);
+ if(impossible||reading==='greeting'&&!guard.othersUnchanged)precise=[];
+ const ritual=precise.find(i=>i.kind==='macro');
+ if(precise.length){
+  show=null;
+  if(ritual&&!guard.othersUnchanged){
+   if(ritual.target==='paper')show='paper_note';
+   if(['journey','train'].includes(ritual.target))show='train';
+   if(ritual.target==='craft'&&['tea','snack'].includes(ritual.action))show='tea';
+  }
+  scale=ritual?'two':'one';
+ }else if(guard.othersUnchanged){show=null;scale='one';}
+ else if(impossible){reading='impossible';show=confidence>=.6&&show!=='stillness'?show:'shadow_play';}
+ else if(reading==='greeting'){
+  show=confidence>=.45&&show!=='stillness'?show:noiseShow(text);
+  scale=confidence>=.45&&show===picked(a,'show')?down(defaultScale[show],'scale'):'few';
+  energy='gentle';
+ }else if(reading==='noise'){show=noiseShow(text);energy='gentle';scale='few';}
+ else{
+  if(reading==='request'&&chance(a,'negated','yes')>=.6&&chance(a,'reading','feeling')<.3)reading='still';
+  if(reading==='still')show='stillness';
+  else{
+   if(show==='stillness')show=runnerUp||'rest';
+   else if(runnerUp&&runnerUp!=='stillness'&&state.history?.slice(-2).includes(show)&&a.show.probabilities[runnerUp]>=confidence*.5)show=runnerUp;
+   if(confidence<.6)energy=down(energy,'energy');
+  }
+ }
+ if(show&&!precise.length&&!['greeting','noise'].includes(reading)){
+  scale=defaultScale[show];
+  if(show!=='stillness'&&(picked(a,'scale')==='town'&&prob(a,'scale')>=.5||reading==='hostile'))scale='town';
+  else if(reading==='one_thing'&&picked(a,'scale')==='one')scale='one';
+ }
+ const active=show&&!precise.length&&show!=='stillness';
+ const s={source,reading,show,runnerUp,energy,mood,scale,lead,place:picked(a,'place')||shows[show]?.place||'plaza',
+ imagery:nouns.filter(n=>chance(a,'image:'+n,'yes')>=.6),guard,precise,confidence};
+ const current={sky:state.day_phase||'dusk',weather:state.weather||'clear',air:state.air||'none',glow:state.light||'warm',wind:state.breeze||'gentle'};
+ for(const k of Object.keys(current)){
+  let value=current[k];
+  if(active){
+   const pick=picked(a,k),biased=['sky','glow','wind'].includes(k);
+   value=pick&&pick!=='as_is'&&(!biased||pick!==current[k]&&prob(a,k)>=.5)?pick:palettes[show][mood][k];
+  }else if(show==='stillness'&&k==='glow')value='soft';
+  s[k]=value;
+ }
+ if(active&&['sky_lanterns','fireworks','lantern_night','morning'].includes(show))s.sky=shows[show].defaults.sky;
+ if(!guard.othersUnchanged&&show==='stillness'&&/turn .*off|lights out/i.test(text))s.sky='night';
+ if(active&&['sky_lanterns','fireworks','umbrella_bloom','paper_snow'].includes(show))s.weather=shows[show].defaults.weather;
+ if(guard.weatherUnchanged)s.weather=current.weather;
+ if(guard.lightsUnchanged){s.glow=current.glow;s.sky=current.sky;}
+ return s;
+}
+export function localStaging(text,state={}){
+ const scene=explicitScene(text),w=explicitWeather(text);
+ const patterns={fireworks:/fireworks?|victory|celebrat/i,sky_lanterns:/wish|hope/i,bon_dance:/danc|drum/i,lantern_night:/lantern|welcome/i,
+ market:/market|stalls?|food|hungr|bread/i,shadow_play:/dragon|dream|ocean|puppet|giant/i,umbrella_bloom:/rain|tear/i,paper_snow:/snow|winter|cold/i,
+ music:/music|song|guitar|lullaby/i,reunion:/company|friend|lonely/i,paper_note:/missing|letter|memory/i,tea:/tired|\btea\b/i,homecoming:/home/i,
+ train:/train|tram|travel|goodbye/i,spring:/spring|flower|petal/i,morning:/morning|dawn/i,rest:/sleep|calm|quiet/i,play:/play|kite|fun/i};
+ let show=({festival:'fireworks',lantern:'lantern_night',market:'market'})[scene?.kind]||({rain:'umbrella_bloom',snow:'paper_snow',clear:'morning'})[w?.action]||Object.keys(patterns).find(k=>patterns[k].test(text));
+ const reading=/^(?:please )?(?:stop|do nothing|turn everything off|leave (?:it|everything) (?:alone|as it is))[.! ]*$/i.test(text.trim())?'still':plainGreeting(text)||/^(thanks|thank you)[!. ]*$/i.test(text.trim())?'greeting':show?'request':'noise';
+ show??=noiseShow(text);
+ const choices={reading,show,energy:'gentle',scale:defaultScale[show],mood:'calm',lead:'anyone_nearby',place:shows[show].place,
+ only_this:/\bonly (?:this|that|the|one|a single|spin|move|light|open|close|make)\b|\b(?:nobody|nothing|no one) else\b|leave (?:everyone|everything) else/i.test(text)?'yes':'no'};
+ for(const k of ['sky','weather','air','glow','wind'])choices[k]='as_is';
+ for(const n of nouns)if(new RegExp('\\b'+n+'s?\\b','i').test(text))choices['image:'+n]='yes';
+ const answers=Object.fromEntries(Object.entries(choices).map(([k,choice])=>[k,{choice,probabilities:{[choice]:1}}]));
+ const precise=[];
+ if(choices.only_this==='yes'){
+  const roles={children:/\b(child|kid|kite)\b/i,fox:/\bfox\b/i,postman:/\bpostman\b/i,tram:/\b(tram|train)\b/i,
+   birds:/\bbirds?\b/i,gardeners:/\bgardeners?\b/i,vendors:/\bvendors?\b/i,elder:/\belder\b/i,
+   bridge_pair:/\bbridge pair\b/i,musician:/\b(musician|guitarist)\b/i};
+  const role=Object.keys(roles).find(k=>roles[k].test(text));
+  if(role){
+   const [action,field]=roleActions[role];
+   answers.lead={choice:role,probabilities:{[role]:1}};
+   const target=field.startsWith('object.')?leads[role]:field;
+   precise.push(role==='children'&&choices['image:kite']==='yes'?garnishes.kite:cue(target,action));
+  }
+ }
+ return resolveStaging(answers,text,state,precise,'local');
+}
+// Role fields are wire question IDs. Object groups dispatch to one member.
+export const roleActions={
+ fox:['explore','object.fox'],tram:['signal_train','resident.station_attendant'],
+ children:['hop','resident.child_runner','resident.kite_child','resident.garden_child','resident.child_listener'],
+ postman:['letter_round','resident.postman'],birds:['fly','object.birds'],
+ gardeners:['water_plants','resident.gardener','resident.assistant_gardener'],
+ vendors:['offer_food','resident.vendor_bread','resident.vendor_flower','resident.vendor_lamp'],
+ elder:['sip_tea','resident.elder'],bridge_pair:['look_pond','resident.water_visitor','resident.water_companion'],
+ musician:['play_music','resident.musician']
+};
+function roleItem(a,current,fields,role,directed){
+ if(!role)return null;
+ const [fallback,first,...others]=role,kite=first==='resident.child_runner'&&chance(a,'image:kite','yes')>=.6;
+ let best=null,bestScore=0;
+ for(const id of kite?['resident.kite_child']:[first,...others]){
+  const d=fields[id];
+  // A strongly named AND independently scoped literal can also resolve a
+  // split request/one_thing reading (e.g. the postman's last delivery).
+  if(!d||!directed&&!(picked(a,'reading')==='request'&&prob(a,'lead')>=.8&&picked(a,'scope:'+id)==='yes'&&prob(a,'scope:'+id)>=.62))continue;
+  for(const action of Object.keys(d.choices)){
+   const score=chance(a,id,action);
+   if(action==='keep'||!directed&&picked(a,id)!==action||score<.35||score<=bestScore)continue;
+   const target=d.members?.includes(current.selected_entity)?current.selected_entity:d.members?.[0]||id;
+   best={...cue(target,action),field:id};bestScore=score;
+  }
+ }
+ if(best||!directed)return best;
+ return kite?cue('resident.kite_child','kite_play'):cue(fields[first]?.members?.[0]||first,fallback);
+}
+// A positive group answer addresses a question family (e.g. all plants).
+// Under exclusive scope, bind a named subset before dispatching the field.
+function exclusiveTargets(items,a,text,current){
+ if(items.length<=1)return items;
+ const selected=items.find(i=>i.target===current.selected_entity);
+ if(selected)return [selected];
+ const singular=w=>w.replace(/ies$/,'y').replace(/s$/,'');
+ const words=new Set((text.toLowerCase().match(/[a-z]+/g)||[]).map(singular));
+ const score=i=>new Set(i.target.split(/[^a-z]+/).filter(w=>words.has(w))).size;
+ const ordered=items.toSorted((x,y)=>score(y)-score(x)||prob(a,'scope:'+y.field)-prob(a,'scope:'+x.field)||prob(a,y.field)-prob(a,x.field));
+ const first=ordered[0];
+ const family=ordered.filter(i=>i.field===first.field&&score(i)===score(first));
+ if(family.length===1)return family;
+ return score(first)>0?family:[];
+}
+function preciseItems(a,current,fields,text){
+ const items=new Map(),only=chance(a,'only_this','yes')>=.6;
+ const role=roleActions[confidentLead(a)],directed=only||chance(a,'reading','one_thing')>=.5;
+ const chosen=roleItem(a,current,fields,role,directed);
+ if(chosen)items.set(chosen.target,chosen);
+ if(chosen&&only)return [chosen];
+ for(const [id,d] of Object.entries(fields)){
+  const action=picked(a,id),scope=picked(a,'scope:'+id);
+  if(!action||action==='keep'||!['yes','group','selected'].includes(scope)||prob(a,'scope:'+id)<(d.kind==='resident'?.62:.55)||prob(a,id)<.55)continue;
+  if(role&&prob(a,'lead')>=.8&&!role.includes(id)&&prob(a,'scope:'+id)<.8)continue;
+  if(chosen&&role.includes(id))continue;
+  const probs=Object.values(a[id].probabilities).sort((x,y)=>y-x);
+  if(probs[0]-probs[1]<.15)continue;
+  if(id==='resident.station_traveler'&&['ride_once','alight','stay'].includes(action)&&(current.train_at_station===false||current.traveler_available===false||action==='ride_once'&&current.passenger_phase==='riding'||action==='alight'&&current.passenger_phase==='waiting'))continue;
+  if(action==='hold'&&current.train_at_station===false)continue;
+  const targets=d.kind==='resident'?[id]:id==='selected_object'||scope==='selected'?[current.selected_entity]:d.members;
+  for(const target of targets)if(target&&(d.kind==='resident'||d.members.includes(target)))items.set(target,{kind:d.kind,target,action,field:id,label:d.choices[action],target_label:d.label});
+ }
+ const ritual=picked(a,'ritual');
+ if(!only&&!chosen&&ritual&&ritual!=='none'&&prob(a,'ritual')>=.5){
+  const [target,action]=ritual.split(':');
+  const other=Object.entries(a.ritual.probabilities).filter(([id])=>id!==ritual);
+  const margin=prob(a,'ritual')-Math.max(0,...other.map(([,v])=>v));
+  if(margin>=.1-1e-12)items.set(target,macro(target,action));
+ }
+ const result=[...items.values()];
+ return only?exclusiveTargets(result,a,text,current):result;
+}
+export function stageAnswers(raw,request,fields){
+ const {user_utterance:text,current}=JSON.parse(request.state);
+ for(const [id,q] of Object.entries(request.questions)){
+  const a=raw?.answers?.[id];
+  if(id==='image:time')continue;
+  if(raw?.error||a?.type!=='choice'||!Object.hasOwn(q.criteria,a.choice)||Object.keys(q.criteria).some(v=>!Number.isFinite(a.probabilities?.[v])||a.probabilities[v]<0||a.probabilities[v]>1))return localStaging(text,current);
+ }
+ return resolveStaging(raw.answers,text,current,preciseItems(raw.answers,current,fields,text),'model');
+}
+export function compileStaging(s,current={}){
+ const def=shows[s.show],small=s.precise.length>0,active=!small&&def&&s.show!=='stillness';
+ const items=[...s.precise],add=(i)=>{if(!items.some(x=>x.target===i.target))items.push(i);};
+ let event=active?def.event:null,piece=active?def.piece:null;
+ if(active){
+  if(s.guard.othersUnchanged){event=null;piece=null;}
+  if(s.guard.weatherUnchanged&&['rain','snow','festival'].includes(event)&&s.weather!==def.defaults.weather||piece==='sky'&&s.weather!=='clear') {event=null;piece=null;}
+  if(s.guard.lightsUnchanged&&event==='festival')event=null;
+  
+  if(event||!def.event&&!s.guard.othersUnchanged)for(const spec of def.macros.split(' ').filter(Boolean)){const [k,v]=spec.split(':');add(macro(k,v));}
+  if(!s.guard.lightsUnchanged&&!s.guard.othersUnchanged){add(macro('day_phase',s.sky));add(macro('light',s.glow));}
+  if(!s.guard.weatherUnchanged&&!s.guard.othersUnchanged)add(macro('weather',s.weather));
+  if(!s.guard.othersUnchanged)add(macro('breeze',s.wind));
+  if(!s.guard.othersUnchanged){
+   const leader=leads[s.lead];
+   if(leader&&!['train','paper_note','homecoming','tea'].includes(s.show)){
+    const act={children:'hop',elder:'greet',vendors:'offer_food',musician:'play_music',postman:'check_letter',bridge_pair:'greet',gardeners:'inspect_leaf',fox:'greet',birds:'glide'}[s.lead];
+    if(act)add(cue(leader,act));
+    if(s.lead==='tram')add(cue('resident.station_attendant','signal_train'));
+   }
+   if(s.show==='train'){
+    add(cue('resident.station_attendant','signal_train'));
+    add(current.train_at_station!==false&&current.traveler_available!==false?macro('journey',current.passenger_phase==='riding'?'welcome':'depart'):cue('resident.waiting_passenger','greet'));
+   }
+   if(s.show==='play')for(const [id,act] of [['resident.child_runner','hop'],['resident.kite_child','kite_play'],['animal.garden_fox','play']])add(cue(id,act));
+   if(s.air==='petals')add(cue('tree.lantern_tree','rustle'));
+   
+   for(const n of s.imagery.slice(0,3))if(!(s.guard.lightsUnchanged&&['moon','star','fire','dream','lantern'].includes(n)))add(garnishes[n]);
+  }
+ }else if(!small&&s.show==='stillness'&&!s.guard.lightsUnchanged&&!s.guard.othersUnchanged){add(macro('light','soft'));if(s.sky==='night')add(macro('day_phase','night'));}
+ const line=replyLines[s.show]||(items.length?items.map(i=>i.action.replaceAll('_',' ')).join(', ')+'.':replyLines.stillness);
+ const summary=line+(s.source==='local'?' (guessing)':'');
+ return {status:items.length?'change':'no_change',items,skipped:[],summary,staging:s,event,pieceKind:piece,resolution:{source:s.source,choice:s.show||s.reading,...(s.guard.othersUnchanged?{scopeGuard:'explicit-others-unchanged'}:{})}};
+}
+export function stagingSheet(base,s,world){
+ const pos=id=>world.actors.find(a=>a.id===id)?.p||world.activities?.objectCatalog?.[id]?.position||world.activities?.spaces?.residents?.[id]?.position;
+ const anchor=s.precise[0]?.target,lead=leads[s.lead],place=places[s.place]?.[0];
+ const id=[anchor,s.precise.length?base.focus.entityId:null,place].find(x=>x&&pos(x)),p=id&&pos(id);
+ const imagery=s.imagery.map(n=>puppetTags.includes(n)?n:({ghost:'smoke',giant:'mountain',fire:'light'})[n]).filter(Boolean);
+ return {...base,scale:({one:'solo',two:'pair'})[s.scale]||s.scale,energy:s.energy,mood:s.mood,place:s.place,guard:s.guard,imagery,leads:[...new Set([...base.leads,...(lead?[lead]:[])])],focus:p?{x:p[0],y:p[1],entityId:id}:base.focus};
+}

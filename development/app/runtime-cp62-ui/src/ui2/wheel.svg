@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+ <defs>
+  <radialGradient id="hub" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff2c6"/><stop offset=".5" stop-color="#cc9b45"/><stop offset="1" stop-color="#5a3a0d"/></radialGradient>
+ </defs>
+ <circle cx="12" cy="12" r="10.6" fill="#7a5318"/>
+ <g stroke="#f0d08a" stroke-width="1.15" stroke-linecap="round">
+  <path id="k" d="M12 1.9V4.4"/>
+  <use href="#k" transform="rotate(20 12 12)"/><use href="#k" transform="rotate(40 12 12)"/><use href="#k" transform="rotate(60 12 12)"/><use href="#k" transform="rotate(80 12 12)"/><use href="#k" transform="rotate(100 12 12)"/><use href="#k" transform="rotate(120 12 12)"/><use href="#k" transform="rotate(140 12 12)"/><use href="#k" transform="rotate(160 12 12)"/><use href="#k" transform="rotate(180 12 12)"/><use href="#k" transform="rotate(200 12 12)"/><use href="#k" transform="rotate(220 12 12)"/><use href="#k" transform="rotate(240 12 12)"/><use href="#k" transform="rotate(260 12 12)"/><use href="#k" transform="rotate(280 12 12)"/><use href="#k" transform="rotate(300 12 12)"/><use href="#k" transform="rotate(320 12 12)"/><use href="#k" transform="rotate(340 12 12)"/>
+ </g>
+ <circle cx="12" cy="12" r="7.4" fill="url(#hub)"/>
+ <circle cx="12" cy="12" r="2.2" fill="#5a3a0d"/>
+ <path d="M12 6.2A5.8 5.8 0 0 1 17.6 10.6" fill="none" stroke="#fff4d0" stroke-width=".9" stroke-opacity=".8" stroke-linecap="round"/>
+</svg>

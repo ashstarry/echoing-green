@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128" viewBox="0 0 256 128">
+ <!-- UI3c washi: a faint fibre texture laid over the tape's paper with soft-light (ledge.css). Transparent is
+      neutral; soft cloudy mottling darkens a little, short scattered fibres lighten a little, rare flecks darken.
+      Tiles seamlessly. -->
+ <filter id="cloud" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".022 .04" numOctaves="3" seed="4" stitchTiles="stitch"/>
+  <feColorMatrix values="0 0 0 0 .3  0 0 0 0 .23  0 0 0 0 .16  1.3 0 0 0 -.5"/>
+ </filter>
+ <filter id="fibre" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".035 .28" numOctaves="2" seed="11" stitchTiles="stitch"/>
+  <feColorMatrix values="0 0 0 0 1  0 0 0 0 .98  0 0 0 0 .94  0 4 0 0 -2.55"/>
+ </filter>
+ <filter id="fleck" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".11 .3" numOctaves="1" seed="23" stitchTiles="stitch"/>
+  <feColorMatrix values="0 0 0 0 .22  0 0 0 0 .15  0 0 0 0 .1  0 0 7 0 -4.55"/>
+ </filter>
+ <rect width="256" height="128" filter="url(#cloud)" opacity=".5"/>
+ <rect width="256" height="128" filter="url(#fibre)" opacity=".45"/>
+ <rect width="256" height="128" filter="url(#fleck)" opacity=".4"/>
+</svg>

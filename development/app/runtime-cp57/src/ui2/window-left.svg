@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
+ <!-- Left peek window (placeholder): music-box comb and pinned cylinder in a red velvet arch. -->
+ <defs>
+  <radialGradient id="velvet" cx=".5" cy=".15" r=".95"><stop offset="0" stop-color="#9c2a1f"/><stop offset=".45" stop-color="#6c1912"/><stop offset="1" stop-color="#2c0806"/></radialGradient>
+  <linearGradient id="rimg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c77d"/><stop offset=".5" stop-color="#a77a2c"/><stop offset="1" stop-color="#5c3c0e"/></linearGradient>
+  <linearGradient id="sill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a3a22"/><stop offset=".5" stop-color="#3d1e12"/><stop offset="1" stop-color="#22100a"/></linearGradient>
+  <linearGradient id="inset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".25" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <filter id="fold" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.06 0.004" numOctaves="2" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.02  0 0 0 0 0.01  1.4 0 0 0 -0.55"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  <clipPath id="arch"><path d="M8 116V44C8 20 26 8 52 8H148C174 8 192 20 192 44V116Z"/></clipPath>
+ </defs>
+ <path d="M4 118V44C4 17 24 4 52 4H148C176 4 196 17 196 44V118Z" fill="url(#rimg)"/>
+ <path d="M8 116V44C8 20 26 8 52 8H148C174 8 192 20 192 44V116Z" fill="url(#velvet)"/>
+ <path d="M8 116V44C8 20 26 8 52 8H148C174 8 192 20 192 44V116Z" fill="#000" filter="url(#fold)" opacity=".7"/>
+ <g clip-path="url(#arch)">
+  <defs>
+   <linearGradient id="cyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4812"/><stop offset=".3" stop-color="#f4d998"/><stop offset=".55" stop-color="#c3923e"/><stop offset="1" stop-color="#4e320a"/></linearGradient>
+   <linearGradient id="tooth" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f9aa3"/><stop offset=".5" stop-color="#eef2f4"/><stop offset="1" stop-color="#7d8790"/></linearGradient>
+  </defs>
+  <ellipse cx="100" cy="104" rx="80" ry="7" fill="#1a0504" opacity=".55"/>
+  <rect x="30" y="52" width="96" height="30" rx="15" fill="url(#cyl)"/>
+  <g fill="#fff1c6">
+   <circle cx="44" cy="58" r="1.4"/><circle cx="52" cy="70" r="1.4"/><circle cx="61" cy="62" r="1.4"/><circle cx="70" cy="74" r="1.4"/><circle cx="78" cy="58" r="1.4"/><circle cx="88" cy="66" r="1.4"/><circle cx="96" cy="76" r="1.4"/><circle cx="104" cy="60" r="1.4"/><circle cx="113" cy="70" r="1.4"/>
+  </g>
+  <ellipse cx="30" cy="67" rx="5" ry="15" fill="#8a6020"/><ellipse cx="126" cy="67" rx="5" ry="15" fill="#d9b067"/>
+  <rect x="120" y="64" width="40" height="6" rx="2" fill="#a67a30"/>
+  <circle cx="164" cy="67" r="8" fill="#c99a47"/><circle cx="164" cy="67" r="3" fill="#5c3c0e"/>
+  <g fill="url(#tooth)">
+   <rect x="40" y="84" width="5" height="22" rx="1.2"/><rect x="48" y="84" width="5" height="20" rx="1.2"/><rect x="56" y="84" width="5" height="18.5" rx="1.2"/><rect x="64" y="84" width="5" height="17" rx="1.2"/><rect x="72" y="84" width="5" height="15.5" rx="1.2"/><rect x="80" y="84" width="5" height="14" rx="1.2"/><rect x="88" y="84" width="5" height="13" rx="1.2"/><rect x="96" y="84" width="5" height="12" rx="1.2"/><rect x="104" y="84" width="5" height="11" rx="1.2"/><rect x="112" y="84" width="5" height="10" rx="1.2"/>
+  </g>
+  <rect x="34" y="104" width="90" height="8" rx="2" fill="#5f6870"/>
+ </g>
+ <path d="M8 116V44C8 20 26 8 52 8H148C174 8 192 20 192 44V116Z" fill="url(#inset)"/>
+ <path d="M4 112H196V120H4Z" fill="url(#sill)"/>
+ <path d="M4 112.4H196" stroke="#f0cf8a" stroke-opacity=".35" stroke-width=".8"/>
+</svg>

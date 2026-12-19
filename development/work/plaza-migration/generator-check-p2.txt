@@ -1,0 +1,143 @@
+{
+  "stand": [
+    17847,
+    18859
+  ],
+  "discs": [
+    {
+      "radius": 1.3446189051177289,
+      "center": [
+        2.2600000000000016,
+        -2.0199999999999996
+      ],
+      "eligible": 6427
+    },
+    {
+      "radius": 1.5440207252495026,
+      "center": [
+        0.5800000000000001,
+        2.700000000000001
+      ],
+      "eligible": 8012
+    }
+  ],
+  "roots": [
+    1658,
+    1.3877787807814457e-17
+  ],
+  "nav": [
+    {
+      "nodes": 1485,
+      "edges": 5201,
+      "components": 10,
+      "sizes": [
+        1412,
+        2,
+        32,
+        27,
+        1,
+        2,
+        1,
+        5,
+        2,
+        1
+      ],
+      "largestShare": 0.9508417508417508
+    },
+    {
+      "nodes": 1912,
+      "edges": 6489,
+      "components": 10,
+      "sizes": [
+        1841,
+        19,
+        13,
+        27,
+        1,
+        2,
+        1,
+        5,
+        2,
+        1
+      ],
+      "largestShare": 0.9628661087866108
+    }
+  ],
+  "unresolved": 12,
+  "invalid": [
+    10,
+    40
+  ],
+  "homes": []
+}
+TAP version 13
+# Subtest: overlapping boxes use first hit, pin wins, boundary is strict, direction excludes translation
+ok 1 - overlapping boxes use first hit, pin wins, boundary is strict, direction excludes translation
+  ---
+  duration_ms: 0.683375
+  type: 'test'
+  ...
+# Subtest: all recorded roots replay; identity model and old GLB provide independent starting points
+ok 2 - all recorded roots replay; identity model and old GLB provide independent starting points
+  ---
+  duration_ms: 22.050125
+  type: 'test'
+  ...
+# Subtest: ground failures independently reproduced for every old stand cell
+ok 3 - ground failures independently reproduced for every old stand cell
+  ---
+  duration_ms: 15.458708
+  type: 'test'
+  ...
+# Subtest: cell-edge radius includes diagonal obstacle faces and grid border
+ok 4 - cell-edge radius includes diagonal obstacle faces and grid border
+  ---
+  duration_ms: 0.50275
+  type: 'test'
+  ...
+# Subtest: CP61 graph can look up every retained node; every derived edge stays on supported ground
+ok 5 - CP61 graph can look up every retained node; every derived edge stays on supported ground
+  ---
+  duration_ms: 14.24
+  type: 'test'
+  ...
+# Subtest: fixed rigs keep their local transforms, sockets and world feet move with owner
+ok 6 - fixed rigs keep their local transforms, sockets and world feet move with owner
+  ---
+  duration_ms: 26.539208
+  type: 'test'
+  ...
+# Subtest: all event entries reach their mapped portal; no new frame-to-frame teleport
+ok 7 - all event entries reach their mapped portal; no new frame-to-frame teleport
+  ---
+  duration_ms: 15.103625
+  type: 'test'
+  ...
+# Subtest: closed rail follows the floor affine; boat polygon and bridge triangles move rigidly
+ok 8 - closed rail follows the floor affine; boat polygon and bridge triangles move rigidly
+  ---
+  duration_ms: 8.021375
+  type: 'test'
+  ...
+# Subtest: manifest hashes bind all class-b candidates and source fragments; generated modules parse
+ok 9 - manifest hashes bind all class-b candidates and source fragments; generated modules parse
+  ---
+  duration_ms: 702.913375
+  type: 'test'
+  ...
+# Matched decoded triangle witnesses for 1 visible moved roots.
+# Subtest: operator verifier decodes a known CP61 paving triangle in its exported district
+ok 10 - operator verifier decodes a known CP61 paving triangle in its exported district
+  ---
+  duration_ms: 232.898417
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1109.267834

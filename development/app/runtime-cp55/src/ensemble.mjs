@@ -1,0 +1,72 @@
+import {stableUnit} from './cadence.mjs';
+import {interactionStep} from './interaction-sequence.mjs';
+import {FIREWORK_FOCUS} from './event-design.mjs';
+
+const child=id=>['garden_child','child_runner','kite_child','child_listener'].includes(id.split('.')[1]);
+const jobs=s=>[s.paperWorld,s.craftWorld,s.neighborhoodWorld].flatMap(w=>w?.jobs||[]);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function wishSpeed(s,id,ordinary){
+ const e=s.sceneEvent;
+ if(!e?.wish || !['active','gather'].includes(e.phase) || id==='resident.elder')return ordinary;
+ if([s.neighborhoodWorld,s.craftWorld].some(w=>w?.props.some(p=>p.location==='hand'&&p.owner===id&&['tray','steamer'].includes(p.type))))return ordinary;
+ return child(id)?1.1:1;
+}
+function protectedNow(s,id){
+ const guest=s.eventGuests?.[id];
+ return ['exit','enter','turn'].includes(s.diners?.[id]?.phase) ||
+  ['prepare_board','board','secure','prepare_exit','alight','close_exit'].includes(s.passengers?.[id]?.phase) ||
+  (id==='resident.returning_resident'&&!!s.localWalkers?.[id]?.clip) ||
+  (guest?.active&&['entry_out','entry_home','sit','prepare'].includes(guest.phase)) ||
+  jobs(s).some(j=>j.actor===id&&['offer','receive'].includes(interactionStep(j)?.action));
+}
+export function startCurtain(s,kind,items,options){
+ const q=s.inputSession;
+ options??={};
+ const targets=new Set(items.map(i=>i.target));
+ const greeting=options.greeting||!items.length||options.scenery?.style==='salute';
+ q.scoped=!!options.preserveOthers||(!greeting&&targets.size===1&&items[0]?.kind!=='macro');
+ q.ripple={startedAt:s.time,seed:q.id};
+ const scenery={spring:'spring',festivalCloth:'reunion',welcome:'lantern',twilight:'quiet',kitchen:'market',letters:'watch'};
+ const small=kind&&/^(paper_|memory_|tea_|company_|parcel_|laundry_|umbrella_|leaf_)/.test(kind);
+ q.mood=greeting?'greeting':small?'watch':kind||scenery[options.scenery?.style]||
+  (items.some(i=>i.target==='cloud')?'rain':items.some(i=>i.kind==='resident')?'watch':'reunion');
+ q.available=Object.keys(s.residents).filter(id=>!protectedNow(s,id));
+}
+export function rippleFactor(s,screenFraction){
+ const q=s.inputSession,r=q?.ripple;
+ if(!r)return 1;
+ const age=s.time-r.startedAt-1.2*clamp(screenFraction,0,1);
+ return 1+.60*(q.scoped ? .40 : 1)*clamp(age/.06,0,1)*clamp((.50-age)/.12,0,1);
+}
+function position(s,id,spaces){
+ const g=s.eventGuests?.[id];
+ return g?.active?g.p:s.localWalkers?.[id]?.root||s.actors.find(a=>a.id===id)?.p||spaces?.residents?.[id]?.position;
+}
+export function ensemblePose(s,id,spaces){
+ const q=s.inputSession;
+ if(!q)return null;
+ const listening=q.phase==='listening',age=s.time-(listening?q.started:q.activeAt);
+ if(listening?age>=4.5:!q.ripple||q.scoped||age>=3.6||!q.available.includes(id))return null;
+ const stagger=stableUnit(id,q.id);
+ const start=listening ? .15+.30*stagger : .60*stagger;
+ const mood=listening?'listening':q.mood;
+ const duration=listening?4.5-start:mood==='watch'?1.5:1.6+1.4*stableUnit(q.id,id);
+ const t=age-start;
+ if(t<0||t>=duration||protectedNow(s,id))return null;
+ const a=s.actors.find(a=>a.id===id),p=position(s,id,spaces);
+ if(!p)return null;
+ let focus=[p[0]+2,p[1]-10];
+ if(mood==='watch'){
+  const lead=jobs(s).find(j=>j.context.eventId===q.sceneId)?.actor||q.items.find(i=>i.kind==='resident')?.target;
+  focus=position(s,lead,spaces);
+  if(!focus||id===lead||Math.hypot(...p.slice(0,3).map((v,i)=>v-focus[i]))>3)return null;
+ }else if(mood==='festival')focus=FIREWORK_FOCUS;
+ else if(['market','supper'].includes(mood))focus=[-1.5,1.5];
+ else if(['lantern','homecoming'].includes(mood)){
+  const strings=[[-4.2,-2.98],[3.6,1.08]];
+  focus=strings.sort((a,b)=>Math.hypot(a[0]-p[0],a[1]-p[1])-Math.hypot(b[0]-p[0],b[1]-p[1]))[0];
+ }else if(!['listening','greeting'].includes(mood))focus=[-.2347,-.6956];
+ const yaw=s.eventGuests?.[id]?.active?s.eventGuests[id].yaw:s.localWalkers?.[id]?.root?.[3]??a?.yaw??spaces?.residents[id]?.yaw??0;
+ const angle=Math.atan2(focus[1]-p[1],focus[0]-p[0])+Math.PI/2-yaw;
+ return {mood,t,duration,turn:['quiet','snow','rain'].includes(mood)?0:clamp(Math.atan2(Math.sin(angle),Math.cos(angle)),-.61,.61),body:!listening||(!s.diners?.[id]&&!s.passengers?.[id]&&id!=='resident.cyclist'&&!spaces?.residents[id]?.seated&&(!a||a.mode==='idle')),child:child(id)};
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koyoi · layer prototype</title>
+<style>
+  :root { --paper: #efe6d4; --paper-2: #e4d8c0; --ink: #3a2f26; --ink-soft: #6d5f50; --accent: #b4552d; }
+  html, body { margin: 0; height: 100%; background: #1d1b22; overflow: hidden; font: 12px/1.35 ui-sans-serif, -apple-system, "Hiragino Sans", sans-serif; color: var(--ink); }
+  #view { position: fixed; inset: 0; }
+  #view canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #view canvas.dragging { cursor: grabbing; }
+  #panel { position: fixed; top: 12px; right: 12px; width: 238px; background: var(--paper); border-radius: 6px;
+    box-shadow: 0 2px 0 #c9b998, 0 8px 24px rgba(0,0,0,.35); padding: 8px 10px 10px; max-height: calc(100% - 64px); overflow: auto; }
+  #panel.collapsed > :not(header) { display: none; }
+  #panel header { display: flex; justify-content: space-between; align-items: center; font-weight: 600; letter-spacing: .04em; }
+  #panel header button { border: 0; background: none; font-size: 14px; cursor: pointer; color: var(--ink-soft); }
+  #panel h4 { margin: 10px 0 4px; font-size: 11px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+  .row { display: grid; grid-template-columns: 56px 1fr 34px; align-items: center; gap: 6px; margin: 2px 0; }
+  .row input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row output { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+  .btns { display: flex; flex-wrap: wrap; gap: 4px; }
+  .btns button { border: 1px solid #c8b896; background: var(--paper-2); color: var(--ink); border-radius: 4px; padding: 3px 7px; font: inherit; cursor: pointer; }
+  .btns button:hover { background: #fff6e4; }
+  .btns button.on { background: var(--accent); color: #fff6e8; border-color: var(--accent); }
+  label.tg { display: flex; gap: 6px; align-items: center; margin: 2px 0; }
+  #stats { position: fixed; left: 10px; bottom: 8px; right: 10px; color: #e9dfcb; font: 11px/1.4 ui-monospace, Menlo, monospace;
+    text-shadow: 0 1px 2px #000; pointer-events: none; white-space: pre-wrap; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: #e9dfcb; font-size: 13px; letter-spacing: .08em; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="loading">loading layers…</div>
+<aside id="panel">
+  <header><span>Light layers</span><button id="collapse" title="collapse / expand">–</button></header>
+  <div id="sliders"></div>
+  <h4>Presets</h4>
+  <div class="btns" id="presets"></div>
+  <h4>Show</h4>
+  <label class="tg"><input type="checkbox" id="tg-movers" checked> movers</label>
+  <label class="tg"><input type="checkbox" id="tg-shadows" checked> contact shadows</label>
+  <label class="tg"><input type="checkbox" id="tg-walk" checked> walkers moving</label>
+  <div class="btns" id="ref"><span style="align-self:center;margin-right:4px">reference</span><button data-ref="0" class="on">off</button><button data-ref="0.5">50%</button><button data-ref="1">100%</button></div>
+  <h4>View</h4>
+  <div class="btns"><button id="reset">Reset view</button></div>
+  <p style="margin:6px 0 0;color:var(--ink-soft)">Drag to pan, wheel to zoom.</p>
+</aside>
+<div id="stats"></div>
+<script type="module" src="./src/main.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+/* Koyoi 2.0 page shell. The ledge objects (and every url() texture) live in ui2/ledge.css,
+   because this file is inlined into dist/index.html where relative urls would resolve differently. */
+:root{
+ color-scheme:dark;
+ /* Ledge height: about 10.5% of the width; on tall (4:3) screens it grows into the room the town does not need,
+    up to 20% of the height. 53.5vw = the town's roof-to-front-rail height at full width (46vw) + a 7.5vw sky. */
+ --k2-h:clamp(112px,max(10.5vw,100vh + 8px - 53.5vw),20vh);
+ /* Default framing of the town (read by ui2 koyoiUI.frame() -> main.mjs resize()). Measured on the model in
+    camera units at the 43-degree view: the disc's outer rim is 28.541 wide, the restaurant roof stands 8.550 above the (backdrop trees reach 9.660 and are allowed to rise into the sky margin; lead's decision) the
+    camera's centre line and the front rail's lower edge lies 5.404 below it. The disc spans the full width
+    (99.75%: both asymmetric edges fit), the front rail meets the ledge lip (--k2-tuck below it),
+    and on wide screens the scale gives way so the roofs keep a sky margin of at least --k2-sky. */
+ --k2-tuck:8px;
+ --k2-sky:max(72px,8vh);   /* sky kept above the tallest roof: room for the moon, the far rail and the fireworks */
+ --k2-s:min(calc(99.75vw / 28.541),calc((100vh - var(--k2-h) + var(--k2-tuck) - var(--k2-sky)) / 13.954));   /* CSS px per camera unit */
+ --k2-y0:calc(100vh - var(--k2-h) + var(--k2-tuck) - 5.404 * var(--k2-s));                         /* screen y of the camera's centre line */
+ --k2-lift:.12;                            /* legacy; kept for koyoiUI.frameLift() */
+ --k2-night:#29243a;
+ --k2-night-deep:#17131f;
+ --k2-cream:#f3e6c8;
+ --k2-ink:#3a281a;
+ --k2-ink-soft:#6d5541;
+ --k2-washi:#efe3c6;
+ --k2-brass:#c99a46;
+ --k2-brass-hi:#f1d590;
+ --k2-brass-lo:#6a4612;
+ --k2-walnut:#3b1c11;
+ --k2-red:#b0322a;
+ --k2-ease:cubic-bezier(.32,.72,.24,1);
+ /* poster.jpg was captured at 1440x1080 CSS px (2x) under the old full-height framing with an 18px lift:
+    ratio = 1080/1440; ty = world y=0 in the still as a share of its width = (.55*1080 - .12*150)/1440 */
+ --k2-poster-ratio:.75;
+ --k2-poster-ty:.4;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 38%,#3a3346 0%,#2b2536 55%,var(--k2-night-deep) 100%);color:var(--k2-cream);font-family:var(--k2-serif);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+/* Invisible measuring box: width = 100 camera units in CSS px, height = the camera's centre line (ui2/ledge.mjs). */
+.k2-frame-probe{position:fixed;left:0;top:0;width:calc(100 * var(--k2-s));height:var(--k2-y0);visibility:hidden;pointer-events:none;z-index:-1}
+.k2-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* The live canvas and the still that stands in for it until the first frame. */
+#world{position:fixed;inset:0;z-index:0}
+#world canvas{display:block;width:100%;height:100%;touch-action:none}
+.k2-poster{position:fixed;z-index:1;left:50%;transform:translateX(-50%);
+ /* The still was captured with 29.4 camera units across its width and the camera's centre line at
+    --k2-poster-ty of its width from its top, so it follows the live framing (--k2-s, --k2-y0) exactly. */
+ --k2-pw:calc(29.4 * var(--k2-s));width:var(--k2-pw);height:calc(var(--k2-pw) * var(--k2-poster-ratio));
+ top:calc(var(--k2-y0) - var(--k2-pw) * var(--k2-poster-ty));
+ pointer-events:none;user-select:none;opacity:1;transition:opacity 260ms cubic-bezier(.6,0,.9,.4),filter 460ms var(--k2-ease);
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 3%,#000 97%,transparent 100%)}
+/* The still and the live town differ only in moving things (train, residents). Soften the still at once so
+   no sharp double exposure is seen, then let it go within about a quarter second. */
+/* UI6a: a first visit opens on the whole music box, so its still (poster-box.jpg) is the whole-box view: centred in
+   the page at the box view's scale, --k2-bp CSS px per camera unit (main.mjs boxView, stage:false, margin .08: the box
+   spans 36.65 x 25.47 camera units with its margins). The still covers 50 x 27.5 units around the box's centre. */
+html.k2-opening{--k2-bp:min(calc(100vw / 36.65),calc(100vh / 25.47))}
+html.k2-opening .k2-poster{width:calc(50 * var(--k2-bp));height:calc(27.5 * var(--k2-bp));top:calc(50vh - 13.75 * var(--k2-bp))}
+html.k2-opening .k2-veil{bottom:0}
+html.k2-live .k2-poster{opacity:0;filter:none;transition:opacity 220ms ease-out}
+html.k2-gone .k2-poster{display:none}
+/* ---------- UI5: the first screen (loading page) ----------
+   A sheet of night-blue washi over the town's still: the lamps of the town glow through the paper (the still is held
+   a little out of focus under it), with the mark, the promise and a punch tape feeding out of a brass slot, one star
+   per step of real loading progress (ui2/ledge.mjs). The ledge is already in place below. At the hand-over
+   (html.k2-handing, <=700 ms) the lines rise and thin away, the paper lifts, the still sharpens into the live frame
+   and the mark glides into the corner. html.k2-veil-gone removes the sheet. Textures: ledge.css. */
+.k2-veil{position:fixed;z-index:3;left:0;right:0;top:0;bottom:calc(var(--k2-h) - 2px);display:flex;align-items:center;justify-content:center;color:#efe3c8;text-align:center;pointer-events:auto}
+.k2-veil__paper{position:absolute;inset:0;background-color:#171b2c;opacity:.86;transition:opacity 520ms cubic-bezier(.4,0,.6,1) 60ms}
+.k2-veil__stage{position:relative;display:flex;flex-direction:column;align-items:center;padding:0 24px;margin-top:-3vh;transition:opacity 380ms cubic-bezier(.4,0,1,1),transform 520ms var(--k2-ease)}
+.k2-veil__mark{margin:0 0 .5em;font-size:clamp(56px,6vw,132px);color:#f3e6c8;--k2-mark-shadow:0 1px 0 #00000066;--k2-mark-star:#e9c983;--k2-star-shadow:#00000055;transform-origin:0 0;transition:transform 640ms var(--k2-ease),opacity 160ms linear 480ms}
+.k2-veil__mark .k2-mark__word{text-shadow:0 1px 0 #00000066}
+.k2-veil__promise{margin:0;max-width:24em;font-family:var(--k2-display);font-weight:var(--k2-promise-weight);font-variation-settings:var(--k2-display-vs);font-size:calc(clamp(30px,3.05vw,66px) * var(--k2-promise-size));line-height:1.18;letter-spacing:var(--k2-promise-track);word-spacing:.04em;color:#f6ecd6;text-wrap:balance;text-shadow:0 1px 0 #0000004d}
+.k2-veil__nb{white-space:nowrap}
+.k2-veil__sub{margin:.85em 0 0;font-family:var(--k2-display);font-style:italic;font-weight:500;font-size:clamp(17px,1.42vw,30px);letter-spacing:.012em;word-spacing:.05em;color:#cdbfa2;opacity:.92}
+html[data-type="3"] .k2-veil__sub{font-family:var(--k2-it-family)}
+html[data-type="2"] .k2-veil__sub{font-weight:340}
+.k2-veil__fail{margin-top:clamp(22px,2.4vw,44px);font-size:clamp(16px,1.15vw,22px);color:#e6d8b8}
+.k2-veil__fail[hidden]{display:none}
+.k2-veil__fail p{margin:0 0 .9em;font-style:italic}
+.k2-veil__retry{min-height:2.3em;padding:.3em 1.3em .4em;border:1px solid #e8d3a6b8;border-radius:999px;background:#1e141c33;color:#f3e6c8;font-size:1em;letter-spacing:.03em;cursor:pointer}
+.k2-veil__retry:hover{border-color:#f3e6c8}
+html.k2-failed .k2-feeder{opacity:.35}
+/* UI5b: the feeder is the small dedicated brass slot (loading-slot.webp, 400x240 at 2x: plate x 23..86%, mouth x 39..74%,
+   the paper band y 40.4..59.6%, its cut end at x 74%, under the lip bar at y 32..38%). The strip is exactly that band
+   (--fh = .1917 of the slot's height) and its window ends at the paper's cut end inside the mouth, so the strip covers
+   the render's own short tongue and comes out of the mouth from under the lip. */
+.k2-feeder{--fw:clamp(290px,27vw,580px);--fs:clamp(78px,6.6vw,128px);--fh:calc(var(--fs) * .1917);position:relative;display:flex;align-items:center;margin-top:clamp(6px,.8vw,18px);margin-bottom:calc(var(--fs) * -.25);height:var(--fs)}
+.k2-feeder__gate{position:relative;z-index:2;width:var(--fw);height:var(--fh);overflow:hidden;margin-right:calc(var(--fs) * 1.6667 * -.74);-webkit-mask:linear-gradient(90deg,#0000,#000 12%);mask:linear-gradient(90deg,#0000,#000 12%)}
+/* the tape's left end: at the render's own tongue end (fw - .72 of the slot's width, so the strip covers that tongue) at 0,
+   at .08fw when the town is ready;
+   ledge.mjs layoutHoles() uses the same two ends */
+.k2-feeder__tape{position:absolute;inset:0;transform:translateX(calc((var(--fw) - var(--fs) * 1.2) * (1 - var(--fp,0)) + var(--fw) * .08 * var(--fp,0)));transition:transform 900ms cubic-bezier(.3,.6,.35,1)}
+.k2-feeder__paper{position:absolute;inset:0}
+.k2-feeder__holes{position:absolute;inset:0}
+.k2-feeder__hole{position:absolute;top:50%;width:calc(var(--fh) * .62);height:calc(var(--fh) * .62);margin:calc(var(--fh) * -.31) 0 0 calc(var(--fh) * -.31);opacity:0;transform:scale(.3) rotate(-20deg);transition:opacity 220ms ease-out,transform 380ms cubic-bezier(.2,.9,.3,1.25)}
+.k2-feeder__hole::before{content:"";position:absolute;inset:0}
+.k2-feeder__hole.is-punched{opacity:1;transform:none}
+.k2-feeder__slot{position:relative;z-index:1;flex:0 0 auto;width:calc(var(--fs) * 1.6667);height:var(--fs)}
+/* the shadow of the lip bar across the paper in the mouth, and the paper going on into the dark under the plate */
+.k2-feeder__lip{position:absolute;z-index:3;right:0;top:0;bottom:0;width:calc(var(--fs) * 1.6667 * .35);pointer-events:none}
+/* hand-over */
+html.k2-handing .k2-veil{pointer-events:none}
+html.k2-handing .k2-veil__paper{opacity:0}
+html.k2-handing .k2-veil__stage>:not(.k2-veil__mark){opacity:0;transform:translateY(calc(-1 * clamp(10px,1.2vw,22px)));transition:opacity 380ms cubic-bezier(.4,0,1,1),transform 520ms var(--k2-ease)}
+html.k2-veil-gone .k2-veil{display:none}
+/* the corner mark waits under the sheet; the big mark lands on it, then hands over */
+html:not(.k2-veil-gone) .k2-top{opacity:0}
+html.k2-veil-gone .k2-top{opacity:1}
+/* the still is a soft presence through the paper while the town unfolds */
+html:not(.k2-handing):not(.k2-live) .k2-poster{filter:blur(4px) saturate(.9)}
+
+/* The soft settling shadow where the ledge met the town is drawn along the box's lip now (UI6a, .k2-rim in ledge.mjs):
+   a straight band here would also fall on the box's own 3D wall in the corners. */
+.k2-shade{display:none}
+
+/* UI3c: the page follows the town's light. main.mjs sets html[data-sky] (idle, dusk, night, moonlit, festival,
+   golden, day, dawn) from the town's lighting state; wordmark, pill and knob take their ink from it (cream under
+   the dark skies, a dark warm brown under the pale ones), and the ledge takes a faint room tint (--k2-room, a
+   multiply: a little darker and cooler at night, a touch warmer at golden and festival, untouched by day; it can
+   only darken, so the console is never brighter than the town). Every change eases over 1.5 s.
+   UI4: night and moonlit retuned for the brighter v2 renders (measured: the ledge's mean luma stays at or below the
+   town's in all seven skies; the moonlit town is the darkest, so its tint is the deepest). Under the pale skies the
+   ledge is also drawn a little less saturated (--k2-desat, ledge.css), so it never out-colours a pale town. */
+:root{--k2-sky-ease:1.5s cubic-bezier(.4,0,.2,1);
+ --k2-mark:#f3e6c8;--k2-mark-star:#efd18c;--k2-mark-shadow:0 1px 0 #00000055,0 1px 8px #0a050833;--k2-star-shadow:#00000055;
+ --k2-pill-bg:#1e141c33;--k2-pill-ink:#f3e6c8;--k2-pill-edge:#e8d3a6b8;--k2-pill-lift:0 1px 3px #0a050855;
+ --k2-knob-lift:0 2px 5px #0009;--k2-room:#fff}
+html[data-sky=dusk]{--k2-room:#fcf5f1;--k2-desat:.2}
+html[data-sky=night]{--k2-pill-bg:#0e123044;--k2-pill-edge:#dcd3bcb0;--k2-room:#cfd0e0}
+html[data-sky=moonlit]{--k2-mark-star:#e6dcb4;--k2-pill-bg:#0b1a2440;--k2-pill-edge:#d6dccdb0;--k2-room:#9da7bb}
+html[data-sky=festival]{--k2-mark-star:#f2cf86;--k2-pill-bg:#3a102a44;--k2-pill-edge:#f0cd94bc;--k2-room:#fff0e5}
+html[data-sky=golden]{--k2-mark:#4b2c19;--k2-mark-star:#9c641c;--k2-mark-shadow:0 1px 0 #fff4e266,0 0 10px #fff0dc33;--k2-star-shadow:#fff4e266;
+ --k2-pill-bg:#fff7ea52;--k2-pill-ink:#4b2c19;--k2-pill-edge:#6e4526b8;--k2-pill-lift:0 1px 2px #5a3a2026;--k2-knob-lift:0 1px 3px #4a2a1255;--k2-room:#fff1de}
+html[data-sky=day]{--k2-mark:#3f2a20;--k2-mark-star:#966822;--k2-mark-shadow:0 1px 0 #ffffff66,0 0 10px #ffffff33;--k2-star-shadow:#ffffff66;
+ --k2-pill-bg:#ffffff4d;--k2-pill-ink:#3f2a20;--k2-pill-edge:#5e4332b0;--k2-pill-lift:0 1px 2px #3a2a2022;--k2-knob-lift:0 1px 3px #3a2a1450;--k2-room:#fff;--k2-desat:.3}
+html[data-sky=dawn]{--k2-mark:#4a2a28;--k2-mark-star:#8e5426;--k2-mark-shadow:0 1px 0 #fff3f266,0 0 10px #fff2f033;--k2-star-shadow:#fff3f266;
+ --k2-pill-bg:#fff5f34d;--k2-pill-ink:#4a2a28;--k2-pill-edge:#6c443ab0;--k2-pill-lift:0 1px 2px #4a2a2826;--k2-knob-lift:0 1px 3px #4a2a1a50;--k2-room:#fff6f3;--k2-desat:.18}
+
+/* Wordmark (UI5): "Koyoi" set in the display face with a hand-drawn swash under it and its small four-point star,
+   as in ref-01. The same mark is drawn large on the loading page (.k2-veil__mark) and glides here at the hand-over. */
+.k2-top{position:fixed;z-index:3;left:clamp(24px,2.1vw,52px);top:clamp(14px,1.2vw,30px);pointer-events:none}
+.k2-wordmark{margin:0;font-size:clamp(34px,3.25vw,78px);color:var(--k2-mark);transition:color var(--k2-sky-ease)}
+.k2-mark{position:relative;display:inline-block;font-family:var(--k2-display);font-weight:var(--k2-mark-weight);font-style:normal;font-variation-settings:var(--k2-display-vs);letter-spacing:var(--k2-mark-track);line-height:1;padding:0 .02em .2em 0}
+.k2-mark__word{display:block;font-size:calc(1em * var(--k2-mark-size));text-shadow:var(--k2-mark-shadow);transition:text-shadow var(--k2-sky-ease)}
+.k2-mark__swash{position:absolute;left:-.07em;right:-.2em;bottom:.03em;height:.34em;width:auto;fill:currentColor;opacity:.8;overflow:visible;filter:drop-shadow(0 1px 0 var(--k2-star-shadow))}
+.k2-mark__star{position:absolute;right:-.34em;top:-.14em;width:.34em;height:.34em;fill:var(--k2-mark-star);filter:drop-shadow(0 1px 0 var(--k2-star-shadow));transition:fill var(--k2-sky-ease)}
+
+/* Tall screens (4:3 iPad, 1180x820): the width, not the height, limits the town, so a band of sky is left over.
+   The planted disc may span up to 99.75% of the width there, which takes part of that band, and the wordmark grows with the height and comes down
+   a little into the rest. 16:10 and wider keep UI3's framing exactly. */
+@media (max-aspect-ratio:3/2){
+ :root{--k2-s:min(calc(99.75vw / 28.541),calc((100vh - var(--k2-h) + var(--k2-tuck) - var(--k2-sky)) / 13.954))}
+ .k2-top{top:clamp(18px,3.4vh,48px);left:clamp(24px,2.6vw,56px)}
+ .k2-wordmark{font-size:clamp(34px,5.1vh,80px)}
+ .k2-corner{top:clamp(18px,2.6vh,40px)}
+}
+
+/* Top-right: one pill and the drawer knob. */
+/* scales with the page like the wordmark: 15px at 1440 wide, up to 24px on very large screens */
+.k2-corner{position:fixed;z-index:6;top:clamp(18px,1.3vw,34px);right:clamp(24px,1.7vw,44px);display:flex;align-items:center;gap:.66em;font-size:clamp(15px,1.04vw,24px)}
+/* UI3c: the pill is a thin outlined capsule in the sky's own ink (as in the approved picture): cream on the dark
+   skies, warm brown on the pale ones, over a faint wash of the same sky so it still reads over fireworks or roofs. */
+.k2-pill{min-height:2.27em;padding:.3em 1.13em .38em;border-radius:999px;border:1px solid var(--k2-pill-edge);background-color:var(--k2-pill-bg);color:var(--k2-pill-ink);font-size:1.06em;letter-spacing:.025em;line-height:1.2;cursor:pointer;
+ box-shadow:var(--k2-pill-lift);
+ transition:background-color var(--k2-sky-ease),border-color var(--k2-sky-ease),color var(--k2-sky-ease),box-shadow var(--k2-sky-ease),opacity .2s}
+.k2-pill:hover{border-color:var(--k2-pill-ink)}
+/* The film button: the same capsule as the sound pill, with a small play mark. It opens a plain player (ui2/watch.mjs). */
+.k2-pill--film{display:inline-flex;align-items:center;gap:.6em;white-space:nowrap}
+.k2-pill__play{width:0;height:0;border-left:.52em solid currentColor;border-top:.33em solid transparent;border-bottom:.33em solid transparent;opacity:.9}
+/* on an upright tablet the words would run under the centred Look-closer capsule: the play mark alone stays */
+@media (max-width:959.98px){.k2-pill--film .k2-pill__label{display:none}.k2-pill--film{padding-inline:.95em}}
+.k2-watch{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#05060fd9}
+.k2-watch[hidden]{display:none}
+.k2-watch__box{position:relative;width:min(86vw,calc((100vh - 10rem)*16/9))}
+.k2-watch__frame{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 30px 80px #000b,0 0 0 1px #d6c4ba38}
+.k2-watch__frame iframe{display:block;width:100%;height:100%;border:0}
+.k2-watch__close{position:absolute;right:0;bottom:calc(100% + .7rem);min-width:2.6rem;height:2.15rem;border-radius:999px;border:1px solid #d6c4bab3;background:#14101e99;color:#e9ddd0;font:inherit;font-size:1.05rem;line-height:1;cursor:pointer}
+.k2-watch__close:hover,.k2-watch__close:focus-visible{border-color:#f3e6c8;color:#fff;outline:none}
+.k2-pill[aria-pressed=false]{opacity:.78}
+.k2-pill[aria-pressed=false]:hover{opacity:1}
+.k2-knob{position:relative;width:2.27em;height:2.27em;padding:0;border:0;border-radius:50%;cursor:pointer;
+ background:repeating-conic-gradient(from 0deg,#7a5318 0 6deg,#e8c47c 6deg 9deg,#7a5318 9deg 15deg);
+ box-shadow:var(--k2-knob-lift),inset 0 0 0 1px #4a2f0a;transition:transform 260ms var(--k2-ease),box-shadow var(--k2-sky-ease)}
+.k2-knob span{position:absolute;inset:.33em;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff2c6,#d7a956 42%,#7a5316 86%);box-shadow:inset 0 -1px 2px #4a2f0a99,0 0 0 1px #5a3a0d}
+.k2-knob span::after{content:"";position:absolute;inset:28%;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6d8,#e2b866 55%,#9c6c24);box-shadow:0 0 0 1px #6a461288}
+.k2-knob[aria-expanded=true]{transform:rotate(90deg)}
+.k2-knob:focus-visible{border-radius:50%}
+/* 40px+ touch targets without enlarging the drawing */
+.k2-pill,.k2-knob{position:relative}.k2-pill::after,.k2-knob::after{content:"";position:absolute;inset:-4px}
+/* something new in the drawer: a thin cream ring around the knob, no glow */
+.k2-knob.has-hint span{box-shadow:inset 0 -1px 2px #4a2f0a99,0 0 0 1px #5a3a0d,0 0 0 2.5px #f1e2bfb0}
+
+/* Brass focus rings everywhere. */
+:focus{outline:none}
+:focus-visible{outline:2px solid #e2b866;outline-offset:3px;border-radius:6px}
+
+/* Paper drawer: ONE sheet of washi hanging from the knob. Two index tabs choose what it shows: "The box" (town,
+   view, quick wishes, picture) or "Journal" (the town journal / activities, #panel, which main.mjs fills). Only
+   the sheet's body scrolls, so a long activity list stays inside the paper. */
+.k2-drawer{position:absolute;top:calc(100% + 12px);right:0;width:min(360px,calc(100vw - 40px));max-height:calc(100vh - var(--k2-h) - 96px);display:flex;flex-direction:column;padding:0;border-radius:3px 3px 6px 6px;
+ background:var(--k2-washi);color:var(--k2-ink);box-shadow:0 1px 0 #fff8 inset,0 3px 6px #0a050866,0 16px 36px #0a050899;
+ transform-origin:top right;animation:k2-drawer-in 240ms var(--k2-ease)}
+/* the brass rail the sheet hangs from, and the knob's short stem */
+.k2-drawer::before{content:"";position:absolute;left:-3px;right:-3px;top:-6px;height:6px;border-radius:2px;background:linear-gradient(180deg,#e9cd8c,#b5853a 55%,#6a4612);box-shadow:0 1px 2px #0007}
+.k2-drawer::after{content:"";position:absolute;right:14px;top:-14px;width:6px;height:9px;background:linear-gradient(90deg,#6a4612,#d9b56a,#6a4612)}
+.k2-drawer[hidden]{display:none}
+@keyframes k2-drawer-in{from{opacity:0;transform:translateY(-10px) scaleY(.96)}to{opacity:1;transform:none}}
+.k2-drawer__tabs{flex:0 0 auto;display:flex;gap:2px;padding:12px 14px 0;border-bottom:1px solid #8a6a4a55}
+.k2-drawer__tab{position:relative;bottom:-1px;min-height:34px;padding:6px 14px 5px;border:1px solid transparent;border-bottom:0;border-radius:5px 5px 0 0;background:none;color:var(--k2-ink-soft);font-size:16px;letter-spacing:.02em;cursor:pointer}
+.k2-drawer__tab:hover{color:var(--k2-ink)}
+.k2-drawer__tab[aria-selected=true]{color:var(--k2-ink);background:#fbf3df;border-color:#8a6a4a55;box-shadow:0 -1px 0 #fff8 inset}
+.k2-drawer__body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px 14px}
+.k2-drawer__body[hidden]{display:none}
+.k2-drawer__section+.k2-drawer__section{margin-top:12px;padding-top:10px;border-top:1px dashed #8a6a4a55}
+.k2-drawer__label{margin:0 0 6px;font-size:14px;line-height:1.2;font-variant-caps:all-small-caps;letter-spacing:var(--k2-caps-track);color:var(--k2-ink-soft)}
+.k2-drawer__row{display:flex;flex-wrap:wrap;gap:6px}
+.k2-drawer button:not(.k2-drawer__tab){min-height:32px;padding:5px 11px 6px;border:1px solid #7a5a3a55;border-radius:5px;background:#fff9ec80;color:var(--k2-ink);font-size:15px;line-height:1.2;letter-spacing:.01em;cursor:pointer;transition:background .15s,border-color .15s}
+.k2-drawer button:not(.k2-drawer__tab):hover{background:#fffaf0;border-color:#a8814f}
+.k2-drawer button:disabled{opacity:.45;cursor:default}
+.k2-drawer button[aria-pressed=true]{background:#e9c983;border-color:#8a6122}
+.k2-drawer #focusSuggestion{flex-basis:100%;text-align:left}
+.k2-drawer #focusSuggestion[hidden]{display:none}
+.k2-drawer__status{display:flex;flex-direction:column;gap:3px;margin-top:12px;padding-top:9px;border-top:1px dashed #8a6a4a55;font-size:13.5px;line-height:1.35;color:var(--k2-ink-soft);font-family:var(--k2-it-family);font-style:var(--k2-it-style)}
+
+/* Town journal: the drawer's second page. */
+.k2-panel{font-size:15px;line-height:1.5}
+.k2-panel h2{margin:0 0 12px;font-family:var(--k2-display);font-weight:500;font-size:26px;line-height:1.1;letter-spacing:.004em}
+.k2-panel h3{margin:20px 0 6px;font-weight:400;font-size:14px;font-variant-caps:all-small-caps;letter-spacing:var(--k2-caps-track);color:var(--k2-ink-soft)}
+.k2-panel label{display:block;font-size:12px;letter-spacing:.06em;color:var(--k2-ink-soft)}
+#closePanel{float:right;min-height:30px!important;width:30px;padding:0!important;font-size:20px!important;line-height:1}
+#actorPicker{display:block;width:100%;margin:6px 0 12px;padding:7px 8px;border:1px solid #7a5a3a66;border-radius:5px;background:#fff9ec;color:var(--k2-ink);font-size:14px}
+#selection{margin:0 0 10px;color:var(--k2-ink-soft)}
+#actions{display:flex;flex-wrap:wrap;gap:6px}
+.choice-title{width:100%;margin:12px 0 2px;font-size:14px;font-variant-caps:all-small-caps;letter-spacing:.1em;color:var(--k2-ink-soft)}
+.scope-note{font-size:13px;color:var(--k2-ink-soft)}
+.event{padding:6px 0;border-bottom:1px dotted #8a6a4a44;font-size:13px}
+.k2-panel a{color:#8a4a22}
+.k2-panel details{margin-top:14px;font-size:13px;color:var(--k2-ink-soft)}
+.k2-panel summary{cursor:pointer}
+.k2-panel pre{white-space:pre-wrap;font-size:10px;max-height:240px;overflow:auto}
+.paper-memory{padding:12px 14px;border-left:2px solid #b0884e;color:var(--k2-ink);line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Things that used to float over the town are mirrored onto the reply slip instead. */
+#toast,#reactionFeedback,.reaction-cue,#publicPreviewNote{display:none!important}
+
+/* Narrow and portrait-phone screens: one calm card instead of the town. */
+.k2-phone{display:none}
+@media (max-width:699.98px){
+ body>*:not(.k2-phone){display:none!important}
+ .k2-phone{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;padding:28px;background:radial-gradient(120% 80% at 50% 30%,#3a3346,#1a1522 70%)}
+ .k2-phone__card{max-width:360px;padding:30px 28px 26px;border-radius:4px;background:var(--k2-washi);color:var(--k2-ink);box-shadow:0 18px 50px #000a;border-top:5px solid var(--k2-brass);font-size:18px;line-height:1.5;text-align:center;text-wrap:pretty}
+ .k2-phone__card p{margin:0 0 12px}
+ .k2-phone__mark{font-family:var(--k2-display);font-weight:var(--k2-mark-weight);font-size:40px!important;line-height:1;letter-spacing:var(--k2-mark-track);margin-bottom:14px!important}
+}
+/* The static no-API preview hides the free-text form; on this page the tape stays (typed wishes then get the
+   existing offline receipt from spoken-decision.mjs), because the ledge has no other place to write. */
+.k2-tapeform[hidden]{display:flex}

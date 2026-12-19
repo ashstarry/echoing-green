@@ -20,3 +20,10 @@ app/runtime-cp44/public/assets/
 work/**/*.json
 work/**/*.png
 work/**/*.wav
+
+# Built media is copied in from the site root (assets/, plates/, film/) and stays out of the source tree.
+app/*/public/assets/
+app/*/public/plates/
+app/*/public/film/
+work/**/*.glb
+**/*.cpuprofile

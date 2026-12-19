@@ -1,0 +1,1989 @@
+
+> borrowed-wind-town-runtime@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: 孩子实际走动，家长换到观察位置后陪看
+ok 1 - 孩子实际走动，家长换到观察位置后陪看
+  ---
+  duration_ms: 6081.96275
+  type: 'test'
+  ...
+# Subtest: 试玩菜单只提供有执行器的有限行为，拒绝未知动作
+ok 2 - 试玩菜单只提供有执行器的有限行为，拒绝未知动作
+  ---
+  duration_ms: 13261.53075
+  type: 'test'
+  ...
+# Subtest: 孩子玩耍会抵达空位；放风筝有实际走动；园丁与看景有独立动作
+ok 3 - 孩子玩耍会抵达空位；放风筝有实际走动；园丁与看景有独立动作
+  ---
+  duration_ms: 4499.5825
+  type: 'test'
+  ...
+# Subtest: 试活动后的存档继续同一事件，异常落脚幅度被拒绝
+ok 4 - 试活动后的存档继续同一事件，异常落脚幅度被拒绝
+  ---
+  duration_ms: 199.8565
+  type: 'test'
+  ...
+# Subtest: 撤回试玩会清除新角色覆盖，不倒带人物或恢复过期活动
+ok 5 - 撤回试玩会清除新角色覆盖，不倒带人物或恢复过期活动
+  ---
+  duration_ms: 238.505583
+  type: 'test'
+  ...
+# Subtest: 雨中不假装执行玩耍或浇花，前提失败不改状态
+ok 6 - 雨中不假装执行玩耍或浇花，前提失败不改状态
+  ---
+  duration_ms: 5.466375
+  type: 'test'
+  ...
+# Subtest: Loaded GLB, plaza performance and house restoration at 0 s
+ok 7 - Loaded GLB, plaza performance and house restoration at 0 s
+  ---
+  duration_ms: 113673.401875
+  type: 'test'
+  ...
+# Subtest: Loaded GLB, plaza performance and house restoration at 120 s
+ok 8 - Loaded GLB, plaza performance and house restoration at 120 s
+  ---
+  duration_ms: 49331.889334
+  type: 'test'
+  ...
+# Subtest: Loaded GLB, plaza performance and house restoration at 400 s
+ok 9 - Loaded GLB, plaza performance and house restoration at 400 s
+  ---
+  duration_ms: 43308.507875
+  type: 'test'
+  ...
+# Subtest: Music brings both moving children and the fox near the guitarist, without gathering all adults
+ok 10 - Music brings both moving children and the fox near the guitarist, without gathering all adults
+  ---
+  duration_ms: 14240.652708
+  type: 'test'
+  ...
+# Subtest: Street lantern meshes exist at full size before the wish; night changes glow rather than spawning them
+ok 11 - Street lantern meshes exist at full size before the wish; night changes glow rather than spawning them
+  ---
+  duration_ms: 58.287417
+  type: 'test'
+  ...
+# Subtest: Both lamps have a source, a real carrier, and a return to the same stock place
+ok 12 - Both lamps have a source, a real carrier, and a return to the same stock place
+  ---
+  duration_ms: 1769.347125
+  type: 'test'
+  ...
+# Subtest: A full plants request is bounded but does not exceed the old sixty-item limit or lose live jobs
+ok 13 - A full plants request is bounded but does not exceed the old sixty-item limit or lose live jobs
+  ---
+  duration_ms: 1152.703708
+  type: 'test'
+  ...
+# Subtest: Homecoming cannot be replaced by a tram trip without travel context
+ok 14 - Homecoming cannot be replaced by a tram trip without travel context
+  ---
+  duration_ms: 21.543083
+  type: 'test'
+  ...
+# Subtest: A soft response may greet nonsense, but an explicit preserve request remains unchanged
+ok 15 - A soft response may greet nonsense, but an explicit preserve request remains unchanged
+  ---
+  duration_ms: 3.452083
+  type: 'test'
+  ...
+# Subtest: Children explicitly selected for a music scene are not also given competing personal destinations
+ok 16 - Children explicitly selected for a music scene are not also given competing personal destinations
+  ---
+  duration_ms: 42.394333
+  type: 'test'
+  ...
+# Subtest: A named fox feeling stays local even when the mood selector imagines general companionship
+ok 17 - A named fox feeling stays local even when the mood selector imagines general companionship
+  ---
+  duration_ms: 3.970917
+  type: 'test'
+  ...
+# Subtest: Do not disturb the fox and leave others alone cannot become a town-wide quiet event
+ok 18 - Do not disturb the fox and leave others alone cannot become a town-wide quiet event
+  ---
+  duration_ms: 1.068208
+  type: 'test'
+  ...
+# Subtest: Overlapping weather and market requests disclose weather priority instead of claiming both scenes ran
+ok 19 - Overlapping weather and market requests disclose weather priority instead of claiming both scenes ran
+  ---
+  duration_ms: 1.6755
+  type: 'test'
+  ...
+# Subtest: Reading an empty tree acknowledges absence and never manufactures a note
+ok 20 - Reading an empty tree acknowledges absence and never manufactures a note
+  ---
+  duration_ms: 1.257917
+  type: 'test'
+  ...
+# Subtest: Read and put back preserves the keepsake rather than taking it out of the display
+ok 21 - Read and put back preserves the keepsake rather than taking it out of the display
+  ---
+  duration_ms: 0.693083
+  type: 'test'
+  ...
+# Subtest: The music listener override reaches the fox head and tail in the renderer
+ok 22 - The music listener override reaches the fox head and tail in the renderer
+  ---
+  duration_ms: 579.165542
+  type: 'test'
+  ...
+# Subtest: A neighbor feeding fish includes a real feeding person, not only slower fish
+ok 23 - A neighbor feeding fish includes a real feeding person, not only slower fish
+  ---
+  duration_ms: 2.626125
+  type: 'test'
+  ...
+# Subtest: Collective preparation does not also advertise an unrelated supper or a separate snack scene
+ok 24 - Collective preparation does not also advertise an unrelated supper or a separate snack scene
+  ---
+  duration_ms: 4.608834
+  type: 'test'
+  ...
+# Subtest: Literal weather plus a supported collective reaction remains one executable weather event
+ok 25 - Literal weather plus a supported collective reaction remains one executable weather event
+  ---
+  duration_ms: 3.105584
+  type: 'test'
+  ...
+# Subtest: A reaction clause cannot smuggle in a condition, quote, question or unsupported request
+ok 26 - A reaction clause cannot smuggle in a condition, quote, question or unsupported request
+  ---
+  duration_ms: 3.792625
+  type: 'test'
+  ...
+# Subtest: 全部居民有具体角色和可解释活动，静止不等于没有意图
+ok 27 - 全部居民有具体角色和可解释活动，静止不等于没有意图
+  ---
+  duration_ms: 2557.137458
+  type: 'test'
+  ...
+# Subtest: 下雨触发可见避雨链，纸伞只在不行走且空间允许时展开
+ok 28 - 下雨触发可见避雨链，纸伞只在不行走且空间允许时展开
+  ---
+  duration_ms: 3823.500416
+  type: 'test'
+  ...
+# Subtest: 花火有准备、聚集、演出、余韵和恢复，新活动不叠加旧天气
+ok 29 - 花火有准备、聚集、演出、余韵和恢复，新活动不叠加旧天气
+  ---
+  duration_ms: 5221.805625
+  type: 'test'
+  ...
+# Subtest: 晚市、晚餐、团聚、送信、安静夜晚能导向不同活动
+ok 30 - 晚市、晚餐、团聚、送信、安静夜晚能导向不同活动
+  ---
+  duration_ms: 1803.174416
+  type: 'test'
+  ...
+# Subtest: 用餐节奏压缩但不十几秒反复进出，初始时刻错开
+ok 31 - 用餐节奏压缩但不十几秒反复进出，初始时刻错开
+  ---
+  duration_ms: 6333.6025
+  type: 'test'
+  ...
+# Subtest: 渲染插值消除固定步长的停帧，不越过已完成的状态
+ok 32 - 渲染插值消除固定步长的停帧，不越过已完成的状态
+  ---
+  duration_ms: 1555.436375
+  type: 'test'
+  ...
+# Subtest: 撤回不会把所有居民强制锁成同一种活动，也不倒带位置
+ok 33 - 撤回不会把所有居民强制锁成同一种活动，也不倒带位置
+  ---
+  duration_ms: 219.53525
+  type: 'test'
+  ...
+# Subtest: 不同随机种子下连续事件切换保持有限状态、可恢复和居民间距
+ok 34 - 不同随机种子下连续事件切换保持有限状态、可恢复和居民间距
+  ---
+  duration_ms: 48358.300709
+  type: 'test'
+  ...
+# Subtest: Fox explores a meaningful existing area with bounded continuous movement
+ok 35 - Fox explores a meaningful existing area with bounded continuous movement
+  ---
+  duration_ms: 6100.124125
+  type: 'test'
+  ...
+# Subtest: New fox goals complete, use different visible poses, and do not grant them to the cat
+ok 36 - New fox goals complete, use different visible poses, and do not grant them to the cat
+  ---
+  duration_ms: 11260.808083
+  type: 'test'
+  ...
+# Subtest: Fox rest stays put and a newer command cancels the earlier finite task
+ok 37 - Fox rest stays put and a newer command cancels the earlier finite task
+  ---
+  duration_ms: 468.355833
+  type: 'test'
+  ...
+# Subtest: Fox interaction resumes coherently from a saved midway state
+ok 38 - Fox interaction resumes coherently from a saved midway state
+  ---
+  duration_ms: 3105.272
+  type: 'test'
+  ...
+# Subtest: Departure responds at the station, then the real passenger continues the ride in ordinary life
+ok 39 - Departure responds at the station, then the real passenger continues the ride in ordinary life
+  ---
+  duration_ms: 4010.888709
+  type: 'test'
+  ...
+# Subtest: Cancelling or undoing a trip finishes safely instead of teleporting the traveler
+ok 40 - Cancelling or undoing a trip finishes safely instead of teleporting the traveler
+  ---
+  duration_ms: 4788.302041
+  type: 'test'
+  ...
+# Subtest: An explicit no-new-journey request remains waiting after the safe return
+ok 41 - An explicit no-new-journey request remains waiting after the safe return
+  ---
+  duration_ms: 8298.75225
+  type: 'test'
+  ...
+# Subtest: An explicitly solo fox greeting does not command a nearby resident
+ok 42 - An explicitly solo fox greeting does not command a nearby resident
+  ---
+  duration_ms: 984.0545
+  type: 'test'
+  ...
+# Subtest: Departure during alighting is rejected without scheduling another trip
+ok 43 - Departure during alighting is rejected without scheduling another trip
+  ---
+  duration_ms: 3650.843667
+  type: 'test'
+  ...
+# Subtest: Welcoming someone already finishing their exit completes without inventing another trip
+ok 44 - Welcoming someone already finishing their exit completes without inventing another trip
+  ---
+  duration_ms: 5169.721292
+  type: 'test'
+  ...
+# Subtest: The fox turns its nose toward travel instead of sliding backward into an event
+ok 45 - The fox turns its nose toward travel instead of sliding backward into an event
+  ---
+  duration_ms: 1188.972416
+  type: 'test'
+  ...
+# Subtest: tea completes a real reusable sequence and releases every participant
+ok 46 - tea completes a real reusable sequence and releases every participant
+  ---
+  duration_ms: 12294.244209
+  type: 'test'
+  ...
+# Subtest: umbrella completes a real reusable sequence and releases every participant
+ok 47 - umbrella completes a real reusable sequence and releases every participant
+  ---
+  duration_ms: 6907.740833
+  type: 'test'
+  ...
+# Subtest: leaves completes a real reusable sequence and releases every participant
+ok 48 - leaves completes a real reusable sequence and releases every participant
+  ---
+  duration_ms: 5968.597792
+  type: 'test'
+  ...
+# Subtest: laundry completes a real reusable sequence and releases every participant
+ok 49 - laundry completes a real reusable sequence and releases every participant
+  ---
+  duration_ms: 5881.1205
+  type: 'test'
+  ...
+# Subtest: Keepsakes keep identity and text through read, restore, replacement and removal
+ok 50 - Keepsakes keep identity and text through read, restore, replacement and removal
+  ---
+  duration_ms: 37313.814125
+  type: 'test'
+  ...
+# Subtest: Cancelling a paired walk packs the same umbrella and releases both people
+ok 51 - Cancelling a paired walk packs the same umbrella and releases both people
+  ---
+  duration_ms: 1660.881
+  type: 'test'
+  ...
+# Subtest: Rain brings hanging cloths in while the rain scene continues
+ok 52 - Rain brings hanging cloths in while the rain scene continues
+  ---
+  duration_ms: 3808.923083
+  type: 'test'
+  ...
+# Subtest: Local cloud has local responses without setting global rain and returns home
+ok 53 - Local cloud has local responses without setting global rain and returns home
+  ---
+  duration_ms: 2321.822708
+  type: 'test'
+  ...
+# Subtest: Cloud restores and continues deterministically halfway through
+ok 54 - Cloud restores and continues deterministically halfway through
+  ---
+  duration_ms: 3032.907208
+  type: 'test'
+  ...
+# Subtest: The boat stays moored and sailing or rowing cannot be selected
+ok 55 - The boat stays moored and sailing or rowing cannot be selected
+  ---
+  duration_ms: 1433.057833
+  type: 'test'
+  ...
+# Subtest: Legacy sailing controls migrate back to a mooring before first presentation
+ok 56 - Legacy sailing controls migrate back to a mooring before first presentation
+  ---
+  duration_ms: 507.584792
+  type: 'test'
+  ...
+# Subtest: The parcel received from a stopped tram is physically carried and handed to an existing neighbor
+ok 57 - The parcel received from a stopped tram is physically carried and handed to an existing neighbor
+  ---
+  duration_ms: 1295.746375
+  type: 'test'
+  ...
+# Subtest: An in-flight parcel cannot be restarted and cancellation does not leave a floating package
+ok 58 - An in-flight parcel cannot be restarted and cancellation does not leave a floating package
+  ---
+  duration_ms: 5157.326625
+  type: 'test'
+  ...
+# Subtest: Undo returns the cloud without changing the moored boat
+ok 59 - Undo returns the cloud without changing the moored boat
+  ---
+  duration_ms: 3483.18125
+  type: 'test'
+  ...
+# Subtest: A second keepsake wish waits for the first rather than erasing its work
+ok 60 - A second keepsake wish waits for the first rather than erasing its work
+  ---
+  duration_ms: 2399.455208
+  type: 'test'
+  ...
+# Subtest: Snack service offers and tastes food rather than pretending a plate is a cup
+ok 61 - Snack service offers and tastes food rather than pretending a plate is a cup
+  ---
+  duration_ms: 1512.676583
+  type: 'test'
+  ...
+# Subtest: A local ritual remains local when finishing and does not dispatch a new crowd pulse
+ok 62 - A local ritual remains local when finishing and does not dispatch a new crowd pulse
+  ---
+  duration_ms: 2001.611708
+  type: 'test'
+  ...
+# Subtest: A blocked person stops stably and resumes after the blocker moves
+ok 63 - A blocked person stops stably and resumes after the blocker moves
+  ---
+  duration_ms: 28.548208
+  type: 'test'
+  ...
+# Subtest: A temporary walk/yield transition cannot snap the entire viewing pose on and off
+ok 64 - A temporary walk/yield transition cannot snap the entire viewing pose on and off
+  ---
+  duration_ms: 3.432542
+  type: 'test'
+  ...
+# Subtest: First visit defaults to English and saved explicit Chinese remains respected
+ok 65 - First visit defaults to English and saved explicit Chinese remains respected
+  ---
+  duration_ms: 2.217083
+  type: 'test'
+  ...
+# Subtest: The user-provided loop is the default, while a saved mute blocks gesture playback
+ok 66 - The user-provided loop is the default, while a saved mute blocks gesture playback
+  ---
+  duration_ms: 0.635417
+  type: 'test'
+  ...
+# Subtest: Scene sheet maps the accepted action, scale, energy, scope and imagery
+ok 67 - Scene sheet maps the accepted action, scale, energy, scope and imagery
+  ---
+  duration_ms: 2.446709
+  type: 'test'
+  ...
+# Subtest: Frozen casting is deterministic, spaced and reachable within the route budget
+ok 68 - Frozen casting is deterministic, spaced and reachable within the route budget
+  ---
+  duration_ms: 1564.754791
+  type: 'test'
+  ...
+# Subtest: An explicit scope guard excludes chorus assignments
+ok 69 - An explicit scope guard excludes chorus assignments
+  ---
+  duration_ms: 4.351166
+  type: 'test'
+  ...
+# Subtest: Five successive wishes rotate the formation without resetting the world
+ok 70 - Five successive wishes rotate the formation without resetting the world
+  ---
+  duration_ms: 4387.439416
+  type: 'test'
+  ...
+# Subtest: The projected head leads the first step, and idle weight shifts over time
+ok 71 - The projected head leads the first step, and idle weight shifts over time
+  ---
+  duration_ms: 313.050792
+  type: 'test'
+  ...
+# Subtest: Listening faces front on a deterministic stagger before a reply, once per pluck
+ok 72 - Listening faces front on a deterministic stagger before a reply, once per pluck
+  ---
+  duration_ms: 2445.301833
+  type: 'test'
+  ...
+# Subtest: Unsupported reply replaces listening with one staggered greeting and a left-to-right ripple
+ok 73 - Unsupported reply replaces listening with one staggered greeting and a left-to-right ripple
+  ---
+  duration_ms: 1750.416167
+  type: 'test'
+  ...
+# Subtest: A scope guard suppresses the ensemble and scales the emissive accent
+ok 74 - A scope guard suppresses the ensemble and scales the emissive accent
+  ---
+  duration_ms: 645.5405
+  type: 'test'
+  ...
+# Subtest: The show goes active at one second and releases input at eight while it continues
+ok 75 - The show goes active at one second and releases input at eight while it continues
+  ---
+  duration_ms: 3189.277333
+  type: 'test'
+  ...
+# Subtest: Identical listening, acceptance and afterglow produce identical state hashes
+ok 76 - Identical listening, acceptance and afterglow produce identical state hashes
+  ---
+  duration_ms: 1667.513833
+  type: 'test'
+  ...
+# Subtest: The rendered greeting turns joints and lifts the child mesh once, keeping its root fixed
+ok 77 - The rendered greeting turns joints and lifts the child mesh once, keeping its root fixed
+  ---
+  duration_ms: 549.259292
+  type: 'test'
+  ...
+# Subtest: Protected boarding, dining, stairs and handoff residents keep their underlying pose
+ok 78 - Protected boarding, dining, stairs and handoff residents keep their underlying pose
+  ---
+  duration_ms: 819.603834
+  type: 'test'
+  ...
+# Subtest: Fireworks is visibly scheduled immediately, persists through gathering, and repeat requests relaunch it
+ok 79 - Fireworks is visibly scheduled immediately, persists through gathering, and repeat requests relaunch it
+  ---
+  duration_ms: 4385.076208
+  type: 'test'
+  ...
+# Subtest: A large audience stays at physical positions facing the one fireworks focus
+ok 80 - A large audience stays at physical positions facing the one fireworks focus
+  ---
+  duration_ms: 3237.641584
+  type: 'test'
+  ...
+# Subtest: Market residents form three actual ordered counter queues instead of a festival scatter
+ok 81 - Market residents form three actual ordered counter queues instead of a festival scatter
+  ---
+  duration_ms: 3400.450292
+  type: 'test'
+  ...
+# Subtest: Interrupted gathering returns safely while rain takes over, and resumed saves remain deterministic
+ok 82 - Interrupted gathering returns safely while rain takes over, and resumed saves remain deterministic
+  ---
+  duration_ms: 10221.484041
+  type: 'test'
+  ...
+# Subtest: Closing the market releases the ordinary queue while distant guests are still returning
+ok 83 - Closing the market releases the ordinary queue while distant guests are still returning
+  ---
+  duration_ms: 2548.058167
+  type: 'test'
+  ...
+# Subtest: A bicycle that has not reached its stop cannot indefinitely hold distant residents at home
+ok 84 - A bicycle that has not reached its stop cannot indefinitely hold distant residents at home
+  ---
+  duration_ms: 5248.832708
+  type: 'test'
+  ...
+# Subtest: Far residents really leave, attend the market and return to their former places
+ok 85 - Far residents really leave, attend the market and return to their former places
+  ---
+  duration_ms: 8702.789542
+  type: 'test'
+  ...
+# Subtest: Saving during a stair/bridge journey preserves the next footsteps and eventual return
+ok 86 - Saving during a stair/bridge journey preserves the next footsteps and eventual return
+  ---
+  duration_ms: 10082.462708
+  type: 'test'
+  ...
+# Subtest: The published CP29 town save migrates without resetting time or resident positions
+ok 87 - The published CP29 town save migrates without resetting time or resident positions
+  ---
+  duration_ms: 719.518791
+  type: 'test'
+  ...
+# Subtest: A repeated open feeling can use three different suitable performances
+ok 88 - A repeated open feeling can use three different suitable performances
+  ---
+  duration_ms: 0.951708
+  type: 'test'
+  ...
+# Subtest: Small requests exclude whole-town gatherings, unavailable outdoor routes are not selected
+ok 89 - Small requests exclude whole-town gatherings, unavailable outdoor routes are not selected
+  ---
+  duration_ms: 0.1405
+  type: 'test'
+  ...
+# Subtest: An explicit whole-town feeling still recruits a whole-town event
+ok 90 - An explicit whole-town feeling still recruits a whole-town event
+  ---
+  duration_ms: 0.298709
+  type: 'test'
+  ...
+# Subtest: Fixed actions, named actors and explicit local-only bounds are not replaced by variation
+ok 91 - Fixed actions, named actors and explicit local-only bounds are not replaced by variation
+  ---
+  duration_ms: 0.0985
+  type: 'test'
+  ...
+# Subtest: Context is bounded and old clients retain their established action capabilities
+ok 92 - Context is bounded and old clients retain their established action capabilities
+  ---
+  duration_ms: 54.183833
+  type: 'test'
+  ...
+# Subtest: An open feeling is not captured by a concrete option whose own scope says no
+ok 93 - An open feeling is not captured by a concrete option whose own scope says no
+  ---
+  duration_ms: 8.731667
+  type: 'test'
+  ...
+# Subtest: A request for a few comforted neighbors does not become a whole-town rest event
+ok 94 - A request for a few comforted neighbors does not become a whole-town rest event
+  ---
+  duration_ms: 4.399208
+  type: 'test'
+  ...
+# Subtest: An explicitly open small companionship wish can vary even if another question matches the walking option
+ok 95 - An explicitly open small companionship wish can vary even if another question matches the walking option
+  ---
+  duration_ms: 0.614291
+  type: 'test'
+  ...
+# Subtest: Two companions walk with real gait and finish their conversation: 62417
+ok 96 - Two companions walk with real gait and finish their conversation: 62417
+  ---
+  duration_ms: 3271.063208
+  type: 'test'
+  ...
+# Subtest: Two companions walk with real gait and finish their conversation: 90210
+ok 97 - Two companions walk with real gait and finish their conversation: 90210
+  ---
+  duration_ms: 6273.241167
+  type: 'test'
+  ...
+# Subtest: Two companions walk with real gait and finish their conversation: 1127
+ok 98 - Two companions walk with real gait and finish their conversation: 1127
+  ---
+  duration_ms: 6168.736708
+  type: 'test'
+  ...
+# Subtest: Recent performances and an in-progress walk survive save and resume
+ok 99 - Recent performances and an in-progress walk survive save and resume
+  ---
+  duration_ms: 2009.668209
+  type: 'test'
+  ...
+# Subtest: A note recipient can return a real note to the original sender
+ok 100 - A note recipient can return a real note to the original sender
+  ---
+  duration_ms: 1516.249083
+  type: 'test'
+  ...
+# Subtest: Memory is optional for old saves and malformed optional entries cannot invalidate the town
+ok 101 - Memory is optional for old saves and malformed optional entries cannot invalidate the town
+  ---
+  duration_ms: 628.923542
+  type: 'test'
+  ...
+# Subtest: A homecoming performance is offered only when a suitable resident has a short real route
+ok 102 - A homecoming performance is offered only when a suitable resident has a short real route
+  ---
+  duration_ms: 3612.032291
+  type: 'test'
+  ...
+# Subtest: Exact night market requests cannot be replaced by an inferred celebration
+ok 103 - Exact night market requests cannot be replaced by an inferred celebration
+  ---
+  duration_ms: 84.347459
+  type: 'test'
+  ...
+# Subtest: Negation, conditions, quotations, questions and mixed instructions stay with Jev
+ok 104 - Negation, conditions, quotations, questions and mixed instructions stay with Jev
+  ---
+  duration_ms: 6.651417
+  type: 'test'
+  ...
+# Subtest: Explicit paper-lamp requests replay the lantern scene even when the model mistakes an already-night wish for generic togetherness
+ok 105 - Explicit paper-lamp requests replay the lantern scene even when the model mistakes an already-night wish for generic togetherness
+  ---
+  duration_ms: 18.598583
+  type: 'test'
+  ...
+# Subtest: Lamp-specific normalization preserves negation, past descriptions, hypotheticals and mixed instructions for the model
+ok 106 - Lamp-specific normalization preserves negation, past descriptions, hypotheticals and mixed instructions for the model
+  ---
+  duration_ms: 0.129292
+  type: 'test'
+  ...
+# Subtest: Greetings travel before the paw greeting in three lived-in town states
+ok 107 - Greetings travel before the paw greeting in three lived-in town states
+  ---
+  duration_ms: 8302.838875
+  type: 'test'
+  ...
+# Subtest: Daily fox behavior includes grooming and lively tail poses without a command
+ok 108 - Daily fox behavior includes grooming and lively tail poses without a command
+  ---
+  duration_ms: 5977.693458
+  type: 'test'
+  ...
+# Subtest: The paper tail has four connected folds with independent bend angles
+ok 109 - The paper tail has four connected folds with independent bend angles
+  ---
+  duration_ms: 526.3175
+  type: 'test'
+  ...
+# Subtest: The same parcel visibly waits on the tram, is collected at its door, then changes hands
+ok 110 - The same parcel visibly waits on the tram, is collected at its door, then changes hands
+  ---
+  duration_ms: 2455.872458
+  type: 'test'
+  ...
+# Subtest: A local protagonist persists past five seconds and the ring fades after completion
+ok 111 - A local protagonist persists past five seconds and the ring fades after completion
+  ---
+  duration_ms: 2.553041
+  type: 'test'
+  ...
+# Subtest: Gift ownership relays the protagonist cue and town-wide gatherings have no individual rings
+ok 112 - Gift ownership relays the protagonist cue and town-wide gatherings have no individual rings
+  ---
+  duration_ms: 0.409708
+  type: 'test'
+  ...
+# Subtest: Lighting increases warm emissive contrast without changing existing lamp geometry or dimming the town
+ok 113 - Lighting increases warm emissive contrast without changing existing lamp geometry or dimming the town
+  ---
+  duration_ms: 4.913959
+  type: 'test'
+  ...
+# Subtest: Only the participating children and fox receive cues for a local music scene
+ok 114 - Only the participating children and fox receive cues for a local music scene
+  ---
+  duration_ms: 0.163334
+  type: 'test'
+  ...
+# Subtest: Firework phrases have finite stereo tails, finite starts and no clipped samples
+ok 115 - Firework phrases have finite stereo tails, finite starts and no clipped samples
+  ---
+  duration_ms: 1537.710458
+  type: 'test'
+  ...
+# Subtest: A ridge between shoe corners is included in full-foot support
+ok 116 - A ridge between shoe corners is included in full-foot support
+  ---
+  duration_ms: 0.723916
+  type: 'test'
+  ...
+# Subtest: Paving under an overhanging toe is available even outside walkable navigation cells
+ok 117 - Paving under an overhanging toe is available even outside walkable navigation cells
+  ---
+  duration_ms: 17.340875
+  type: 'test'
+  ...
+# Subtest: A greeting travels to its neighbor and preserves a resumable trot: 62417
+ok 118 - A greeting travels to its neighbor and preserves a resumable trot: 62417
+  ---
+  duration_ms: 1242.472375
+  type: 'test'
+  ...
+# Subtest: A greeting travels to its neighbor and preserves a resumable trot: 90210
+ok 119 - A greeting travels to its neighbor and preserves a resumable trot: 90210
+  ---
+  duration_ms: 5158.454208
+  type: 'test'
+  ...
+# Subtest: A greeting travels to its neighbor and preserves a resumable trot: 12345
+ok 120 - A greeting travels to its neighbor and preserves a resumable trot: 12345
+  ---
+  duration_ms: 271.694042
+  type: 'test'
+  ...
+# Subtest: Three old lower-left saved positions recover with real footsteps from eight headings
+ok 121 - Three old lower-left saved positions recover with real footsteps from eight headings
+  ---
+  duration_ms: 21290.062625
+  type: 'test'
+  ...
+# Subtest: Fox paving support preserves every tile when the grid origin has a half-cell offset
+ok 122 - Fox paving support preserves every tile when the grid origin has a half-cell offset
+  ---
+  duration_ms: 43.056459
+  type: 'test'
+  ...
+# Subtest: Fox routes retain authored connections through non-grid paving nodes
+ok 123 - Fox routes retain authored connections through non-grid paving nodes
+  ---
+  duration_ms: 0.387458
+  type: 'test'
+  ...
+# Subtest: A visible child at home can greet the fox while a parked bicycle is avoided
+ok 124 - A visible child at home can greet the fox while a parked bicycle is avoided
+  ---
+  duration_ms: 605.958042
+  type: 'test'
+  ...
+# Subtest: An unreachable fox route waits without a reference error or a false completion
+ok 125 - An unreachable fox route waits without a reference error or a false completion
+  ---
+  duration_ms: 727.705959
+  type: 'test'
+  ...
+# Subtest: All four rendered legs keep stepping after groom, including at 30/60/120 Hz
+ok 126 - All four rendered legs keep stepping after groom, including at 30/60/120 Hz
+  ---
+  duration_ms: 94.201667
+  type: 'test'
+  ...
+# Subtest: All four rendered legs keep stepping after greet, including at 30/60/120 Hz
+ok 127 - All four rendered legs keep stepping after greet, including at 30/60/120 Hz
+  ---
+  duration_ms: 29.036791
+  type: 'test'
+  ...
+# Subtest: All four rendered legs keep stepping after stretch, including at 30/60/120 Hz
+ok 128 - All four rendered legs keep stepping after stretch, including at 30/60/120 Hz
+  ---
+  duration_ms: 57.533666
+  type: 'test'
+  ...
+# Subtest: At least one diagonal pair stays on the support surface while the other paws lift
+ok 129 - At least one diagonal pair stays on the support surface while the other paws lift
+  ---
+  duration_ms: 70.648917
+  type: 'test'
+  ...
+# Subtest: Fox daily turns with its footsteps, never swivels at rest
+ok 130 - Fox daily turns with its footsteps, never swivels at rest
+  ---
+  duration_ms: 4762.408208
+  type: 'test'
+  ...
+# Subtest: Fox play turns with its footsteps, never swivels at rest
+ok 131 - Fox play turns with its footsteps, never swivels at rest
+  ---
+  duration_ms: 4798.10275
+  type: 'test'
+  ...
+# Subtest: Fox greet turns with its footsteps, never swivels at rest
+ok 132 - Fox greet turns with its footsteps, never swivels at rest
+  ---
+  duration_ms: 3900.697917
+  type: 'test'
+  ...
+# Subtest: Fox market turns with its footsteps, never swivels at rest
+ok 133 - Fox market turns with its footsteps, never swivels at rest
+  ---
+  duration_ms: 3719.441708
+  type: 'test'
+  ...
+# Subtest: A frozen nearby neighbor cannot spin the fox, and mid-curve saves resume exactly
+ok 134 - A frozen nearby neighbor cannot spin the fox, and mid-curve saves resume exactly
+  ---
+  duration_ms: 3167.126625
+  type: 'test'
+  ...
+# Subtest: Refined fox legs bend while the actual supporting paw meshes remain on the ground
+ok 135 - Refined fox legs bend while the actual supporting paw meshes remain on the ground
+  ---
+  duration_ms: 45.419
+  type: 'test'
+  ...
+# Subtest: Fox greeting completes after ordinary and releases its one neighbor
+ok 136 - Fox greeting completes after ordinary and releases its one neighbor
+  ---
+  duration_ms: 4277.20125
+  type: 'test'
+  ...
+# Subtest: Fox greeting completes after market and releases its one neighbor
+ok 137 - Fox greeting completes after market and releases its one neighbor
+  ---
+  duration_ms: 2600.150625
+  type: 'test'
+  ...
+# Subtest: Fox greeting completes after market-late and releases its one neighbor
+ok 138 - Fox greeting completes after market-late and releases its one neighbor
+  ---
+  duration_ms: 2717.394542
+  type: 'test'
+  ...
+# Subtest: Fox greeting completes after paper and releases its one neighbor
+ok 139 - Fox greeting completes after paper and releases its one neighbor
+  ---
+  duration_ms: 1728.193459
+  type: 'test'
+  ...
+# Subtest: Fox greeting completes after music and releases its one neighbor
+ok 140 - Fox greeting completes after music and releases its one neighbor
+  ---
+  duration_ms: 1292.247208
+  type: 'test'
+  ...
+# Subtest: Explicitly leaving neighbors alone never sends a rendezvous invitation
+ok 141 - Explicitly leaving neighbors alone never sends a rendezvous invitation
+  ---
+  duration_ms: 4294.027166
+  type: 'test'
+  ...
+# Subtest: An existing ambient market does not prevent a local fox greeting or require dispersing the whole crowd
+ok 142 - An existing ambient market does not prevent a local fox greeting or require dispersing the whole crowd
+  ---
+  duration_ms: 3172.463
+  type: 'test'
+  ...
+# Subtest: Shared music and street choices are available to the same finite Jev request
+ok 143 - Shared music and street choices are available to the same finite Jev request
+  ---
+  duration_ms: 6.540125
+  type: 'test'
+  ...
+# Subtest: A no-fireworks boundary remains effective when the literal plan is already satisfied
+ok 144 - A no-fireworks boundary remains effective when the literal plan is already satisfied
+  ---
+  duration_ms: 0.288334
+  type: 'test'
+  ...
+# Subtest: A mixed positive mood can proceed while already-satisfied constraints stay in place
+ok 145 - A mixed positive mood can proceed while already-satisfied constraints stay in place
+  ---
+  duration_ms: 0.103875
+  type: 'test'
+  ...
+# Subtest: Music has an audience-facing episode and respects a later request to stop playing
+ok 146 - Music has an audience-facing episode and respects a later request to stop playing
+  ---
+  duration_ms: 2087.309
+  type: 'test'
+  ...
+# Subtest: Quiet relocates and holds residents at real rest places, then releases them
+ok 147 - Quiet relocates and holds residents at real rest places, then releases them
+  ---
+  duration_ms: 3442.621375
+  type: 'test'
+  ...
+# Subtest: Specific supper, reunion and fireworks outrank an incidental street theme
+ok 148 - Specific supper, reunion and fireworks outrank an incidental street theme
+  ---
+  duration_ms: 0.160875
+  type: 'test'
+  ...
+# Subtest: Chinese/English UI round trip preserves source strings and user state
+ok 149 - Chinese/English UI round trip preserves source strings and user state
+  ---
+  duration_ms: 2.670958
+  type: 'test'
+  ...
+# Subtest: All atmosphere profiles use existing finite macro actions
+ok 150 - All atmosphere profiles use existing finite macro actions
+  ---
+  duration_ms: 0.638292
+  type: 'test'
+  ...
+# Subtest: Mood wishes compile only when the independent intent and mood choices agree
+ok 151 - Mood wishes compile only when the independent intent and mood choices agree
+  ---
+  duration_ms: 0.54375
+  type: 'test'
+  ...
+# Subtest: Mood and literal decisions share one request; explicit weather stays authoritative
+ok 152 - Mood and literal decisions share one request; explicit weather stays authoritative
+  ---
+  duration_ms: 32.424209
+  type: 'test'
+  ...
+# Subtest: Atmosphere does not introduce overhead labels
+ok 153 - Atmosphere does not introduce overhead labels
+  ---
+  duration_ms: 0.3895
+  type: 'test'
+  ...
+# Subtest: Every source-string UI label and status has an English rendering
+ok 154 - Every source-string UI label and status has an English rendering
+  ---
+  duration_ms: 4.001542
+  type: 'test'
+  ...
+# Subtest: Only one input owns the town; second requests are rejected without mutation or a pending queue
+ok 155 - Only one input owns the town; second requests are rejected without mutation or a pending queue
+  ---
+  duration_ms: 1525.414333
+  type: 'test'
+  ...
+# Subtest: Listening locks triggers; failed requests release the lock and a saved listening state is recoverable
+ok 156 - Listening locks triggers; failed requests release the lock and a saved listening state is recoverable
+  ---
+  duration_ms: 120.106459
+  type: 'test'
+  ...
+# Subtest: No-progress handling closes a stuck task; ordinary background motion cannot renew its progress
+ok 157 - No-progress handling closes a stuck task; ordinary background motion cannot renew its progress
+  ---
+  duration_ms: 222.797125
+  type: 'test'
+  ...
+# Subtest: Fireworks are allowed to keep playing beyond fifteen seconds while the show is visible
+ok 158 - Fireworks are allowed to keep playing beyond fifteen seconds while the show is visible
+  ---
+  duration_ms: 4575.632417
+  type: 'test'
+  ...
+# Subtest: The fox starts moving promptly, approaches a neighbor, then lifts a paw and wags
+ok 159 - The fox starts moving promptly, approaches a neighbor, then lifts a paw and wags
+  ---
+  duration_ms: 1064.938
+  type: 'test'
+  ...
+# Subtest: A moving cloud quickly reaches people; both opening umbrellas and actual shelter movement are visible
+ok 160 - A moving cloud quickly reaches people; both opening umbrellas and actual shelter movement are visible
+  ---
+  duration_ms: 711.356959
+  type: 'test'
+  ...
+# Subtest: Withdrawn boat trips cannot lock input or start a second background task
+ok 161 - Withdrawn boat trips cannot lock input or start a second background task
+  ---
+  duration_ms: 221.337375
+  type: 'test'
+  ...
+# Subtest: Train suggestions and direct actions use the same live readiness check
+ok 162 - Train suggestions and direct actions use the same live readiness check
+  ---
+  duration_ms: 636.97925
+  type: 'test'
+  ...
+# Subtest: Every offered grey wish starts, produces progress, terminates and releases participant locks
+ok 163 - Every offered grey wish starts, produces progress, terminates and releases participant locks
+  ---
+  duration_ms: 27341.972292
+  type: 'test'
+  ...
+# Subtest: A running serialized interaction resumes deterministically after saving
+ok 164 - A running serialized interaction resumes deterministically after saving
+  ---
+  duration_ms: 1184.757833
+  type: 'test'
+  ...
+# Subtest: A new wish owns the closing transition and the next scene, without a late event after unlocking
+ok 165 - A new wish owns the closing transition and the next scene, without a late event after unlocking
+  ---
+  duration_ms: 819.801584
+  type: 'test'
+  ...
+# Subtest: Eight complete life plans advance real action steps and finish
+ok 166 - Eight complete life plans advance real action steps and finish
+  ---
+  duration_ms: 7515.805333
+  type: 'test'
+  ...
+# Subtest: Rain defers feeding; clearing rain resumes the same requested goal
+ok 167 - Rain defers feeding; clearing rain resumes the same requested goal
+  ---
+  duration_ms: 2161.839667
+  type: 'test'
+  ...
+# Subtest: World transitions are gradual, normalized and restored mid-transition
+ok 168 - World transitions are gradual, normalized and restored mid-transition
+  ---
+  duration_ms: 315.777292
+  type: 'test'
+  ...
+# Subtest: Internal job steps do not masquerade as newer user commands
+ok 169 - Internal job steps do not masquerade as newer user commands
+  ---
+  duration_ms: 2132.554041
+  type: 'test'
+  ...
+# Subtest: Duplicate/stale packets and invalid full packets leave controls untouched
+ok 170 - Duplicate/stale packets and invalid full packets leave controls untouched
+  ---
+  duration_ms: 50.63675
+  type: 'test'
+  ...
+# Subtest: Undo cancels future sequence steps without moving anyone backward
+ok 171 - Undo cancels future sequence steps without moving anyone backward
+  ---
+  duration_ms: 406.095125
+  type: 'test'
+  ...
+# Subtest: High-confidence wrong extra action is blocked when its target scope is absent
+ok 172 - High-confidence wrong extra action is blocked when its target scope is absent
+  ---
+  duration_ms: 52.038292
+  type: 'test'
+  ...
+# Subtest: Selected object affects one entity, not every bird in its group
+ok 173 - Selected object affects one entity, not every bird in its group
+  ---
+  duration_ms: 3.356916
+  type: 'test'
+  ...
+# Subtest: Unclear and partly unsupported requests never release guessed substitutes
+ok 174 - Unclear and partly unsupported requests never release guessed substitutes
+  ---
+  duration_ms: 18.062291
+  type: 'test'
+  ...
+# Subtest: Daily clock reactions have distinct identities and do not cancel one another
+ok 175 - Daily clock reactions have distinct identities and do not cancel one another
+  ---
+  duration_ms: 440.871958
+  type: 'test'
+  ...
+# Subtest: Turning before the first step does not start walking body motion
+ok 176 - Turning before the first step does not start walking body motion
+  ---
+  duration_ms: 292.767417
+  type: 'test'
+  ...
+# Subtest: Daytime does not start an unsolicited ambient fireworks show
+ok 177 - Daytime does not start an unsolicited ambient fireworks show
+  ---
+  duration_ms: 2771.5515
+  type: 'test'
+  ...
+# Subtest: One request can apply multiple macro fields without duplicate command suppression
+ok 178 - One request can apply multiple macro fields without duplicate command suppression
+  ---
+  duration_ms: 52.34125
+  type: 'test'
+  ...
+# Subtest: Selected book and cup dispatch through their real users, with weather guards
+ok 179 - Selected book and cup dispatch through their real users, with weather guards
+  ---
+  duration_ms: 114.9445
+  type: 'test'
+  ...
+# Subtest: Individual kite control does not change the whole town breeze
+ok 180 - Individual kite control does not change the whole town breeze
+  ---
+  duration_ms: 172.957917
+  type: 'test'
+  ...
+# Subtest: A new book intention responds within one second, without interrupting held tea
+ok 181 - A new book intention responds within one second, without interrupting held tea
+  ---
+  duration_ms: 666.028208
+  type: 'test'
+  ...
+# Subtest: Asking for no fireworks disables future automatic shows even between shows
+ok 182 - Asking for no fireworks disables future automatic shows even between shows
+  ---
+  duration_ms: 3.946833
+  type: 'test'
+  ...
+# Subtest: Passenger requests recognize an existing trip or an already completed exit
+ok 183 - Passenger requests recognize an existing trip or an already completed exit
+  ---
+  duration_ms: 1.446625
+  type: 'test'
+  ...
+# Subtest: Night activates its own bounded lantern scene; explicit market, fireworks and weather take precedence
+ok 184 - Night activates its own bounded lantern scene; explicit market, fireworks and weather take precedence
+  ---
+  duration_ms: 0.533125
+  type: 'test'
+  ...
+# Subtest: Paper lanterns light in sequence, finish smoothly and never darken readable paths
+ok 185 - Paper lanterns light in sequence, finish smoothly and never darken readable paths
+  ---
+  duration_ms: 0.67175
+  type: 'test'
+  ...
+# Subtest: Night carries the same two physical lamps from stands and returns them, with a resumable workflow
+ok 186 - Night carries the same two physical lamps from stands and returns them, with a resumable workflow
+  ---
+  duration_ms: 5921.954417
+  type: 'test'
+  ...
+# Subtest: Repeat night replays a light wave without reshuffling people; dawn closes it; newer events queue once
+ok 187 - Repeat night replays a light wave without reshuffling people; dawn closes it; newer events queue once
+  ---
+  duration_ms: 1688.283583
+  type: 'test'
+  ...
+# Subtest: Approved launch PCM is identical to CP34 at all three supported sample rates
+ok 188 - Approved launch PCM is identical to CP34 at all three supported sample rates
+  ---
+  duration_ms: 381.265834
+  type: 'test'
+  ...
+# Subtest: Street lamps brighten individually over a long warm sequence, including when it is already night
+ok 189 - Street lamps brighten individually over a long warm sequence, including when it is already night
+  ---
+  duration_ms: 58.098125
+  type: 'test'
+  ...
+# Subtest: A repeat wish starts a new slow wave; closing fades the lit lamps without lighting later ones
+ok 190 - A repeat wish starts a new slow wave; closing fades the lit lamps without lighting later ones
+  ---
+  duration_ms: 0.173333
+  type: 'test'
+  ...
+# Subtest: An old save already gathering for fireworks keeps its people and gains a live visual clock
+ok 191 - An old save already gathering for fireworks keeps its people and gains a live visual clock
+  ---
+  duration_ms: 6932.039541
+  type: 'test'
+  ...
+# Subtest: Previously rejected real request: 晚市开张，大家去买点热乎的东西
+ok 192 - Previously rejected real request: 晚市开张，大家去买点热乎的东西
+  ---
+  duration_ms: 9.884625
+  type: 'test'
+  ...
+# Subtest: Previously rejected real request: 下雨了，大家赶快找地方避雨
+ok 193 - Previously rejected real request: 下雨了，大家赶快找地方避雨
+  ---
+  duration_ms: 3.712541
+  type: 'test'
+  ...
+# Subtest: Previously rejected real request: 下雨了，大家赶快找地方避雨（范围问题摇摆）
+ok 194 - Previously rejected real request: 下雨了，大家赶快找地方避雨（范围问题摇摆）
+  ---
+  duration_ms: 0.53575
+  type: 'test'
+  ...
+# Subtest: No-change and unsupported statuses still prevent low-confidence macro changes
+ok 195 - No-change and unsupported statuses still prevent low-confidence macro changes
+  ---
+  duration_ms: 10.305167
+  type: 'test'
+  ...
+# Subtest: 电车连续绕镇、平稳停靠和按要求留站
+ok 196 - 电车连续绕镇、平稳停靠和按要求留站
+  ---
+  duration_ms: 14322.885583
+  type: 'test'
+  ...
+# Subtest: 关网页式暂停同时冻结电车、动物、客人和随机状态
+ok 197 - 关网页式暂停同时冻结电车、动物、客人和随机状态
+  ---
+  duration_ms: 912.826292
+  type: 'test'
+  ...
+# Subtest: 二楼客人能完成循环并响应进门和用餐目标
+ok 198 - 二楼客人能完成循环并响应进门和用餐目标
+  ---
+  duration_ms: 5129.835792
+  type: 'test'
+  ...
+# Subtest: 动物和鸟能减速停留，再继续原路线，不瞬移
+ok 199 - 动物和鸟能减速停留，再继续原路线，不瞬移
+  ---
+  duration_ms: 107.921042
+  type: 'test'
+  ...
+# Subtest: 脚步反向计算保持脚底方向且能抬脚跨越铺砖高度差
+ok 200 - 脚步反向计算保持脚底方向且能抬脚跨越铺砖高度差
+  ---
+  duration_ms: 1.931167
+  type: 'test'
+  ...
+# Subtest: 所有循环轨迹在接缝处连续，轨道末端和起点一致
+ok 201 - 所有循环轨迹在接缝处连续，轨道末端和起点一致
+  ---
+  duration_ms: 1.198625
+  type: 'test'
+  ...
+# Subtest: 撤回新决策只恢复安排，不倒带正在运动的实体
+ok 202 - 撤回新决策只恢复安排，不倒带正在运动的实体
+  ---
+  duration_ms: 168.047209
+  type: 'test'
+  ...
+# Subtest: 损坏的动物或电车存档被拒绝
+ok 203 - 损坏的动物或电车存档被拒绝
+  ---
+  duration_ms: 4.286625
+  type: 'test'
+  ...
+# Subtest: 安静夜空停止后续自动烟花，恢复安排后才再次触发
+ok 204 - 安静夜空停止后续自动烟花，恢复安排后才再次触发
+  ---
+  duration_ms: 11720.327042
+  type: 'test'
+  ...
+# Subtest: 骑车人到达实际停留点后落脚停留，不在原地不停绕圈
+ok 205 - 骑车人到达实际停留点后落脚停留，不在原地不停绕圈
+  ---
+  duration_ms: 4999.101459
+  type: 'test'
+  ...
+# Subtest: Preparation and spring really reuse take/carry/place primitives with different props
+ok 206 - Preparation and spring really reuse take/carry/place primitives with different props
+  ---
+  duration_ms: 0.704958
+  type: 'test'
+  ...
+# Subtest: Neighborhood homecoming finishes real movement and releases all actor locks
+ok 207 - Neighborhood homecoming finishes real movement and releases all actor locks
+  ---
+  duration_ms: 6827.849041
+  type: 'test'
+  ...
+# Subtest: Neighborhood prepare finishes real movement and releases all actor locks
+ok 208 - Neighborhood prepare finishes real movement and releases all actor locks
+  ---
+  duration_ms: 8285.67225
+  type: 'test'
+  ...
+# Subtest: Neighborhood reopen finishes real movement and releases all actor locks
+ok 209 - Neighborhood reopen finishes real movement and releases all actor locks
+  ---
+  duration_ms: 4031.311791
+  type: 'test'
+  ...
+# Subtest: Neighborhood spring finishes real movement and releases all actor locks
+ok 210 - Neighborhood spring finishes real movement and releases all actor locks
+  ---
+  duration_ms: 4129.693292
+  type: 'test'
+  ...
+# Subtest: The celebration starts only after the shared preparations and a child-to-neighbor transfer
+ok 211 - The celebration starts only after the shared preparations and a child-to-neighbor transfer
+  ---
+  duration_ms: 774.344417
+  type: 'test'
+  ...
+# Subtest: A rainy episode closes before the requested reopening; cancellation restores borrowed traffic settings
+ok 212 - A rainy episode closes before the requested reopening; cancellation restores borrowed traffic settings
+  ---
+  duration_ms: 1203.283417
+  type: 'test'
+  ...
+# Subtest: Saving halfway through carried props is deterministic and undo does not teleport residents
+ok 213 - Saving halfway through carried props is deterministic and undo does not teleport residents
+  ---
+  duration_ms: 4282.834042
+  type: 'test'
+  ...
+# Subtest: Repeated replacements leave bounded props and reject malformed stored state
+ok 214 - Repeated replacements leave bounded props and reject malformed stored state
+  ---
+  duration_ms: 5124.533834
+  type: 'test'
+  ...
+# Subtest: An interrupted welcome cannot leave the already-arrived host locked at the door
+ok 215 - An interrupted welcome cannot leave the already-arrived host locked at the door
+  ---
+  duration_ms: 949.760292
+  type: 'test'
+  ...
+# Subtest: Different paper recipes share real primitives instead of duplicating timelines
+ok 216 - Different paper recipes share real primitives instead of duplicating timelines
+  ---
+  duration_ms: 18.232416
+  type: 'test'
+  ...
+# Subtest: Hang flow only leaves physical notes after walking, writing and folding; they survive save/resume
+ok 217 - Hang flow only leaves physical notes after walking, writing and folding; they survive save/resume
+  ---
+  duration_ms: 6064.127541
+  type: 'test'
+  ...
+# Subtest: Giving notes actually transfers the same IDs to recipients who read and keep them
+ok 218 - Giving notes actually transfers the same IDs to recipients who read and keep them
+  ---
+  duration_ms: 2557.673042
+  type: 'test'
+  ...
+# Subtest: Reading and collecting reuse existing notes without creating duplicates
+ok 219 - Reading and collecting reuse existing notes without creating duplicates
+  ---
+  duration_ms: 6431.693375
+  type: 'test'
+  ...
+# Subtest: Repeated wishes cap the display and physically collect older notes before replacing them
+ok 220 - Repeated wishes cap the display and physically collect older notes before replacing them
+  ---
+  duration_ms: 17343.063708
+  type: 'test'
+  ...
+# Subtest: Cancellation and undo tuck away held paper without moving people or leaving locked actors
+ok 221 - Cancellation and undo tuck away held paper without moving people or leaving locked actors
+  ---
+  duration_ms: 615.421375
+  type: 'test'
+  ...
+# Subtest: A combined weather and note wish defers paper until the weather episode completes
+ok 222 - A combined weather and note wish defers paper until the weather episode completes
+  ---
+  duration_ms: 3693.691584
+  type: 'test'
+  ...
+# Subtest: Malformed ownership, duplicate display slots and bad recipes are rejected on restore
+ok 223 - Malformed ownership, duplicate display slots and bad recipes are rejected on restore
+  ---
+  duration_ms: 1999.755083
+  type: 'test'
+  ...
+# Subtest: A new thought during the same ritual is queued with its own text rather than silently lost
+ok 224 - A new thought during the same ritual is queued with its own text rather than silently lost
+  ---
+  duration_ms: 2724.5925
+  type: 'test'
+  ...
+# Subtest: 雨停反馈等待真实画面淡出，不把已收到当已完成
+ok 225 - 雨停反馈等待真实画面淡出，不把已收到当已完成
+  ---
+  duration_ms: 28.492083
+  type: 'test'
+  ...
+# Subtest: 等车和穿帘有明确等待状态，不提前宣称动作完成
+ok 226 - 等车和穿帘有明确等待状态，不提前宣称动作完成
+  ---
+  duration_ms: 1.282666
+  type: 'test'
+  ...
+# Subtest: 相同安排和无可执行选择不伪造新影响
+ok 227 - 相同安排和无可执行选择不伪造新影响
+  ---
+  duration_ms: 0.494542
+  type: 'test'
+  ...
+# Subtest: 暂停时记录目标，等继续后才报告实际进度
+ok 228 - 暂停时记录目标，等继续后才报告实际进度
+  ---
+  duration_ms: 413.631166
+  type: 'test'
+  ...
+# Subtest: 浇花和看景的完成反馈依据实际姿态信号
+ok 229 - 浇花和看景的完成反馈依据实际姿态信号
+  ---
+  duration_ms: 0.423292
+  type: 'test'
+  ...
+# Subtest: 重复询问已经安排的停车仍展示途中等待
+ok 230 - 重复询问已经安排的停车仍展示途中等待
+  ---
+  duration_ms: 0.660708
+  type: 'test'
+  ...
+# Subtest: Opening daily life and old saved actions do not flash on load
+ok 231 - Opening daily life and old saved actions do not flash on load
+  ---
+  duration_ms: 1.746375
+  type: 'test'
+  ...
+# Subtest: Gathering cues wait for actual departure and cover far guests too
+ok 232 - Gathering cues wait for actual departure and cover far guests too
+  ---
+  duration_ms: 0.519042
+  type: 'test'
+  ...
+# Subtest: Paper workflows, direct object controls and explicitly started gestures share cues
+ok 233 - Paper workflows, direct object controls and explicitly started gestures share cues
+  ---
+  duration_ms: 1.533958
+  type: 'test'
+  ...
+# Subtest: A step cooldown avoids a constant ring around a multi-stage job
+ok 234 - A step cooldown avoids a constant ring around a multi-stage job
+  ---
+  duration_ms: 0.312375
+  type: 'test'
+  ...
+# Subtest: A train hold is highlighted when the car reaches the station
+ok 235 - A train hold is highlighted when the car reaches the station
+  ---
+  duration_ms: 0.246375
+  type: 'test'
+  ...
+# Subtest: The glow fades softly, stays restrained and has a finite lifetime
+ok 236 - The glow fades softly, stays restrained and has a finite lifetime
+  ---
+  duration_ms: 0.163291
+  type: 'test'
+  ...
+# Subtest: No sun/moon overlap in all 16 phase transitions, including dawn and reversal
+ok 237 - No sun/moon overlap in all 16 phase transitions, including dawn and reversal
+  ---
+  duration_ms: 3.362334
+  type: 'test'
+  ...
+# Subtest: Every curated shortcut executes deterministically, with a closing phase before a different event
+ok 238 - Every curated shortcut executes deterministically, with a closing phase before a different event
+  ---
+  duration_ms: 8359.354916
+  type: 'test'
+  ...
+# Subtest: Fireworks requests close the prior rainy episode and then gather the town under a clear sky
+ok 239 - Fireworks requests close the prior rainy episode and then gather the town under a clear sky
+  ---
+  duration_ms: 575.820125
+  type: 'test'
+  ...
+# Subtest: Opening shows street and local route movement without teleporting
+ok 240 - Opening shows street and local route movement without teleporting
+  ---
+  duration_ms: 627.735834
+  type: 'test'
+  ...
+# Subtest: A broad market wish brings street residents into stable restaurant queues
+ok 241 - A broad market wish brings street residents into stable restaurant queues
+  ---
+  duration_ms: 1370.702583
+  type: 'test'
+  ...
+# Subtest: Repeated market wishes retain queue places rather than reshuffling; save/resume remains deterministic
+ok 242 - Repeated market wishes retain queue places rather than reshuffling; save/resume remains deterministic
+  ---
+  duration_ms: 828.428625
+  type: 'test'
+  ...
+# Subtest: Specific reader wish does not create a new whole-town pulse; explicit jobs remain protected
+ok 243 - Specific reader wish does not create a new whole-town pulse; explicit jobs remain protected
+  ---
+  duration_ms: 887.5795
+  type: 'test'
+  ...
+# Subtest: Undo cancels the extra response wave without moving roots backward
+ok 244 - Undo cancels the extra response wave without moving roots backward
+  ---
+  duration_ms: 657.078875
+  type: 'test'
+  ...
+# Subtest: A reaction does not reopen a book the user explicitly closed
+ok 245 - A reaction does not reopen a book the user explicitly closed
+  ---
+  duration_ms: 761.738917
+  type: 'test'
+  ...
+# Subtest: Opening a deliberately quiet town does not force street travel
+ok 246 - Opening a deliberately quiet town does not force street travel
+  ---
+  duration_ms: 62.330125
+  type: 'test'
+  ...
+# Subtest: Clear weather declarations survive a contradictory Jev keep/no answer
+ok 247 - Clear weather declarations survive a contradictory Jev keep/no answer
+  ---
+  duration_ms: 218.935958
+  type: 'test'
+  ...
+# Subtest: Explicit weather rules do not capture negated, conditional, quoted or named phrases
+ok 248 - Explicit weather rules do not capture negated, conditional, quoted or named phrases
+  ---
+  duration_ms: 27.465042
+  type: 'test'
+  ...
+# Subtest: Response glows follow real foot support, expire, and reuse one draw batch
+ok 249 - Response glows follow real foot support, expire, and reuse one draw batch
+  ---
+  duration_ms: 19.453875
+  type: 'test'
+  ...
+# Subtest: Original chip theme loops and changes arrangement by event, without stopping with the guitarist
+ok 250 - Original chip theme loops and changes arrangement by event, without stopping with the guitarist
+  ---
+  duration_ms: 3.438583
+  type: 'test'
+  ...
+# Subtest: Six music states choose distinct melodies and quieter long notes
+ok 251 - Six music states choose distinct melodies and quieter long notes
+  ---
+  duration_ms: 1.27075
+  type: 'test'
+  ...
+# Subtest: 合书是持续状态，新的阅读请求才会重新打开
+ok 252 - 合书是持续状态，新的阅读请求才会重新打开
+  ---
+  duration_ms: 2541.492083
+  type: 'test'
+  ...
+# Subtest: 目的地会真实改变并停留，撤回不会瞬移
+ok 253 - 目的地会真实改变并停留，撤回不会瞬移
+  ---
+  duration_ms: 1605.652917
+  type: 'test'
+  ...
+# Subtest: 单独停一条鱼，不会连带冻结其他鱼；风车恢复时不倒转角度
+ok 254 - 单独停一条鱼，不会连带冻结其他鱼；风车恢复时不倒转角度
+  ---
+  duration_ms: 606.136
+  type: 'test'
+  ...
+# Subtest: 动作排队和中途存档可恢复；天气不会把手持物瞬间重置
+ok 255 - 动作排队和中途存档可恢复；天气不会把手持物瞬间重置
+  ---
+  duration_ms: 275.448875
+  type: 'test'
+  ...
+# Subtest: 乘客完成真实一圈，登车板未收起时电车保持静止
+ok 256 - 乘客完成真实一圈，登车板未收起时电车保持静止
+  ---
+  duration_ms: 13423.463792
+  type: 'test'
+  ...
+# Subtest: New clients opt in to direction in the existing model call; named, compound and negative wishes keep their scope
+ok 257 - New clients opt in to direction in the existing model call; named, compound and negative wishes keep their scope
+  ---
+  duration_ms: 6.636291
+  type: 'test'
+  ...
+# Subtest: Two nearby, available neighbors have reciprocal roles and release their partner on departure
+ok 258 - Two nearby, available neighbors have reciprocal roles and release their partner on departure
+  ---
+  duration_ms: 2.575459
+  type: 'test'
+  ...
+# Subtest: A tree-only gust sheds a finite number of petals and the last one settles
+ok 259 - A tree-only gust sheds a finite number of petals and the last one settles
+  ---
+  duration_ms: 0.322083
+  type: 'test'
+  ...
+# Subtest: Snow visibly builds, ends and melts while weather remains continuously blended
+ok 260 - Snow visibly builds, ends and melts while weather remains continuously blended
+  ---
+  duration_ms: 2782.286041
+  type: 'test'
+  ...
+# Subtest: A new fireworks wish closes snow before gathering and never emits snow and fireworks together
+ok 261 - A new fireworks wish closes snow before gathering and never emits snow and fireworks together
+  ---
+  duration_ms: 2510.4345
+  type: 'test'
+  ...
+# Subtest: Rapid wishes keep only the latest pending scene; expired events never restore an earlier one
+ok 262 - Rapid wishes keep only the latest pending scene; expired events never restore an earlier one
+  ---
+  duration_ms: 2830.149208
+  type: 'test'
+  ...
+# Subtest: Fireworks holds a majority of street residents in assigned places, then releases them
+ok 263 - Fireworks holds a majority of street residents in assigned places, then releases them
+  ---
+  duration_ms: 2583.038083
+  type: 'test'
+  ...
+# Subtest: Market forms queues, closes with a distinct phase, and returns to ordinary life
+ok 264 - Market forms queues, closes with a distinct phase, and returns to ordinary life
+  ---
+  duration_ms: 2708.247042
+  type: 'test'
+  ...
+# Subtest: Mid-transition save restores identically; undo does not teleport actors
+ok 265 - Mid-transition save restores identically; undo does not teleport actors
+  ---
+  duration_ms: 633.132584
+  type: 'test'
+  ...
+# Subtest: Undo restores the previous active fireworks phase with a fresh remaining clock
+ok 266 - Undo restores the previous active fireworks phase with a fresh remaining clock
+  ---
+  duration_ms: 467.337375
+  type: 'test'
+  ...
+# Subtest: An older browser save resumes as one finite scene without resetting residents or clock
+ok 267 - An older browser save resumes as one finite scene without resetting residents or clock
+  ---
+  duration_ms: 1592.153959
+  type: 'test'
+  ...
+# Subtest: Unsupported construction is acknowledged without a substitute town celebration
+ok 268 - Unsupported construction is acknowledged without a substitute town celebration
+  ---
+  duration_ms: 21.332459
+  type: 'test'
+  ...
+# Subtest: A hand-to-hand expression of gratitude uses the existing two-person note exchange
+ok 269 - A hand-to-hand expression of gratitude uses the existing two-person note exchange
+  ---
+  duration_ms: 2.212917
+  type: 'test'
+  ...
+# Subtest: An emotionally meaningful metaphor can still be interpreted when its literal imagery is unsupported
+ok 270 - An emotionally meaningful metaphor can still be interpreted when its literal imagery is unsupported
+  ---
+  duration_ms: 2.126
+  type: 'test'
+  ...
+# Subtest: Local wishes protect people described as 别人、旁人 or the others carrying on
+ok 271 - Local wishes protect people described as 别人、旁人 or the others carrying on
+  ---
+  duration_ms: 15.438959
+  type: 'test'
+  ...
+# Subtest: All implemented communal episodes are exposed to language decisions
+ok 272 - All implemented communal episodes are exposed to language decisions
+  ---
+  duration_ms: 0.302292
+  type: 'test'
+  ...
+# Subtest: Poetic supper and dawn remain concrete requests even when mood classification disagrees
+ok 273 - Poetic supper and dawn remain concrete requests even when mood classification disagrees
+  ---
+  duration_ms: 3.82525
+  type: 'test'
+  ...
+# Subtest: Independent atmosphere can accompany a personal action in one decision without replacing it
+ok 274 - Independent atmosphere can accompany a personal action in one decision without replacing it
+  ---
+  duration_ms: 3.675292
+  type: 'test'
+  ...
+# Subtest: Mood never adds a conflicting foreground scene or replaces explicit ambient settings
+ok 275 - Mood never adds a conflicting foreground scene or replaces explicit ambient settings
+  ---
+  duration_ms: 2.642
+  type: 'test'
+  ...
+# Subtest: An incomplete mixed request is not silently substituted with a mood performance
+ok 276 - An incomplete mixed request is not silently substituted with a mood performance
+  ---
+  duration_ms: 2.72625
+  type: 'test'
+  ...
+# Subtest: Every semantic choice shown in a receipt has an English translation
+ok 277 - Every semantic choice shown in a receipt has an English translation
+  ---
+  duration_ms: 1.804291
+  type: 'test'
+  ...
+# Subtest: A highly confident existing neighborhood workflow survives a conflicting scope answer; no-change still wins
+ok 278 - A highly confident existing neighborhood workflow survives a conflicting scope answer; no-change still wins
+  ---
+  duration_ms: 5.053959
+  type: 'test'
+  ...
+# Subtest: A global rest request corroborated by the mood question is not erased by a contradictory scope
+ok 279 - A global rest request corroborated by the mood question is not erased by a contradictory scope
+  ---
+  duration_ms: 32.345125
+  type: 'test'
+  ...
+# Subtest: Explicitly leaving other residents alone prevents inferred atmosphere from escaping a local request
+ok 280 - Explicitly leaving other residents alone prevents inferred atmosphere from escaping a local request
+  ---
+  duration_ms: 1.500042
+  type: 'test'
+  ...
+# Subtest: A negative weather constraint can coexist with an independently requested quiet mood
+ok 281 - A negative weather constraint can coexist with an independently requested quiet mood
+  ---
+  duration_ms: 21.323167
+  type: 'test'
+  ...
+# Subtest: Tram welcomes and sendoffs remain one local journey instead of duplicating a house or town gathering
+ok 282 - Tram welcomes and sendoffs remain one local journey instead of duplicating a house or town gathering
+  ---
+  duration_ms: 14.103667
+  type: 'test'
+  ...
+# Subtest: A fox greeting is local unless the user actually asks the whole town to gather
+ok 283 - A fox greeting is local unless the user actually asks the whole town to gather
+  ---
+  duration_ms: 1.231417
+  type: 'test'
+  ...
+# Subtest: Stopping new trips does not stop the train against an explicit negative instruction
+ok 284 - Stopping new trips does not stop the train against an explicit negative instruction
+  ---
+  duration_ms: 3.336208
+  type: 'test'
+  ...
+# Subtest: A fox can greet without commanding its neighbor when others are explicitly left alone
+ok 285 - A fox can greet without commanding its neighbor when others are explicitly left alone
+  ---
+  duration_ms: 0.613834
+  type: 'test'
+  ...
+# Subtest: Director rotation, imagery, weather, literal fallback and preservation
+ok 286 - Director rotation, imagery, weather, literal fallback and preservation
+  ---
+  duration_ms: 5.692041
+  type: 'test'
+  ...
+# Subtest: sky has repeatable cues, a resumable clock, timely handoff, guarded and finite ownership
+ok 287 - sky has repeatable cues, a resumable clock, timely handoff, guarded and finite ownership
+  ---
+  duration_ms: 45776.26125
+  type: 'test'
+  ...
+# Subtest: bon has repeatable cues, a resumable clock, timely handoff, guarded and finite ownership
+ok 288 - bon has repeatable cues, a resumable clock, timely handoff, guarded and finite ownership
+  ---
+  duration_ms: 1796.036333
+  type: 'test'
+  ...
+# Subtest: bloom has repeatable cues, a resumable clock, timely handoff, guarded and finite ownership
+ok 289 - bloom has repeatable cues, a resumable clock, timely handoff, guarded and finite ownership
+  ---
+  duration_ms: 578.425083
+  type: 'test'
+  ...
+# Subtest: shadow has repeatable cues, a resumable clock, timely handoff, guarded and finite ownership
+ok 290 - shadow has repeatable cues, a resumable clock, timely handoff, guarded and finite ownership
+  ---
+  duration_ms: 2503.11225
+  type: 'test'
+  ...
+# Subtest: Stage resources dispose on retire and manual camera takeover lasts for the play
+ok 291 - Stage resources dispose on retire and manual camera takeover lasts for the play
+  ---
+  duration_ms: 2869.718084
+  type: 'test'
+  ...
+# Subtest: A plaza with no supported footprint falls back to a lantern release
+ok 292 - A plaza with no supported footprint falls back to a lantern release
+  ---
+  duration_ms: 1293.762458
+  type: 'test'
+  ...
+# {"duration_seconds":1800,"min_actor_spacing":0.42900249747516134,"completed_routes":1307,"movement_steps":104314}
+# Subtest: 底层决策字段能修改状态并保持其它领域（事件编排另测）
+ok 293 - 底层决策字段能修改状态并保持其它领域（事件编排另测）
+  ---
+  duration_ms: 175.134875
+  type: 'test'
+  ...
+# Subtest: 非法动作、过期结果、重复结果不改变世界
+ok 294 - 非法动作、过期结果、重复结果不改变世界
+  ---
+  duration_ms: 1.435125
+  type: 'test'
+  ...
+# Subtest: 暂停不推进时间、动作、随机数
+ok 295 - 暂停不推进时间、动作、随机数
+  ---
+  duration_ms: 9.655
+  type: 'test'
+  ...
+# Subtest: 相同输入和存档恢复可重复，不做离线追赶
+ok 296 - 相同输入和存档恢复可重复，不做离线追赶
+  ---
+  duration_ms: 5175.465667
+  type: 'test'
+  ...
+# Subtest: 连续 30 分钟不会瞬移、人物重叠或跨越导航障碍
+ok 297 - 连续 30 分钟不会瞬移、人物重叠或跨越导航障碍
+  ---
+  duration_ms: 32879.946709
+  type: 'test'
+  ...
+# Subtest: 寻路不会穿过占用格或斜穿墙角
+ok 298 - 寻路不会穿过占用格或斜穿墙角
+  ---
+  duration_ms: 0.241125
+  type: 'test'
+  ...
+# Subtest: Jev API 只发送原话和有限候选，缺答及未知动作被拒绝
+ok 299 - Jev API 只发送原话和有限候选，缺答及未知动作被拒绝
+  ---
+  duration_ms: 6.245375
+  type: 'test'
+  ...
+# Subtest: 个人决策只改变指定居民
+ok 300 - 个人决策只改变指定居民
+  ---
+  duration_ms: 0.295
+  type: 'test'
+  ...
+# Subtest: 撤回只恢复目标，不倒带时间、不瞬移居民
+ok 301 - 撤回只恢复目标，不倒带时间、不瞬移居民
+  ---
+  duration_ms: 161.538667
+  type: 'test'
+  ...
+# Subtest: 损坏的存档动作被拒绝
+ok 302 - 损坏的存档动作被拒绝
+  ---
+  duration_ms: 0.945791
+  type: 'test'
+  ...
+# Subtest: 改变风速不倒转风车角度
+ok 303 - 改变风速不倒转风车角度
+  ---
+  duration_ms: 130.083917
+  type: 'test'
+  ...
+# Subtest: Market opening/repeat/closing produce two sparse cues for the whole event
+ok 304 - Market opening/repeat/closing produce two sparse cues for the whole event
+  ---
+  duration_ms: 1.872292
+  type: 'test'
+  ...
+# Subtest: Every spaced visual firework gets one launch and bloom, at the same simulation times
+ok 305 - Every spaced visual firework gets one launch and bloom, at the same simulation times
+  ---
+  duration_ms: 10.67675
+  type: 'test'
+  ...
+# Subtest: Mute, page resume and a clock jump never replay old sounds
+ok 306 - Mute, page resume and a clock jump never replay old sounds
+  ---
+  duration_ms: 0.378917
+  type: 'test'
+  ...
+# Subtest: Closing fireworks permits a rocket already in flight to bloom, but no new launch
+ok 307 - Closing fireworks permits a rocket already in flight to bloom, but no new launch
+  ---
+  duration_ms: 0.953
+  type: 'test'
+  ...
+# Subtest: Muted playback never creates an audio context; active voices stop with the master sound switch
+ok 308 - Muted playback never creates an audio context; active voices stop with the master sound switch
+  ---
+  duration_ms: 1.404833
+  type: 'test'
+  ...
+# Subtest: An interrupted audio context recovers on the next gesture
+ok 309 - An interrupted audio context recovers on the next gesture
+  ---
+  duration_ms: 0.515334
+  type: 'test'
+  ...
+# Subtest: Replacing a closed context clears old voices so the next burst is audible
+ok 310 - Replacing a closed context clears old voices so the next burst is audible
+  ---
+  duration_ms: 68.473042
+  type: 'test'
+  ...
+# Subtest: The planner carries only valid live train readiness flags
+ok 311 - The planner carries only valid live train readiness flags
+  ---
+  duration_ms: 0.463708
+  type: 'test'
+  ...
+# Subtest: A confident provider selection cannot schedule an absent tram or unavailable traveler
+ok 312 - A confident provider selection cannot schedule an absent tram or unavailable traveler
+  ---
+  duration_ms: 13.919458
+  type: 'test'
+  ...
+# Subtest: An available stopped tram permits the same provider selection
+ok 313 - An available stopped tram permits the same provider selection
+  ---
+  duration_ms: 1.187208
+  type: 'test'
+  ...
+# Subtest: Close-up target stays above the input card on desktop and portrait screens
+ok 314 - Close-up target stays above the input card on desktop and portrait screens
+  ---
+  duration_ms: 1.681708
+  type: 'test'
+  ...
+# Subtest: Focus and overview make a complete round trip, including an interrupted close-up
+ok 315 - Focus and overview make a complete round trip, including an interrupted close-up
+  ---
+  duration_ms: 5.624333
+  type: 'test'
+  ...
+# Subtest: A local paper wish offers its actual working person instead of the tree
+ok 316 - A local paper wish offers its actual working person instead of the tree
+  ---
+  duration_ms: 1.30575
+  type: 'test'
+  ...
+# Subtest: A spring task follows its worker while town-wide and finished wishes keep the chosen view
+ok 317 - A spring task follows its worker while town-wide and finished wishes keep the chosen view
+  ---
+  duration_ms: 0.384125
+  type: 'test'
+  ...
+# Subtest: The local music gathering offers the actual guitarist instead of an unrelated tree landmark
+ok 318 - The local music gathering offers the actual guitarist instead of an unrelated tree landmark
+  ---
+  duration_ms: 0.168541
+  type: 'test'
+  ...
+# Subtest: A local or explicitly preserved world cannot acquire a town-wide performance
+ok 319 - A local or explicitly preserved world cannot acquire a town-wide performance
+  ---
+  duration_ms: 0.885167
+  type: 'test'
+  ...
+# Subtest: Street dressing unfurls from its hinge, and existing lamps respond in order
+ok 320 - Street dressing unfurls from its hinge, and existing lamps respond in order
+  ---
+  duration_ms: 2.416083
+  type: 'test'
+  ...
+# Subtest: A flock pass is bounded, respects stopped birds and grace periods, and a greeting has available subjects
+ok 321 - A flock pass is bounded, respects stopped birds and grace periods, and a greeting has available subjects
+  ---
+  duration_ms: 1.240916
+  type: 'test'
+  ...
+# Subtest: A separate keep clause protects the named field, including current rain, while a positive wish can execute
+ok 322 - A separate keep clause protects the named field, including current rain, while a positive wish can execute
+  ---
+  duration_ms: 1.142209
+  type: 'test'
+  ...
+# Subtest: Transport failure acknowledges locally, identifies its source, and never overrides a refusal or explicit keep
+ok 323 - Transport failure acknowledges locally, identifies its source, and never overrides a refusal or explicit keep
+  ---
+  duration_ms: 9.559209
+  type: 'test'
+  ...
+# Subtest: The complete hint list rotates at readable intervals without executing any actions
+ok 324 - The complete hint list rotates at readable intervals without executing any actions
+  ---
+  duration_ms: 0.605375
+  type: 'test'
+  ...
+# Subtest: Typed words have priority; empty submission captures exactly the visible bilingual hint
+ok 325 - Typed words have priority; empty submission captures exactly the visible bilingual hint
+  ---
+  duration_ms: 0.1965
+  type: 'test'
+  ...
+# Subtest: Reading, typing, in-flight submissions and hidden pages hold rotation; interaction restarts the timer
+ok 326 - Reading, typing, in-flight submissions and hidden pages hold rotation; interaction restarts the timer
+  ---
+  duration_ms: 0.104208
+  type: 'test'
+  ...
+# Subtest: All 18 grey wishes run real, supported actions and visible state changes
+ok 327 - All 18 grey wishes run real, supported actions and visible state changes
+  ---
+  duration_ms: 32924.474083
+  type: 'test'
+  ...
+# Subtest: Manual reroll excludes the current and two recent wishes without executing one
+ok 328 - Manual reroll excludes the current and two recent wishes without executing one
+  ---
+  duration_ms: 0.592
+  type: 'test'
+  ...
+# Subtest: Manual reroll resets the auto timer and preserves a captured submission
+ok 329 - Manual reroll resets the auto timer and preserves a captured submission
+  ---
+  duration_ms: 0.154417
+  type: 'test'
+  ...
+1..329
+# tests 329
+# suites 0
+# pass 329
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 210608.952

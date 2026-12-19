@@ -1,0 +1,13 @@
+{
+  "aside-choice.mjs": "b39b935a1877b4e95ec14f1bc8da3c237bfe78c4059cba7249ef406b85612d99",
+  "data.json": "75f923948c2e9bcc6ff1327f4b0dbe43d5b85cd60ef54742f9ed96bf067bbb79",
+  "experience-choices.mjs": "374eeb78a0fcd6f62832be53c7b0cc2c4b33470935f252b7675444052e256500",
+  "explicit-intents.mjs": "bc47972018271ffbe3f3dad645fc679d7bba3a8d6b9de8c2b643e03a680c0b6f",
+  "explicit-scenes.mjs": "6439c7ac7ee2e632bb70b9357a2ecfe51d36e7f2d9e15100fc8e80dd7fec1a6a",
+  "puppet-vocabulary.mjs": "6774c09660268c09c90ce2bba93c816ad4f6c41cda6922ad7684accb56e5b65b",
+  "sheet-compiler.mjs": "d13fd1d72f6b3e2fd62c779d10511840ecc513e806e0d4725004eae63b17a7b9",
+  "sheet-questions.mjs": "3c75fcfeb1bd94bf25f6c2f420a919ce800071121b51bc99b5700cc6a5054f4b",
+  "sheet-v2.mjs": "06f16342e39824c1a8528ce441fe6a4447576f70f7719a28a5f8344a3acdb16b",
+  "show-palettes.mjs": "4c7ad448b92269cbe1d969c6a68117e4e4cdd4df3a0183620579e95f407267aa",
+  "wish-scenery.mjs": "3d5cb2a9975aae8b732e7a87012a2ff9c45e151183a02fd73c4e3fc0ab63c5e9"
+}

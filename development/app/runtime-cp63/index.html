@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Koyoi — a little world moved by your words</title><meta name="description" content="A paper-craft music-box town that answers a sentence."><link rel="icon" href="data:,"><link rel="stylesheet" href="/src/style.css"><link rel="stylesheet" href="/src/ui2/ledge.css"><link rel="preload" as="image" href="ui2/poster.jpg" fetchpriority="high"><link rel="preload" as="image" type="image/webp" href="ui2/board.webp" media="not (((min-resolution:2dppx) and (min-width:1427px)) or ((min-resolution:1.5dppx) and (min-width:1903px)) or (min-width:2854px))"><link rel="preload" as="image" type="image/webp" href="ui2/hd/board.webp" media="(min-resolution:2dppx) and (min-width:1427px), (min-resolution:1.5dppx) and (min-width:1903px), (min-width:2854px)"><script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script><script type="module" src="/src/ui2/boot.mjs"></script></head><body class="k2">
+<div id="world" aria-label="The live paper town"></div>
+<div class="k2-frame-probe" aria-hidden="true"></div>
+<img class="k2-poster" src="ui2/poster.jpg" alt="" aria-hidden="true" decoding="async">
+<div class="k2-shade" aria-hidden="true"></div>
+
+<header class="k2-top">
+ <h1 class="k2-wordmark">Koyoi<svg class="k2-wordmark__star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5C10.7 7 13 9.3 18.5 10 13 10.7 10.7 13 10 18.5 9.3 13 7 10.7 1.5 10 7 9.3 9.3 7 10 1.5Z"/></svg></h1>
+ <p class="k2-sr">Little lives in the evening breeze</p>
+</header>
+
+<section class="k2-ledge" aria-label="The music box ledge">
+ <div class="k2-progress" aria-hidden="true"><span></span></div>
+ <div class="k2-window k2-window--left" aria-hidden="true"><span class="k2-window__life"></span></div>
+ <div class="k2-ledge__center">
+  <div class="k2-tags" role="group" aria-label="Pull a tag for a wish">
+   <button class="k2-tag k2-tag--lantern" type="button" data-k2-wish="lantern" aria-label="Lantern tag: Let paper lanterns brighten a gentle night."><span class="k2-tag__swing"><span class="k2-tag__cord"></span><span class="k2-tag__card"></span><span class="k2-tag__pin"></span><span class="k2-tag__img"></span></span></button>
+   <button class="k2-tag k2-tag--firework" type="button" data-k2-wish="festival" aria-label="Firework tag: Night draws in as neighbors find a view of the fireworks."><span class="k2-tag__swing"><span class="k2-tag__cord"></span><span class="k2-tag__card"></span><span class="k2-tag__pin"></span><span class="k2-tag__img"></span></span></button>
+   <button class="k2-tag k2-tag--snow" type="button" data-k2-wish="snow" aria-label="Snow tag: Paper snow falls on the town."><span class="k2-tag__swing"><span class="k2-tag__cord"></span><span class="k2-tag__card"></span><span class="k2-tag__pin"></span><span class="k2-tag__img"></span></span></button>
+   <button class="k2-tag k2-tag--bowl" type="button" data-k2-wish="market" aria-label="Steaming bowl tag: The night market opens."><span class="k2-tag__swing"><span class="k2-tag__cord"></span><span class="k2-tag__card"></span><span class="k2-tag__pin"></span><span class="k2-tag__img"></span></span></button>
+  </div>
+  <form id="poemForm" class="k2-tapeform" autocomplete="off" novalidate>
+   <div class="k2-rack" aria-hidden="true"></div>
+   <div class="k2-tape">
+    <div class="k2-tape__track">
+     <div class="k2-tape__strip">
+      <span class="k2-tape__mid" aria-hidden="true"></span><span class="k2-tape__left" aria-hidden="true"></span>
+      <label class="k2-sr" for="poem">Your words for the town</label>
+      <input id="poem" class="k2-tape__input" maxlength="600" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" aria-describedby="k2-tape-help">
+      <span class="k2-tape__hint" aria-hidden="true"></span>
+      <span class="k2-tape__caret" aria-hidden="true"></span>
+      <span class="k2-tape__holes" aria-hidden="true"></span>
+     </div>
+     <span class="k2-tape__shade" aria-hidden="true"></span>
+    </div>
+    <button id="rerollWish" class="wish-reroll k2-wheel" type="button" aria-label="Another idea" title="Another idea" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="k2-wheel-hub" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff2c6"/><stop offset=".5" stop-color="#cc9b45"/><stop offset="1" stop-color="#5a3a0d"/></radialGradient></defs><circle cx="12" cy="12" r="10.6" fill="#7a5318"/><g stroke="#f0d08a" stroke-width="1.15" stroke-linecap="round"><path d="M12 1.9V4.4"/><path d="M12 1.9V4.4" transform="rotate(20 12 12)"/><path d="M12 1.9V4.4" transform="rotate(40 12 12)"/><path d="M12 1.9V4.4" transform="rotate(60 12 12)"/><path d="M12 1.9V4.4" transform="rotate(80 12 12)"/><path d="M12 1.9V4.4" transform="rotate(100 12 12)"/><path d="M12 1.9V4.4" transform="rotate(120 12 12)"/><path d="M12 1.9V4.4" transform="rotate(140 12 12)"/><path d="M12 1.9V4.4" transform="rotate(160 12 12)"/><path d="M12 1.9V4.4" transform="rotate(180 12 12)"/><path d="M12 1.9V4.4" transform="rotate(200 12 12)"/><path d="M12 1.9V4.4" transform="rotate(220 12 12)"/><path d="M12 1.9V4.4" transform="rotate(240 12 12)"/><path d="M12 1.9V4.4" transform="rotate(260 12 12)"/><path d="M12 1.9V4.4" transform="rotate(280 12 12)"/><path d="M12 1.9V4.4" transform="rotate(300 12 12)"/><path d="M12 1.9V4.4" transform="rotate(320 12 12)"/><path d="M12 1.9V4.4" transform="rotate(340 12 12)"/></g><circle cx="12" cy="12" r="7.4" fill="url(#k2-wheel-hub)"/><circle cx="12" cy="12" r="2.2" fill="#5a3a0d"/><path d="M12 6.2A5.8 5.8 0 0 1 17.6 10.6" fill="none" stroke="#fff4d0" stroke-width=".9" stroke-opacity=".8" stroke-linecap="round"/></svg></button>
+   </div>
+   <div class="k2-slot">
+    <span class="k2-slot__feed" aria-hidden="true"></span>
+    <span class="k2-slot__mouth" aria-hidden="true"></span>
+    <span class="k2-slot__plate" aria-hidden="true"></span>
+    <span class="k2-slot__breath" aria-hidden="true"></span>
+    <button id="send" class="k2-sr" type="submit" tabindex="-1">Send to the town</button>
+   </div>
+   <div class="k2-reply">
+    <span class="k2-reply__plate" aria-hidden="true"></span>
+    <div class="k2-reply__mouth"><div class="k2-slip" role="status" aria-live="polite" aria-atomic="true"><span class="k2-slip__title"></span><span class="k2-slip__text"></span><span class="k2-slip__note"></span></div></div>
+   </div>
+   <p id="k2-tape-help" class="k2-sr">Press Enter to send. With the tape empty, Enter plays the pale suggestion.</p>
+  </form>
+  <button class="k2-horn" type="button" aria-label="Hold to speak" aria-describedby="k2-horn-tip"><span class="k2-horn__img" aria-hidden="true"></span><span class="k2-horn__mouth" aria-hidden="true"></span><span id="k2-horn-tip" class="k2-horn__tip" role="tooltip">Hold to speak</span></button>
+ </div>
+ <div class="k2-window k2-window--right" aria-hidden="true"><span class="k2-window__life"></span></div>
+ <span class="k2-ledge__room" aria-hidden="true"></span>
+</section>
+
+<div class="k2-corner">
+ <button id="sound" class="k2-pill" type="button" aria-pressed="true">Sound on</button>
+ <button class="k2-knob" type="button" aria-expanded="false" aria-controls="k2-drawer" aria-label="Open the drawer: journal, activities, view and picture"><span aria-hidden="true"></span></button>
+ <div id="k2-drawer" class="k2-drawer" role="region" aria-label="Drawer" hidden>
+  <div class="k2-drawer__tabs" role="tablist" aria-label="Drawer"><button id="k2-tab-box" class="k2-drawer__tab" type="button" role="tab" aria-selected="true" aria-controls="k2-drawer-box">The box</button><button id="k2-tab-journal" class="k2-drawer__tab" type="button" role="tab" aria-selected="false" aria-controls="panel">Journal</button></div>
+  <div id="k2-drawer-box" class="k2-drawer__body" role="tabpanel" aria-labelledby="k2-tab-box">
+  <div class="k2-drawer__section"><p class="k2-drawer__label">The town</p><div class="k2-drawer__row"><button id="inspect" type="button">Town journal</button><button id="pause" type="button">Pause</button><button id="undo" type="button" disabled title="Restore the last set of wishes; paths already walked do not rewind">Undo the last wish</button></div></div>
+  <div class="k2-drawer__section"><p class="k2-drawer__label">View</p><div class="k2-drawer__row k2-drawer__row--view"><button id="resetView" type="button">Whole town</button></div></div>
+  <div class="k2-drawer__section"><p class="k2-drawer__label">Quick wishes</p><div class="examples k2-drawer__row"><button type="button" data-wish="dawn">First light</button><button type="button" data-wish="snow">Paper snow</button><button type="button" data-wish="market">Market glow</button><button type="button" data-wish="festival">Sky in bloom</button></div></div>
+  <div class="k2-drawer__section"><p class="k2-drawer__label">Picture</p><div class="k2-drawer__row"><button type="button" data-quality="smooth">Smooth</button><button type="button" data-quality="fine">Fine</button></div></div>
+  <div class="status k2-drawer__status"><span id="mode">Local town · unfolding</span><span id="saveStatus">Life pauses when you leave</span></div>
+  <button id="language" type="button" hidden>中文</button>
+  </div>
+  <aside id="panel" class="k2-panel k2-drawer__body" role="tabpanel" aria-labelledby="k2-tab-journal" hidden><button id="closePanel" type="button" aria-label="Close the journal">×</button><h2>Town journal</h2><label for="actorPicker">See whose day it is</label><select id="actorPicker"><option value="">The whole town</option></select><p id="selection">Tap a resident or an object in the town.</p><div id="actions"></div><p><a href="/assets/action-list.html" target="_blank" rel="noopener">Every action the town knows ↗</a></p><h3>Happening now</h3><div id="events"></div><details id="nameNote"><summary>About the name</summary><p>Koyoi is Japanese for “this evening”. Evening wind, lamplight and neighbors’ days make a small world that answers your words.</p><p><a href="https://kotobank.jp/word/今宵-505038" target="_blank" rel="noopener">Read about “koyoi” ↗</a></p></details><details><summary>Running checks</summary><pre id="diagnostics"></pre></details></aside>
+ </div>
+</div>
+
+
+<div id="toast" role="status"></div>
+<div id="loading" class="k2-sr" role="status"><span id="loadText">Unfolding the paper town…</span></div>
+
+<div class="k2-phone" role="note"><div class="k2-phone__card"><p class="k2-phone__mark">Koyoi</p><p>Koyoi is a little music-box town made for a larger screen.</p><p>Please visit on a laptop, a desktop, or an iPad held sideways — the town will be waiting, lamps lit.</p></div></div>
+</body></html>

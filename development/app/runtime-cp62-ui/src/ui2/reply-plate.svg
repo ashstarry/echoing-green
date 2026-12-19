@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="22" viewBox="0 0 180 22">
+ <!-- Narrow brass reply plate with a slit; the slip slides out below it. -->
+ <defs>
+  <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset=".35" stop-color="#d2a14c"/><stop offset=".75" stop-color="#a47528"/><stop offset="1" stop-color="#5e3d0e"/></linearGradient>
+  <linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3c8" stop-opacity="0"/><stop offset=".3" stop-color="#fff3c8" stop-opacity=".3"/><stop offset=".45" stop-color="#fff3c8" stop-opacity="0"/></linearGradient>
+  <radialGradient id="sc" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#cda04a"/><stop offset="1" stop-color="#5f3f10"/></radialGradient>
+  <filter id="d" x="-5%" y="-30%" width="110%" height="180%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-color="#140604" flood-opacity=".65"/></filter>
+ </defs>
+ <g filter="url(#d)"><rect x="1" y="1" width="178" height="18" rx="4" fill="url(#f)"/></g>
+ <rect x="1" y="1" width="178" height="18" rx="4" fill="url(#s)"/>
+ <rect x="1.5" y="1.5" width="177" height="17" rx="3.6" fill="none" stroke="#fff0bf" stroke-opacity=".45" stroke-width=".7"/>
+ <rect x="18" y="12.2" width="144" height="3.4" rx="1.7" fill="#2a1606"/>
+ <rect x="18" y="15" width="144" height="1" rx=".5" fill="#f6dc9a" fill-opacity=".6"/>
+ <circle cx="9" cy="10" r="3.4" fill="url(#sc)"/><path d="M7 10H11" stroke="#3d2606" stroke-width=".9" stroke-linecap="round"/>
+ <circle cx="171" cy="10" r="3.4" fill="url(#sc)"/><path d="M169.6 8.6 172.4 11.4" stroke="#3d2606" stroke-width=".9" stroke-linecap="round"/>
+</svg>

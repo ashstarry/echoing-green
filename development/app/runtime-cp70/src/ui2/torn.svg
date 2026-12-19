@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="10" viewBox="0 0 90 10" preserveAspectRatio="none">
+ <!-- UI5: the reply slip's torn lower edge (mask: black = paper). Tiles along x. -->
+ <path d="M0 0H90V6.00L86.19 8.22L82.54 4.22L79.36 8.35L75.72 8.04L72.52 7.92L69.55 6.33L67.18 5.33L64.41 4.91L61.34 5.58L57.43 4.48L55.59 3.89L51.89 8.08L49.28 7.40L46.79 8.01L43.51 7.79L40.21 5.76L36.55 3.56L34.29 6.36L30.90 3.72L27.72 7.11L24.91 7.74L21.82 4.15L18.73 5.78L15.14 5.75L11.15 4.57L9.00 7.59L7.47 3.73L4.40 6.42L1.98 6.12L0 6.00Z" fill="#000"/>
+</svg>

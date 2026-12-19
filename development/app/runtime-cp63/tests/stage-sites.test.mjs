@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import fs from 'node:fs';
+import {installStageSites} from '../src/stage-preparation.mjs';
+const assets=new URL('../public/assets/',import.meta.url);
+const data=JSON.parse(fs.readFileSync(new URL('stage-sites.json',assets)));
+const hash=createHash('sha256').update(fs.readFileSync(new URL('town.glb',assets))).digest('hex');
+test('stage sites bind to the loaded model and camera, leaving misses available for runtime search',()=>{
+ const nodes=JSON.parse(fs.readFileSync(new URL('navigation.json',assets))).nodes;
+ const nav={nodes,stageCameraSide:data.normal.map(x=>-x),clearFlight:()=>false};
+ assert.equal(installStageSites(nav,null,hash),false);
+ assert.equal(installStageSites(nav,data,'unrelated'),false);
+ assert.equal(installStageSites(nav,data,hash),false);
+ assert.equal(nav.theatreSites,undefined);
+ nav.stageCameraSide=data.normal;
+ assert(installStageSites(nav,data,hash));
+ assert(data.theatre.length&&data.bon.length);
+ assert(data.theatre.every(({stage})=>stage.width>=3.2&&typeof stage.restClear==='boolean'));
+ assert(nav.nodes.every((n,i)=>nav.clearFlight(n)===data.flight[i]));
+ assert.equal(nav.clearFlight(nodes[0].slice()),false);
+});

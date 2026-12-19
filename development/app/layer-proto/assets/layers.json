@@ -1,0 +1,565 @@
+{
+ "blender_file": "/content/koyoi/up/c30_lock.blend",
+ "resolution": [
+  2560,
+  1440
+ ],
+ "samples": 192,
+ "groups": [
+  "sky",
+  "tree",
+  "tea",
+  "west",
+  "station",
+  "garden",
+  "hill",
+  "glow"
+ ],
+ "light_assignment": {
+  "Greenhouse soft interior": "garden",
+  "CP09 rear garden spill 0": "hill",
+  "CP09 rear garden spill 1": "hill",
+  "CP09 rear garden spill 2": "hill",
+  "CP09 rear garden spill 3": "hill",
+  "CP09 rear garden spill 4": "hill",
+  "Soft overhead blue hour": "sky",
+  "Quiet front paper fill": "sky",
+  "Warm lantern tree pool": "tree",
+  "Tea frontage warm bounce": "tea",
+  "Station warm bounce": "station",
+  "Post office warm bounce": "west",
+  "CP07 local lantern pool 0": "west",
+  "CP07 local lantern pool 2": "west",
+  "CP07 local lantern pool 3": "west",
+  "CP07 local lantern pool 4": "tea",
+  "CP07 local lantern pool 5": "garden",
+  "CP07 local lantern pool 8": "garden",
+  "CP07 local lantern pool 9": "garden",
+  "CP07 local lantern pool 10": "garden",
+  "CP07 local lantern pool 12": "hill",
+  "CP08 tree lantern spill 0": "tree",
+  "CP08 tree lantern spill 1": "tree",
+  "CP08 tree lantern spill 2": "tree",
+  "CP08 tree lantern spill 3": "tree",
+  "CP08 tree lantern spill 4": "tree",
+  "CP08 tree lantern spill 5": "tree",
+  "CP08 tree lantern spill 6": "tree",
+  "CP08 warm tree canopy bounce": "tree",
+  "CP08 greenhouse interior wash": "garden",
+  "CP09 warm town fill": "sky",
+  "CP09 canopy warm key": "tree",
+  "CP11 lamp spill | street_lantern_00": "west",
+  "CP11 lamp spill | street_lantern_01": "west",
+  "CP11 lamp spill | street_lantern_02": "west",
+  "CP11 lamp spill | street_lantern_03": "west",
+  "CP11 lamp spill | street_lantern_04": "tea",
+  "CP11 lamp spill | street_lantern_05": "garden",
+  "CP11 lamp spill | street_lantern_06": "garden",
+  "CP11 lamp spill | street_lantern_07": "garden",
+  "CP11 lamp spill | street_lantern_08": "garden",
+  "CP11 lamp spill | street_lantern_09": "garden",
+  "CP11 lamp spill | street_lantern_10": "garden",
+  "CP11 lamp spill | street_lantern_11": "garden",
+  "CP11 lamp spill | street_lantern_12": "hill",
+  "CP11 lamp spill | street_lantern_13": "hill",
+  "CP11 lamp spill | hanging_light_cp04_tea_side_lantern_washi": "tea",
+  "CP11 lamp spill | hanging_light_cp04_tea_side_lantern_washi_001": "tea",
+  "CP11 lamp spill | hanging_light_cp06_side_stall_lantern_washi": "tea",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper": "tea",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper_001": "tea",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper_002": "hill",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper_003": "tea",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper_004": "tea",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper_005": "tea",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper_006": "tea",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper_007": "tea",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper_008": "tea",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper_009": "tea",
+  "CP11 lamp spill | hanging_light_cp05_restaurant_paper_lantern_paper_010": "tea",
+  "CP11 lamp spill | hanging_light_cp08_station_paper_lantern_washi": "station",
+  "CP11 lamp spill | hanging_light_cp08_station_paper_lantern_washi_001": "station",
+  "CP11 lamp spill | hanging_light_cp08_station_paper_lantern_washi_002": "station",
+  "CP11 lamp spill | hanging_light_cp08_station_paper_lantern_washi_003": "station",
+  "CP11 lamp spill | hanging_light_cp08_station_paper_lantern_washi_004": "station",
+  "CP11 lamp spill | hanging_light_cp08_station_paper_lantern_washi_005": "station",
+  "CP11 lamp spill | hanging_light_cp08_station_paper_lantern_washi_006": "station",
+  "CP11 lamp spill | hanging_light_cp08_station_paper_lantern_washi_007": "station",
+  "CP11 lamp spill | hanging_light_cp07_fence_hanging_lantern_washi": "hill",
+  "CP11 lamp spill | hanging_light_tree_hanging_lantern_washi": "tree",
+  "CP11 lamp spill | hanging_light_tree_hanging_lantern_washi_001": "tree",
+  "CP11 lamp spill | hanging_light_tree_hanging_lantern_washi_002": "tree",
+  "CP11 lamp spill | hanging_light_tree_hanging_lantern_washi_003": "tree",
+  "CP11 lamp spill | hanging_light_tree_hanging_lantern_washi_004": "tree",
+  "CP11 lamp spill | hanging_light_tree_hanging_lantern_washi_005": "tree",
+  "CP11 lamp spill | hanging_light_tree_hanging_lantern_washi_006": "tree",
+  "CP11 lamp spill | hanging_light_tree_hanging_lantern_washi_007": "tree",
+  "CP11 lamp spill | hanging_light_tree_hanging_lantern_washi_008": "tree",
+  "CP11 shop counter 0": "tea",
+  "CP11 shop counter 1": "tea",
+  "CP11 shop counter 2": "tea",
+  "CP11 carriage window spill | tram_car_front": "garden",
+  "CP11 carriage window spill | tram_car_rear": "station",
+  "CP11 shared music light": "tree",
+  "CP12 rain-sky soft fill": "sky",
+  "CP12 bridge lamp reflected fill": "garden",
+  "CP12 water-lantern spill 0": "garden",
+  "CP12 water-lantern spill 1": "garden",
+  "CP13 warm west street": "west",
+  "CP13 warm garden path": "garden",
+  "CP13 warm station forecourt": "station",
+  "CP13 dining nook amber 0": "tea",
+  "CP13 dining nook amber 1": "tea"
+ },
+ "camera": {
+  "type": "ORTHO",
+  "ortho_scale": 29.104000091552734,
+  "clip_start": 0.10000000149011612,
+  "clip_end": 200.0,
+  "matrix_world_blender_zup": [
+   [
+    0.978147566318512,
+    -0.14179545640945435,
+    0.15205706655979156,
+    6.109609603881836
+   ],
+   [
+    0.20791178941726685,
+    0.6670948266983032,
+    -0.7153719663619995,
+    -28.743452072143555
+   ],
+   [
+    1.2151941675142552e-08,
+    0.731353759765625,
+    0.6819982528686523,
+    29.24431800842285
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "note": "Blender camera looks along its local -Z, +Y is up in the image. World is Z-up; glTF/three.js is Y-up: (x, y, z)_three = (x, z, -y)_blender. ortho_scale is the full width of the frame in world units."
+ },
+ "view_transform": [
+  "AgX",
+  "AgX - Medium High Contrast",
+  0.0,
+  1.0
+ ],
+ "movers": [
+  {
+   "name": "tram_car_front",
+   "location": [
+    6.4216,
+    -5.8089,
+    0.864
+   ]
+  },
+  {
+   "name": "tram_car_rear",
+   "location": [
+    2.9666,
+    -7.2363,
+    0.864
+   ]
+  },
+  {
+   "name": "street_bicycle",
+   "location": [
+    3.2,
+    -2.7132,
+    0.6702
+   ]
+  },
+  {
+   "name": "CP02_paper_cloud",
+   "location": [
+    11.2201,
+    1.3989,
+    5.5
+   ]
+  },
+  {
+   "name": "postman",
+   "location": [
+    -4.48,
+    -3.9852,
+    0.6124
+   ]
+  },
+  {
+   "name": "elder",
+   "location": [
+    -9.9662,
+    -1.0634,
+    0.6744
+   ]
+  },
+  {
+   "name": "porch_resident",
+   "location": [
+    -8.1828,
+    -0.7943,
+    1.9514
+   ]
+  },
+  {
+   "name": "vendor_bread",
+   "location": [
+    -3.0005,
+    3.3076,
+    0.6473
+   ]
+  },
+  {
+   "name": "vendor_lamp",
+   "location": [
+    -0.0104,
+    5.5608,
+    0.6473
+   ]
+  },
+  {
+   "name": "customer_one",
+   "location": [
+    -2.8669,
+    1.8487,
+    0.6354
+   ]
+  },
+  {
+   "name": "customer_two",
+   "location": [
+    -0.3535,
+    3.7696,
+    0.6354
+   ]
+  },
+  {
+   "name": "courier",
+   "location": [
+    -4.64,
+    0.6937,
+    0.6124
+   ]
+  },
+  {
+   "name": "musician",
+   "location": [
+    -2.4684,
+    -1.5865,
+    0.6354
+   ]
+  },
+  {
+   "name": "listener",
+   "location": [
+    -0.9805,
+    -1.4903,
+    0.6354
+   ]
+  },
+  {
+   "name": "child_listener",
+   "location": [
+    -1.6568,
+    -1.5164,
+    0.639
+   ]
+  },
+  {
+   "name": "kite_child",
+   "location": [
+    2.4,
+    -0.543,
+    0.642
+   ]
+  },
+  {
+   "name": "child_parent",
+   "location": [
+    3.2,
+    -1.462,
+    0.642
+   ]
+  },
+  {
+   "name": "gardener",
+   "location": [
+    5.0058,
+    3.916,
+    0.6094
+   ]
+  },
+  {
+   "name": "water_visitor",
+   "location": [
+    10.4724,
+    -0.5615,
+    0.916
+   ]
+  },
+  {
+   "name": "station_attendant",
+   "location": [
+    -5.9266,
+    -6.6028,
+    0.7714
+   ]
+  },
+  {
+   "name": "station_traveler",
+   "location": [
+    -1.9886,
+    -6.9006,
+    0.7714
+   ]
+  },
+  {
+   "name": "waiting_passenger",
+   "location": [
+    -5.0342,
+    -6.2802,
+    0.7714
+   ]
+  },
+  {
+   "name": "quiet_reader",
+   "location": [
+    4.0371,
+    8.5895,
+    1.8524
+   ]
+  },
+  {
+   "name": "returning_resident",
+   "location": [
+    3.7383,
+    6.6977,
+    1.2224
+   ]
+  },
+  {
+   "name": "waiting_passenger_2",
+   "location": [
+    0.0241,
+    -6.1251,
+    0.7714
+   ]
+  },
+  {
+   "name": "vendor_flower",
+   "location": [
+    -1.5054,
+    4.4342,
+    0.6473
+   ]
+  },
+  {
+   "name": "customer_three",
+   "location": [
+    1.2246,
+    4.9588,
+    0.6094
+   ]
+  },
+  {
+   "name": "water_companion",
+   "location": [
+    9.4053,
+    -0.5847,
+    1.0448
+   ]
+  },
+  {
+   "name": "child_runner",
+   "location": [
+    1.5548,
+    -1.6814,
+    0.6416
+   ]
+  },
+  {
+   "name": "strolling_parent",
+   "location": [
+    -3.8319,
+    -0.6823,
+    0.637
+   ]
+  },
+  {
+   "name": "garden_child",
+   "location": [
+    3.68,
+    0.3783,
+    0.6444
+   ]
+  },
+  {
+   "name": "assistant_gardener",
+   "location": [
+    6.9903,
+    2.1693,
+    0.611
+   ]
+  },
+  {
+   "name": "market_browser",
+   "location": [
+    2.303,
+    3.1242,
+    0.637
+   ]
+  },
+  {
+   "name": "plaza_kite",
+   "location": [
+    2.3767,
+    -0.6813,
+    3.523
+   ]
+  },
+  {
+   "name": "garden_fox",
+   "location": [
+    3.0538,
+    1.9115,
+    0.624
+   ]
+  },
+  {
+   "name": "duck_0",
+   "location": [
+    7.9927,
+    -1.1692,
+    0.69
+   ]
+  },
+  {
+   "name": "duck_1",
+   "location": [
+    8.5554,
+    -1.6355,
+    0.69
+   ]
+  },
+  {
+   "name": "doorstep_cat",
+   "location": [
+    -6.9686,
+    -1.1133,
+    0.7653
+   ]
+  },
+  {
+   "name": "paper_bird_0",
+   "location": [
+    -10.508,
+    0.6637,
+    5.4
+   ]
+  },
+  {
+   "name": "paper_bird_1",
+   "location": [
+    -9.5792,
+    2.0841,
+    5.4
+   ]
+  },
+  {
+   "name": "paper_bird_2",
+   "location": [
+    8.8274,
+    4.5591,
+    5.4
+   ]
+  }
+ ],
+ "mover_triangles": 77146,
+ "sum_vs_combined_mean_abs_error": 0.0015631451969966292,
+ "layers": {
+  "sky": {
+   "file": "L_sky.png",
+   "scale": 0.59024,
+   "mean": [
+    0.093,
+    0.08526,
+    0.09744
+   ]
+  },
+  "tree": {
+   "file": "L_tree.png",
+   "scale": 2.2042,
+   "mean": [
+    0.05638,
+    0.02119,
+    0.00623
+   ]
+  },
+  "tea": {
+   "file": "L_tea.png",
+   "scale": 0.87973,
+   "mean": [
+    0.01236,
+    0.00437,
+    0.00111
+   ]
+  },
+  "west": {
+   "file": "L_west.png",
+   "scale": 0.79695,
+   "mean": [
+    0.01313,
+    0.00417,
+    0.00074
+   ]
+  },
+  "station": {
+   "file": "L_station.png",
+   "scale": 1.00098,
+   "mean": [
+    0.01444,
+    0.00536,
+    0.00139
+   ]
+  },
+  "garden": {
+   "file": "L_garden.png",
+   "scale": 1.27629,
+   "mean": [
+    0.02377,
+    0.00848,
+    0.00181
+   ]
+  },
+  "hill": {
+   "file": "L_hill.png",
+   "scale": 0.38703,
+   "mean": [
+    0.00452,
+    0.00141,
+    0.00026
+   ]
+  },
+  "glow": {
+   "file": "L_glow.png",
+   "scale": 1.09936,
+   "mean": [
+    0.01632,
+    0.01338,
+    0.02615
+   ]
+  }
+ },
+ "depth": {
+  "file": "depth.png",
+  "zmin": 19.462081146240234,
+  "zmax": 53.09510498046875,
+  "encoding": "n=(R*256+G)/65535; distance=zmin+n*(zmax-zmin); n=1 is empty sky"
+ },
+ "encoding": "linear = (png/255)^2 * scale ; final linear = sum over layers of weight * linear ; then tone-map (lut.png or AgX)"
+}

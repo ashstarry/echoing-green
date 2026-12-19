@@ -1,0 +1,5 @@
+
+> borrowed-wind-town-runtime@0.1.0 build
+> node scripts/build.mjs
+
+Built local static preview. 20 dependency modules; API proxy and private files excluded.

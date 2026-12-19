@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {setup} from '../../../work/runtime-cp56/audit-utils.mjs';
+import {applyDecision,step,serialize,restore,captureControls,restoreControls} from '../src/simulation.mjs';
+import {choosePiece,plainGreeting,opening,durations} from '../src/set-pieces.mjs';
+import {runInput,inputBusy} from '../src/input-session.mjs';
+import {ACTION_LIBRARY} from '../src/actions.mjs';
+
+const {s:base,nav}=setup(),tick=(s,n)=>{for(let i=0;i<n;i++)step(s,nav);};
+function wish(s,id,guard=false){
+ const trial=ACTION_LIBRARY.find(a=>a.id===id),items=Object.entries(trial.decisions).map(([target,action])=>({kind:'macro',target,action}));
+ runInput(s,items,()=>applyDecision(s,trial.decisions),{...trial.input,preserveOthers:guard});
+}
+test('Director rotation, imagery, weather, literal fallback and preservation',()=>{
+ const sheet={kind:'reunion',scale:'town',guard:{},energy:'lively',imagery:[]};
+ assert.equal(choosePiece(sheet),null);assert.equal(choosePiece(sheet,{rotation:1}),'bon');
+ for(const weather of ['snow','rain'])assert.equal(choosePiece({...sheet,imagery:['dance']},{weather}),null);
+ assert.equal(choosePiece({...sheet,kind:'lantern',energy:'gentle'},{rotation:1}),'sky');
+ assert.equal(choosePiece({...sheet,imagery:['river']},{rotation:1}),'shadow');
+ for(const text of ['42','a walking mountain','let a dragon eat the moon'])assert.equal(choosePiece(sheet,{fallback:true,text}),'shadow');
+ assert(plainGreeting('Hello, little town.'));assert.equal(choosePiece(sheet,{fallback:true,text:'Hello, little town.'}),null);
+});
+for(const [id,kind] of [['sky_lanterns','sky'],['bon_dance','bon'],['rain','bloom'],['shadow_play','shadow']]){
+ test(kind+' has repeatable cues, a resumable clock, timely handoff, guarded and finite ownership',()=>{
+  const s=structuredClone(base),other=structuredClone(base),undo=captureControls(s);
+  for(const x of [s,other]){wish(x,id);tick(x,22);}
+  assert.equal(s.setPiece.kind,kind);assert.deepEqual(s.cueSheet,other.cueSheet);
+  const p=s.setPiece,items=p.slots;
+  if(kind==='sky')assert(items.length>=6&&items.length<=16);
+  if(kind==='bloom'){assert(items.length>=8&&items.length<=10);assert(items.every(h=>opening(p,h,p.start+3)===1));}
+  for(let j=1;j<items.length;j++)assert(Math.abs(items[j].size-items[j-1].size)>=.08*Math.max(items[j].size,items[j-1].size));
+  if(kind==='bon')assert(p.drummer&&p.dancers.length&&p.dancers.length<=20);
+  if(kind==='shadow')assert(p.cells.length>=1&&p.cells.length<=3);
+  const resumed=restore(serialize(s),nav);tick(resumed,50);tick(s,50);assert.deepEqual(resumed.setPiece,s.setPiece);assert.deepEqual(resumed.actors,s.actors);
+  resumed.paused=true;const paused=serialize(resumed);tick(resumed,4);assert.equal(serialize(resumed),paused);
+  restoreControls(resumed,undo);assert(!resumed.setPiece);
+  tick(s,88);assert(!inputBusy(s));wish(s,kind==='shadow'?'rain':'shadow_play');assert.equal(s.retiringPiece.id,p.id);tick(s,40);assert(!s.retiringPiece);assert.notEqual(s.setPiece?.id,p.id);
+  tick(other,Math.ceil((durations[kind]+1)*20));assert(!other.setPiece);
+  const guarded=structuredClone(base);wish(guarded,id,true);tick(guarded,30);assert(!guarded.setPiece);
+ });
+}
+
+test('Stage resources dispose on retire and manual camera takeover lasts for the play',async()=>{
+ const {display}=await import('../../../work/runtime-cp56/k2b-display.mjs');
+ const ctx=display(nav),s=structuredClone(base);wish(s,'shadow_play');tick(s,60);
+ ctx.life.frame(s,.05);assert(Math.abs(ctx.camera.zoom-1.45)<.001);
+ const r=ctx.life.stage.live.get(s.setPiece.id);
+ const released=new Set();for(const obj of r.resources)obj.addEventListener('dispose',()=>released.add(obj));
+ ctx.controls.dispatchEvent({type:'start'});ctx.camera.zoom=1.17;tick(s,50);ctx.life.frame(s,.05);assert.equal(ctx.camera.zoom,1.17);
+ tick(s,220);ctx.life.frame(s,.05);assert.equal(ctx.life.stage.live.size,0);assert.equal(released.size,r.resources.size);assert.equal(r.root.parent,null);assert.equal(ctx.camera.zoom,1.17);
+});

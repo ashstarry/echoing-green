@@ -1,0 +1,4 @@
+import {spawn} from 'node:child_process';
+const bin=process.argv[2],profile=process.cwd()+'/chromium';
+const p=spawn(bin,['--headless=new','--disable-background-networking','--disable-sync','--disable-component-update','--disable-domain-reliability','--host-resolver-rules=MAP * ~NOTFOUND','--no-first-run','--no-default-browser-check','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--disable-breakpad','--disable-crash-reporter','--remote-debugging-pipe','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe','pipe','pipe'],env:{PATH:process.env.PATH,HOME:profile,TMPDIR:profile}});
+p.stdio[3].on('error',()=>{});p.stdio[3].write(JSON.stringify({id:1,method:'Browser.getVersion'})+'\0');p.stdio[4].on('data',d=>{console.log(d.toString());p.kill()});p.stderr.pipe(process.stderr);const timer=setTimeout(()=>p.kill(),5000);p.on('exit',(a,b)=>{console.log({code:a,signal:b});clearTimeout(timer)});
