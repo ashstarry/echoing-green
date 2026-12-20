@@ -33,10 +33,15 @@ export function createEnsembleView(parts,entities,activities){
      const shift=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(m.lean||0,m.twist||0,m.sway,'YXZ'));shift.setPosition(m.weightShift,m.dip,0);
      for(const o of entities.get(id)?.children||[]){
       if(!o.name.endsWith('/body')&&!['head','arm_left','arm_right'].some(k=>parts.get(id+'/anim_'+k)===o))continue;
-      remember(o);if(o.matrixAutoUpdate)o.applyMatrix4(shift);else{o.matrix.premultiply(shift);o.matrixWorldNeedsUpdate=true;}
+      remember(o);
+      // CP71: the head rides on the neck but stays level and keeps facing the way they walk; it takes the body's
+      // movement, not its tilt and twist.
+      if(o.matrixAutoUpdate&&parts.get(id+'/anim_head')===o)o.position.applyMatrix4(shift);
+      else if(o.matrixAutoUpdate)o.applyMatrix4(shift);else{o.matrix.premultiply(shift);o.matrixWorldNeedsUpdate=true;}
      }
     }
-    for(const [name,x,y,z,dx,dy] of [['head',-(m.lean||0)*.45,m.gaze-(m.twist||0),-m.sway*(m.walking?.8:0),0,0],['torso',m.lean||0,m.twist||0,m.sway,m.weightShift,m.dip],['arm_left',m.armSwing,0,0,0,0],['arm_right',-m.armSwing,0,0,0,0]]){
+    const stacked=parts.has(id+'/anim_torso');
+    for(const [name,x,y,z,dx,dy] of [['head',stacked?-(m.lean||0)*.45:0,stacked?m.gaze-(m.twist||0):m.gaze,stacked?-m.sway*(m.walking?.8:0):0,0,0],['torso',m.lean||0,m.twist||0,m.sway,m.weightShift,m.dip],['arm_left',m.armSwing,0,0,0,0],['arm_right',-m.armSwing,0,0,0,0]]){
      const joint=parts.get(id+'/anim_'+name);
      if(!joint||!(x||y||z||dx||dy))continue;
      remember(joint);offset.setFromEuler(angles.set(x,y,z));

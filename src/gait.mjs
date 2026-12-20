@@ -16,13 +16,11 @@ export function walkStyle(id,scale=1){
  return styles.get(id);
 }
 export function walkPose(a,phase,weight){
- const st=walkStyle(a.id,a.scale),w=clip(weight),speed=a.actualSpeed||0,scale=a.scale||1;
+ const st=walkStyle(a.id,a.scale),w=clip(weight),scale=a.scale||1;
  // the body is highest over the standing leg, lowest when both feet are down
  const bob=-.019*Math.cos(2*phase)*st.bob*scale*w,left=Math.sin(phase);
- const push=clip((speed-(a.easedSpeed??speed))*1.6,-.09,.09);
- let turn=0;
- const want=Number.isFinite(a.steerYaw)?a.steerYaw:a.waypointYaw;
- if(Number.isFinite(want)&&a.path?.length)turn=clip(Math.atan2(Math.sin(want-a.yaw),Math.cos(want-a.yaw)),-.7,.7);
- return {bob,shift:-.019*left*st.sway*scale*w,roll:(.028*left*st.sway-.10*turn*clip(speed))*w,twist:.14*left*st.twist*w,
-  lean:(st.lean+.045*clip(speed)+push)*w,head:turn*.75*w,arms:st.arms};
+ // CP71: no forward lean and no turning of the head while walking. The lean followed the measured speed, which
+ // flickers whenever a walker gives way, so the head nodded with it; the turn aimed at a heading that was only kept
+ // up to date inside a crowd, so the head stayed cocked to one side for whole walks.
+ return {bob,shift:-.019*left*st.sway*scale*w,roll:.028*left*st.sway*w,twist:.14*left*st.twist*w,lean:0,head:0,arms:st.arms};
 }
