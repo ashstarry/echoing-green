@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {legPose,ease} from './motion.mjs';
+import {legPose,ease,walkDrop,walkPhase} from './motion.mjs';
 import {makeArmSolver} from './arm-ik.mjs';
 import {FIREWORK_FOCUS,EVENT_GAZE_PITCH} from './event-design.mjs';
 const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0),Z=new THREE.Vector3(0,0,-1),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -23,7 +23,7 @@ export function createEventTravelView({entities,parts,sockets,seated={},support}
    if(!g.active){looks.delete(id);if(rig)for(const side of ['left','right'])for(const key of ['hip','knee','ankle'])rotate(id,'event_'+key+'_'+side,0);continue;}
    const scale=sock.scale[2],stand=rig?ease(g.stand):1,home=sock.origin,homeYaw=sock.yaw,transition=['prepare','sit'].includes(g.phase),ground=['ground_out','ground_home','hold'].includes(g.phase),p=g.p.slice(),weight=transition?0:g.gaitWeight||0;
    if(transition&&rig){p[0]=home[0]+Math.sin(homeYaw)*.235*scale*stand;p[1]=home[1]-Math.cos(homeYaw)*.235*scale*stand;p[2]=home[2];}
-   if(rig||!ground){const rise=(rig?.standingRise||0)*scale*stand,drop=g.authorFeet?0:.026*scale*weight,world=new THREE.Vector3(p[0],p[2]+rise-drop,-p[1]);root.parent?.updateWorldMatrix(true,false);if(root.parent)root.parent.worldToLocal(world);root.position.copy(world);root.quaternion.copy(origins.get(id).q).premultiply(new THREE.Quaternion().setFromAxisAngle(Y,g.yaw-sock.yaw));root.updateWorldMatrix(true,true);
+   if(rig||!ground){const rise=(rig?.standingRise||0)*scale*stand,drop=g.authorFeet?0:walkDrop(walkPhase(g.walked||0,scale),weight)*scale,world=new THREE.Vector3(p[0],p[2]+rise-drop,-p[1]);root.parent?.updateWorldMatrix(true,false);if(root.parent)root.parent.worldToLocal(world);root.position.copy(world);root.quaternion.copy(origins.get(id).q).premultiply(new THREE.Quaternion().setFromAxisAngle(Y,g.yaw-sock.yaw));root.updateWorldMatrix(true,true);
     for(const side of ['left','right']){
      if(!rig&&transition&&!g.authorFeet){for(const key of ['leg','knee','ankle'])rotate(id,'anim_'+key+'_'+side,0);continue;}
      let target;const stepped=()=>{const gait=legPose(g.walked,scale,side,weight),sx=side==='left'?-.1:.1,localY=transition&&rig?-.235*(1-stand):-.01+gait.footY,cs=Math.cos(g.yaw),sn=Math.sin(g.yaw),wx=p[0]+(cs*sx-sn*localY)*scale,wy=p[1]+(sn*sx+cs*localY)*scale,expected=p[2]+.02*scale;let floor=expected;for(const dx of[-.065,.065])for(const dy of[-.14,.075])floor=Math.max(floor,floorAt(wx+(cs*dx-sn*dy)*scale,wy+(sn*dx+cs*dy)*scale,expected));return new THREE.Vector3(wx,floor+(rig?.ankle?rig.ankle-.02:.09)*scale+.014+gait.lift*scale,-wy);};

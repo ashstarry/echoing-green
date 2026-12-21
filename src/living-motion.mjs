@@ -29,7 +29,8 @@ export function advanceStride(a,dt){
   a.stepDistance=travelled+lead*.56*(a.scale||1);
  }
  const delta = Math.max(0,travelled-last);
- const pace = Math.max(.78,Math.min(1.15,.65+.41*(a.actualSpeed || 0)));
+ // CP72b: a longer, slower step (adults stepped ~150 times a minute; a relaxed walk is nearer 110-130).
+ const pace = Math.max(.80,Math.min(1.08,.80+.48*(a.actualSpeed || 0)/Math.max(.01,a.scale||1)));
  a.stepStride = stride + (pace-stride)*(1-Math.exp(-dt*9));
  a.stepDistance += delta / ((stride+a.stepStride)*.5);
  a.stepAnchor = travelled;
@@ -58,10 +59,12 @@ export function advanceMotion(s,spaces,dt=.05){
   if(!moving&&a.wasMoving)a.stoppedAt=s.time;
   a.wasMoving=moving;
   if(!a.path.length&&!moving&&s.time-a.lookAtTime>.45)a.motionGoal=null;
+  // CP72b: a glance plays out in full (about 1.8 s, eased in and out) and the next one waits a while, so heads never flick.
+  if(a.glance&&s.time-a.glance.at<7)continue;
   if(!moving||protectedNow(s,a.id)){delete a.glance;continue;}
   const close=s.actors.find(b=>a!==b&&b.actualSpeed>.018&&Math.hypot(b.p[0]-a.p[0],b.p[1]-a.p[1])<1.2);
   if(!close)delete a.glance;
-  else if(close.id!==a.glance?.id)a.glance={id:close.id,at:s.time};
+  else a.glance={id:close.id,at:s.time,bearing:Math.atan2(close.p[1]-a.p[1],close.p[0]-a.p[0])};
  }
 }
 export function motionPose(s,id,spaces){
@@ -83,8 +86,12 @@ export function motionPose(s,id,spaces){
  let gaze=idle?.29*(idleGaze*2-1):0;
  const lead=s.cueSheet?.id===s.sceneEvent?.id&&s.cueSheet?.cast.find(c=>c.role==='lead'&&s.actors.some(b=>b.id===c.id&&b.actualSpeed>.018&&Math.hypot(p[0]-b.p[0],p[1]-b.p[1])<2));
  const other=s.actors.find(b=>b.id===(lead?.id||(s.time-a?.glance?.at<1?a.glance.id:null)));
- // CP72: no glancing at passers-by while walking; the head keeps facing the way they go.
  if(other&&!walking)gaze=clampYaw(Math.atan2(other.p[1]-p[1],other.p[0]-p[0])+Math.PI/2-(a?.yaw||0));
+ // CP72b: while walking, a passer-by ahead may get one calm look: the head eases toward them and back over ~1.8 s.
+ // The look's direction is fixed when it starts (it no longer chases a moving target) and is at most ~14°.
+ const gl=walking&&!lead&&a?.glance&&Number.isFinite(a.glance.bearing)&&s.time-a.glance.at<1.6?a.glance:null;
+ if(gl){const rel=Math.atan2(Math.sin(gl.bearing+Math.PI/2-a.yaw),Math.cos(gl.bearing+Math.PI/2-a.yaw));
+  if(Math.abs(rel)<1.4){const t=s.time-gl.at,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};gaze=Math.max(-.24,Math.min(.24,rel*.5))*sm(t/.45)*(1-sm((t-.95)/.65));}}
  if(pre)gaze=clampYaw(a.waypointYaw-a.yaw)*Math.sin(Math.PI*age/.25);
  const stepPhase=(a?.stepDistance??a?.walked??0)*2*Math.PI/(.56*(a?.scale||1));
  const strideWeight=Math.min(1,a?.gaitWeight||0);
@@ -97,7 +104,7 @@ export function motionPose(s,id,spaces){
  return {pre,holdStep:a?.holdStep||false,walking,idle,bodyYaw,headAt:a?.lookAtTime??null,stepAt:a?.firstStepAt??null,gaze,
   weightShift:idle?.014*Math.sin(2*Math.PI*(s.time/(3+2*phase)+phase)):gait?gait.shift:0,
   twist:gait?.twist||0,lean:gait?.lean||0,
-  dip:pre&&age>=.13?-.03*Math.sin(Math.PI*(age-.13)/.12):gait?gait.bob:0,
-  sway:gait?gait.roll:settle<.4?.045*Math.exp(-9*settle)*Math.sin(16*settle):0,
-  armSwing:walking&&!a.interactionLock?.115*strideWeight*Math.sin(stepPhase)*(gait?.arms||1):0};
+  dip:pre?-.006*Math.sin(Math.PI*Math.min(1,age/.25)):gait?gait.bob:0,
+  sway:gait?gait.roll:settle<.4?.012*Math.exp(-10*settle)*Math.sin(12*settle):0,
+  armSwing:0};
 }

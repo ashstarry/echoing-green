@@ -1,5 +1,5 @@
 import {readStreet,crossingCost} from './street-manners.mjs';
-import {separation as foxSeparation} from './fox-behavior.mjs';
+import {foxBlocksStep} from './fox-behavior.mjs';
 import {headGap} from './head-scale.mjs';
 import {nearby} from './nav-nearby.mjs';
 import {ringStep} from './bon-ring.mjs';
@@ -12,6 +12,7 @@ import {makeRoom} from './event-travel.mjs';
 import {groupPlaces} from './group-layout.mjs';
 import {pathTo,navigationGraph} from './navigation.mjs';
 import {moverBlocks} from './motion.mjs';
+import {MUSIC_FOCUS} from './music-circle.mjs';
 import {FIREWORK_FOCUS} from './event-design.mjs';
 import {LANTERN_STATIONS,carriedLampAt,carriedLampDistance,holdsStationLamp,lampBlocks,lampCrowding,lampIntrusion,lampOnHook,lampPoseIntrusion,lampTender} from './lantern-scene.mjs';
 const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -100,7 +101,10 @@ const moverClear=p=>Object.entries(s.movers).every(([id,m])=>{const clip=nav.act
   if(cue&&!e.queue?.[a.id]&&(['shadow','sea'].includes(s.setPiece?.kind)||!partnerPosition(s,a.id))){const f=cue.look||s.cueSheet.scene.focus;a.lookTarget=[f.x,f.y,target[2]+a.scale];s.residents[a.id].lookTarget=a.lookTarget;}
   if(e?.queue?.[a.id])a.workstation=e.queue[a.id].vendor;
   if(a.interactionLock&&a.interactionTask!=='stroll'&&a.interactionStand?.length===3&&a.interactionStand.every(Number.isFinite)&&D(a.p,a.interactionStand)<.4){a.path=[];a.target=null;a.mode='idle';a.actualSpeed=0;a.speed=0;a.crowdV=[0,0];a.gaitWeight+=(0-a.gaitWeight)*Math.min(1,dt*10);turn(s,a,a.lookTarget,dt);continue;}
-  if(!foxMeetingActive(s,a)&&e?.kind==='music'&&e.slots?.[a.id]!==undefined&&(e.musicStanding?.[a.id]||D(a.p,target)<.28)){e.musicStanding??={};e.musicStanding[a.id]??=a.p.slice();const n=nodeAt(nav,e.musicStanding[a.id])??goal;e.slots[a.id]=n;a.node=n;a.reservation=n;a.path=[];a.target=null;a.mode='idle';a.actualSpeed=0;a.speed=0;a.crowdV=[0,0];a.gaitWeight+=(0-a.gaitWeight)*Math.min(1,dt*10);turn(s,a,a.lookTarget,dt);continue;}
+  // A child already beside the guitarist need not circle the entire tree
+  // against the incoming fox to reach a more distant audience mark.
+  if(!foxMeetingActive(s,a)&&e?.kind==='music'&&e.slots?.[a.id]!==undefined&&
+    (e.musicStanding?.[a.id]||D(a.p,target)<.28||D(a.p,MUSIC_FOCUS)<1.35&&nodeAt(nav,a.p)!==undefined)){e.musicStanding??={};e.musicStanding[a.id]??=a.p.slice();const n=nodeAt(nav,e.musicStanding[a.id])??goal;e.slots[a.id]=n;a.node=n;a.reservation=n;a.path=[];a.target=null;a.mode='idle';a.actualSpeed=0;a.speed=0;a.crowdV=[0,0];a.gaitWeight+=(0-a.gaitWeight)*Math.min(1,dt*10);turn(s,a,a.lookTarget,dt);continue;}
 
   if(D(a.p,target)<.035){if(a.courtesyDestination!==undefined&&a.courtesyArrivedAt===null)a.courtesyArrivedAt=s.time;if(a.crowdArrivedGoal!==goal){s.stats.completed++;a.crowdArrivedGoal=goal;}a.crowdV=[0,0];a.p[0]=target[0];a.p[1]=target[1];a.p[2]+=clamp(target[2]-.02*a.scale+.006-a.p[2],-dt*.5,dt*.5);a.node=goal;a.path=[];a.target=null;a.mode='idle';a.actualSpeed=0;a.speed=0;a.gaitWeight+=(0-a.gaitWeight)*Math.min(1,dt*10);turn(s,a,a.lookTarget,dt);continue;}
   a.crowd??={goal:null,route:[],at:0,blocked:0,replan:0};const c=a.crowd;
@@ -176,18 +180,14 @@ const moverClear=p=>Object.entries(s.movers).every(([id,m])=>{const clip=nav.act
     !holdsStationLamp(s,a.id)&&(!s.setPiece||s.setPiece.kind==='bloom')&&e.kind!=='music'&&!home;
   const baseSpeed=cruise*(careful?readStreet(s,a,people,yaw,cruise,D(a.p,target),dt):1);
   const pass=careful&&a.socialPass?.until>s.time?a.socialPass:null;
-  const mindFox=a.interactionLock&&(e?.kind==='spring'||holdsStationLamp(s,a.id));
+  // A fox can have moved into the walker's wider berth since the last
+  // step. Keep a hard body gap even when both positions are in that berth.
+  const fox=s.movers['animal.garden_fox'];
   let best=null;
   for(const offset of [0,.30,-.30,.60,-.60,.95,-.95,1.3,-1.3,Math.PI/2,-Math.PI/2])for(const factor of [1,.55]){
    if(c.passUntil>s.time&&Math.abs(offset)>.2&&Math.sign(offset)!==c.passSide)continue;
    const theta=yaw+offset,alignment=Math.max(.08,Math.cos(theta+Math.PI/2-a.steerYaw)),velocity=[Math.cos(theta)*baseSpeed*factor*alignment,Math.sin(theta)*baseSpeed*factor*alignment],p=[a.p[0]+velocity[0]*dt,a.p[1]+velocity[1]*dt,a.p[2]],probeTime=Math.min(.22,D(a.p,next)/baseSpeed),probe=[a.p[0]+velocity[0]*probeTime,a.p[1]+velocity[1]*probeTime,a.p[2]],n=nodeAt(nav,p),nn=nodeAt(nav,probe);if(!ringStep(s.setPiece,a.id,a.p,p)||!theatreStep(s.setPiece?.theatre,a.p,p)||n===undefined||nn===undefined||graph.components[n]!==graph.components[a.node]||Math.abs(nav.nodes[n][2]-a.p[2])>.17||(!moverClear(p)&&moverClear(a.p)))continue;
-   if(mindFox){
-    const fox=s.movers['animal.garden_fox'];
-    if(fox&&D(fox.p,p)<1.25){
-     const after=foxSeparation(fox.p,fox.yaw,p);
-     if(after<.415&&after<foxSeparation(fox.p,fox.yaw,a.p)-1e-6)continue;
-    }
-   }
+   if(foxBlocksStep(fox,a.p,p,.415))continue;
    let collision=false,near=0;for(const b of people){const gap=headGap(nav,a.id,b.id,.23*(a.scale+b.scale)+.015),now=D(a.p,b.p),after=D(p,b.p),future=D(probe,[b.p[0]+(b.crowdV?.[0]||0)*.12,b.p[1]+(b.crowdV?.[1]||0)*.12]);if(after<gap&&after<now-.00001){collision=true;break;}near+=Math.max(0,.56-future)*.6;
     if(careful&&now<1.46)near+=crossingCost(a,b,b.p[0]-a.p[0],b.p[1]-a.p[1],velocity[0],velocity[1],gap);}
    // A lamp carrier's step is checked as made still facing the same way; the turn that follows is checked on its own

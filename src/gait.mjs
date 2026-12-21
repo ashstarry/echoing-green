@@ -22,5 +22,9 @@ export function walkPose(a,phase,weight){
  // CP71: no forward lean and no turning of the head while walking. The lean followed the measured speed, which
  // flickers whenever a walker gives way, so the head nodded with it; the turn aimed at a heading that was only kept
  // up to date inside a crowd, so the head stayed cocked to one side for whole walks.
- return {bob,shift:-.019*left*st.sway*scale*w,roll:.028*left*st.sway*w,twist:.14*left*st.twist*w,lean:0,head:0,arms:st.arms};
+ // CP72b: a calm walk. The upper body used to twist 8°, roll 1.6° and shift sideways with every step, which read as
+ // straining and carried the head from side to side; real relaxed walkers keep the chest and head quiet.
+// The hips now dip 0.014 as each heel lands (motion.mjs walkDrop); the chest rises 0.008 against it so the head rides
+ // about ±0.006, as a real walker's head does.
+ return {bob:.008*Math.cos(2*phase)*scale*w,shift:-.007*left*st.sway*scale*w,roll:.010*left*st.sway*w,twist:.055*left*st.twist*w,lean:0,head:0,arms:st.arms};
 }

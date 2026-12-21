@@ -80,5 +80,5 @@ export function passingPose(s,a){
  if(w<.001)return null;
  const side=p.side||1;
  return {weight:w,turn:w*Math.max(-.5,Math.min(.5,p.look||-side*.22)),
-  shoulder:side*w*(p.mode==='follow'?.075:.32),nod:w*Math.sin(Math.PI*clamp((s.time-p.since)/.73))*.18};
+  shoulder:side*w*(p.mode==='follow'?.04:.11),nod:w*Math.sin(Math.PI*clamp((s.time-p.since)/.73))*.18};
 }

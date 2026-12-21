@@ -11,11 +11,17 @@ import {CADENCE,varied} from './cadence.mjs';
 export const TAU=Math.PI*2;
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+// CP72b: how far the hips sit below standing height during a step (lowest as a heel lands, almost none mid-stance).
+// The phase is either foot's: cos(2*phase) is the same for both.
+export function walkDrop(phase,weight){return weight*(.015+.014*Math.cos(2*phase));}
+export function walkPhase(distance,scale,stride=1){return ((distance/(.56*scale*stride)*TAU)%TAU+TAU)%TAU;}
 export function legPose(distance,scale,side,weight,groundOffset=0,stride=1){
  const phase=((distance/(.56*scale*stride)*TAU+(side==='right'?Math.PI:0))%TAU+TAU)%TAU;
  const swing=phase>=Math.PI,u=swing?(phase-Math.PI)/Math.PI:phase/Math.PI;
  const footY=(swing?.14-.28*ease(u):-.14+.28*u)*weight*stride;
- const drop=.026*weight,lift=(swing?Math.sin(Math.PI*u)*.105:0)*weight;
+ // CP72b: a relaxed step. The foot used to lift 28% of the leg with a constant crouch, so the standing knee stayed bent
+ // 50° and the swinging knee folded 102°; now the lift is low and the body only dips a little as each heel lands.
+ const drop=walkDrop(phase,weight),lift=(swing?.036*Math.sin(Math.PI*u)**2:0)*weight;
  const dy=footY,dz=.11+drop+lift+groundOffset-.49,L1=.20,L2=.18,d2=dy*dy+dz*dz;
  const knee=Math.acos(clamp((d2-L1*L1-L2*L2)/(2*L1*L2),-1,1));
  const hip=Math.atan2(dy,-dz)-Math.atan2(L2*Math.sin(knee),L1+L2*Math.cos(knee));

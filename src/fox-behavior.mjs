@@ -1,3 +1,4 @@
+import {planRoam,foxIntrusion} from './fox-roaming.mjs';
 import {GARDEN_RETREAT} from './fox-path.mjs';
 import {screenGap} from './paper-theatre.mjs';
 import {inviteFoxNeighbor,settleFoxMeeting,foxAudience,canGreet} from './fox-rendezvous.mjs';
@@ -16,11 +17,64 @@ const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export function ensureFoxBehavior(s){return s.foxBehavior??={phase:'look',clock:0,duration:2.5,cycle:0,path:[],at:0,velocity:0,blocked:0,neighbor:null,command:null,seenControl:null,completedControl:null,completed:0,suspended:false,reacted:false};}
 const people=s=>s.actors.filter(a=>s.passengers?.[a.id]?.phase!=='riding'&&s.diners?.[a.id]?.phase!=='inside').map(a=>({id:a.id,p:s.eventGuests?.[a.id]?.active?s.eventGuests[a.id].p:s.localWalkers?.[a.id]?.root?.slice(0,3)||a.p,actor:a}));
 export function separation(p,yaw,q){const dx=q[0]-p[0],dy=q[1]-p[1],c=Math.cos(yaw),n=Math.sin(yaw),u=dx*c+dy*n,v=-dx*n+dy*c;return Math.hypot(u-clamp(u,-.70,.72),v);}
+// A person already within the round avoidance radius can gain distance
+// from the centre while stepping across the nose or tail.
+export function foxBlocksStep(fox,from,to,clearance=PERSON_CLEARANCE){
+ if(!fox||Math.abs(fox.p[2]-to[2])>=1||D(fox.p,to)>=1.25)return false;
+ const after=separation(fox.p,fox.yaw,to);
+ return after<clearance&&after<separation(fox.p,fox.yaw,from)-1e-6;
+}
 function settled(m,f,dt){f.velocity=0;m.speed=0;m.strideWeight+=(0-m.strideWeight)*Math.min(1,dt*7);m.intent=f.phase;}
 function pause(f,phase,seconds){f.phase=phase;f.clock=0;f.duration=seconds;f.path=[];f.route=null;f.velocity=0;}
 function bikeRouteBlocked(s,m,route){const bike=s.movers['bicycle.street_bicycle'];return !!bike&&route.poses.some((p,i)=>i%3===0&&foxBicycleGap(p.p,bike)<.56&&foxBicycleGap(p.p,bike)<foxBicycleGap(m.p,bike)-.01);}
+function startWalk(f,route,goalMode,neighbor=null){
+ Object.assign(f,{failedPlans:0,route,routeDistance:0,path:[],at:0,goalMode,neighbor,
+  phase:'walk',clock:0,velocity:0,blocked:0,reacted:false,greeted:false});
+ return true;
+}
 function beginWalk(s,data,m,f,goalMode,nav=null){
- f.obstruction=null;const ps=people(s),neighbors=goalMode==='greet'?ps.map(a=>a.id===f.invitedNeighbor&&f.meetingPoint&&D(m.p,f.meetingPoint)>1.4?{...a,p:f.meetingPoint}:a).filter(a=>canGreet(f,a.id)&&D(m.p,a.p)<(a.id===f.invitedNeighbor?15:8)&&((f.greetingTravel||0)>1.7||D(m.p,a.p)>1.7||a.id===f.invitedNeighbor)&&!a.actor.interactionLock&&Math.abs(a.p[2]-m.p[2])<.5&&!a.id.includes('vendor')).sort((a,b)=>(Math.abs(D(m.p,a.p)-3.0)-(a.id===f.invitedNeighbor?4:0)-(a.id.includes('child')?.3:0)+(s.residentActions?.[a.id]?.requested?2:0))-(Math.abs(D(m.p,b.p)-3.0)-(b.id===f.invitedNeighbor?4:0)-(b.id.includes('child')?.3:0)+(s.residentActions?.[b.id]?.requested?2:0))).slice(0,9):[null];
+ f.obstruction=null;
+ const ps=people(s);
+ if(goalMode==='explore'){
+  // Keep the first short outing in the garden, then open the same
+  // connected ground as a greeting. A restored failed plan also retries.
+  const outing=f.promenade||data.adjacency||f.failedPlans;
+  f.promenade=true;
+  if(outing){
+   const nearby=ps.filter(a=>Math.abs(a.p[2]-m.p[2])<1&&D(a.p,m.p)<5);
+   const bike=s.movers['bicycle.street_bicycle'],lamps=heldStationLamps(s);
+   // The round walking berth gives both ends space to swing. If it
+   // blocks every exit for several tries, check the actual oriented body
+   // instead. People, bicycle, lamps and support still gate every step.
+   const tight=f.failedPlans>=3;
+   const clear=route=>route.poses.every((q,i)=>{
+    const prev=route.poses[i-1]||m;
+    const depth=foxIntrusion(q);
+    if(depth>1e-6&&depth>foxIntrusion(prev)+1e-6)return false;
+    if(nearby.some(a=>!tight&&D(q.p,a.p)<1.12&&D(q.p,a.p)<D(prev.p,a.p)-1e-6||
+      separation(q.p,q.yaw,a.p)<PERSON_CLEARANCE&&separation(q.p,q.yaw,a.p)<separation(prev.p,prev.yaw,a.p)-1e-6))return false;
+    if(bike&&foxBicycleGap(q.p,bike)<.56&&foxBicycleGap(q.p,bike)<foxBicycleGap(prev.p,bike))return false;
+    if(lamps.some(b=>creatureLampGap(ID,q,b)<.46&&creatureLampGap(ID,q,b)<creatureLampGap(ID,prev,b)-1e-6))return false;
+    // A short unsupported gap can sit between the origin and even
+    // the first midpoint. Reject that start before retrying the same
+    // forward tangent, so a supported backstep can be selected.
+    if(i===1){
+     for(let j=1;j<8;j++){
+      const x=prev.p[0]+(q.p[0]-prev.p[0])*j/8,y=prev.p[1]+(q.p[1]-prev.p[1])*j/8;
+      if(foxFloor(data,[x,y])==null)return false;
+     }
+     return true;
+    }
+    return foxFloor(data,[(prev.p[0]+q.p[0])/2,(prev.p[1]+q.p[1])/2])!=null;
+   });
+   const route=planRoam(data,m,f,clear);
+   if(!route){f.failedPlans=(f.failedPlans||0)+1;f.goalMode=goalMode;pause(f,'look',.8);return false;}
+   if(tight)route.tight=true;
+   f.recentStops=[...(f.recentStops||[]),m.p.slice()].slice(-6);
+   return startWalk(f,route,goalMode);
+  }
+ }
+ const neighbors=goalMode==='greet'?ps.map(a=>a.id===f.invitedNeighbor&&f.meetingPoint&&D(m.p,f.meetingPoint)>1.4?{...a,p:f.meetingPoint}:a).filter(a=>canGreet(f,a.id)&&D(m.p,a.p)<(a.id===f.invitedNeighbor?15:8)&&((f.greetingTravel||0)>1.7||D(m.p,a.p)>1.7||a.id===f.invitedNeighbor)&&!a.actor.interactionLock&&Math.abs(a.p[2]-m.p[2])<.5&&!a.id.includes('vendor')).sort((a,b)=>(Math.abs(D(m.p,a.p)-3.0)-(a.id===f.invitedNeighbor?4:0)-(a.id.includes('child')?.3:0)+(s.residentActions?.[a.id]?.requested?2:0))-(Math.abs(D(m.p,b.p)-3.0)-(b.id===f.invitedNeighbor?4:0)-(b.id.includes('child')?.3:0)+(s.residentActions?.[b.id]?.requested?2:0))).slice(0,9):[null];
  if(goalMode==='greet'&&(f.greetingTravel||0)>=1.7&&D(m.p,f.greetingOrigin||m.p)>=1.2){const close=ps.filter(a=>canGreet(f,a.id)&&D(m.p,a.p)>.50&&D(m.p,a.p)<=1.16&&Math.abs(a.p[2]-m.p[2])<.5&&!a.id.includes('vendor')&&!a.actor.interactionLock&&Math.abs(delta(m.yaw,Math.atan2(a.p[1]-m.p[1],a.p[0]-m.p[0])+Math.PI))<1.85).sort((a,b)=>D(a.p,m.p)-D(b.p,m.p))[0];if(close){pause(f,'greet',5.2);f.neighbor=close.id;f.reacted=false;f.greeted=false;return true;}}
  const leaf=goalMode==='leaf'?s.craftWorld?.leaves.find(p=>!p.collected&&D(p.center,m.p)<3.5):null,goals=goalMode==='aside'?[GARDEN_RETREAT,...data.nodes]:data.nodes;
  let chosen=null,neighbor=null;
@@ -74,7 +128,8 @@ function beginWalk(s,data,m,f,goalMode,nav=null){
   }
  }
  if(!chosen){if(goalMode==='greet'&&nav&&!s.objectControls?.[ID]?.preserveOthers&&s.time>(f.roomAt||0)){makeRoom(s,nav,{id:ID,p:m.p,interactionLock:true},m.p);f.roomAt=s.time+1;}f.failedPlans=(f.failedPlans||0)+1;pause(f,'look',goalMode==='greet'?.35:varied([2,4],ID,f.cycle));f.goalMode=goalMode;return false;}
- f.failedPlans=0;if(chosen.reverse){f.lastBackAt=s.time;if(goalMode==='greet')f.greetingBacksteps=(f.greetingBacksteps||0)+1;}f.route=chosen;f.routeDistance=0;f.path=[];f.at=0;f.goalMode=goalMode;f.neighbor=neighbor?.id||f.invitedNeighbor||null;f.phase='walk';f.clock=0;f.velocity=0;f.blocked=0;f.reacted=false;f.greeted=false;return true;
+ if(chosen.reverse){f.lastBackAt=s.time;if(goalMode==='greet')f.greetingBacksteps=(f.greetingBacksteps||0)+1;}
+ return startWalk(f,chosen,goalMode,neighbor?.id||f.invitedNeighbor||null);
 }
 // Walk a short supported curve away from an occupied dance disc. The usual
 // fox movement pass still tests bodies and the bicycle at every actual step.
@@ -181,7 +236,18 @@ export function advanceFox(s,data,dt,requestGesture=()=>{},{clearing=false,nav=n
  if(!c||f.completedControl===key){const wet=rainingAt(s,m.p);if(wet&&!f.rainReacted){f.rainReacted=true;beginWalk(s,data,m,f,'shelter',nav);}if(!wet)f.rainReacted=false;const leaf=s.craftWorld?.leaves.find(p=>!p.collected&&D(p.center,m.p)<3.5&&f.lastLeaf!==p.id);if(!wet&&leaf&&f.phase!=='walk'){f.lastLeaf=leaf.id;beginWalk(s,data,m,f,'leaf',nav);}}
  // A fresh local wish owns the fox over an older ambient gathering.
  clearing=clearing&&!(c&&c.started>=(s.sceneEvent?.started??Infinity)&&f.completedControl!==key);
- if(clearing&&D(m.p,GARDEN_RETREAT)<.08){if(f.phase!=='look'||f.route)pause(f,'look',999);f.clock+=dt;settled(m,f,dt);f.wasClearing=true;return true;}if(!clearing&&f.wasClearing)pause(f,'look',2);if(clearing&&!f.wasClearing)beginWalk(s,data,m,f,'aside',nav);f.wasClearing=clearing;f.clock+=dt;
+ // Give the queue or audience time to assemble, then let the fox
+ // roam around the actual people instead of waiting for the entire show.
+ const gathering=s.sceneEvent;
+ if(clearing&&['market','festival'].includes(gathering?.kind)&&
+    gathering.phase!=='gather'&&s.time-gathering.started>=11)clearing=false;
+ if(clearing&&D(m.p,GARDEN_RETREAT)<.32){
+  if(f.phase!=='rest')pause(f,'rest',Math.max(0,(gathering?.until??s.time)-s.time));
+  f.clock+=dt;settled(m,f,dt);m.intent='watch';f.wasClearing=true;return true;
+ }
+ if(!clearing&&f.wasClearing){f.promenade=true;f.goalMode='explore';pause(f,'look',.6);}
+ if(clearing&&!f.wasClearing)beginWalk(s,data,m,f,'aside',nav);
+ f.wasClearing=clearing;f.clock+=dt;
  // An approaching lamp needs room for its pole as well as the bearer.
  // The fox steps aside while there is still room to turn, then watches.
  // A completed greeting or play request stays in the controls for
@@ -212,22 +278,35 @@ export function advanceFox(s,data,dt,requestGesture=()=>{},{clearing=false,nav=n
    f.wasClearing=false;
   }
  }
- if(f.phase==='walk'&&f.route){const route=f.route,left=route.length-f.routeDistance,pose=foxPathPose(route,f.routeDistance),top=route.reverse?(f.command==='greet'?.32:.18):f.goalMode==='greet'?.64:f.goalMode==='play'?.55:.40;const wanted=Math.min(route.maneuver==='paving'&&Math.abs(delta(m.yaw,pose.yaw))>1.0?Math.min(.30,top):top,Math.sqrt(Math.max(0,left)*.32),(f.command==='greet'?1.15:.85)/Math.max(.01,route.maneuver==='paving'?0:pose.curvature));f.velocity+=clamp(wanted-f.velocity,-dt*.65,dt*.65);const move=Math.min(left,f.velocity*dt),next=foxPathPose(route,f.routeDistance+move),ps=people(s);if(route.maneuver==='paving')next.yaw=m.yaw+clamp(delta(m.yaw,next.yaw),-dt*1.15*Math.min(1,move/dt/.06),dt*1.15*Math.min(1,move/dt/.06));
+ if(f.phase==='walk'&&f.route){const route=f.route,left=route.length-f.routeDistance,pose=foxPathPose(route,f.routeDistance),top=route.reverse?(f.command==='greet'?.32:.18):f.goalMode==='greet'?.64:f.goalMode==='play'||route.trot?.55:.40;const wanted=Math.min(route.maneuver==='paving'&&Math.abs(delta(m.yaw,pose.yaw))>1.0?Math.min(.30,top):top,Math.sqrt(Math.max(0,left)*.32),(f.command==='greet'?1.15:.85)/Math.max(.01,route.maneuver==='paving'?0:pose.curvature));f.velocity+=clamp(wanted-f.velocity,-dt*.65,dt*.65);const move=Math.min(left,f.velocity*dt),next=foxPathPose(route,f.routeDistance+move),ps=people(s);if(route.maneuver==='paving')next.yaw=m.yaw+clamp(delta(m.yaw,next.yaw),-dt*1.15*Math.min(1,move/dt/.06),dt*1.15*Math.min(1,move/dt/.06));
   const stage=s.setPiece?.theatre;
   if(stage&&screenGap(stage,next.p)<1.58&&screenGap(stage,next.p)<screenGap(stage,m.p)){
    settled(m,f,dt);m.intent='watch';return true;
   }
-  const blocked=ps.some(a=>Math.abs(a.p[2]-next.p[2])<1&&(route.maneuver==='paving'?D(next.p,a.p)<.53&&D(next.p,a.p)<D(m.p,a.p)-1e-6:separation(next.p,next.yaw,a.p)<PERSON_CLEARANCE&&separation(next.p,next.yaw,a.p)<separation(m.p,m.yaw,a.p)-1e-6))||Object.entries(s.movers).some(([id,b])=>id==='bicycle.street_bicycle'&&foxBicycleGap(next.p,b)<.56&&foxBicycleGap(next.p,b)<foxBicycleGap(m.p,b))
+  const intrusion=f.goalMode==='explore'||f.goalMode==='aside'?foxIntrusion(next):0;
+  const blocked=intrusion>1e-6&&intrusion>foxIntrusion(m)+1e-6||f.goalMode==='explore'&&(foxFloor(data,next.p)==null||
+   !route.tight&&ps.some(a=>Math.abs(a.p[2]-next.p[2])<1&&D(next.p,a.p)<1.10&&D(next.p,a.p)<D(m.p,a.p)-1e-6))||ps.some(a=>Math.abs(a.p[2]-next.p[2])<1&&(route.maneuver==='paving'?D(next.p,a.p)<.53&&D(next.p,a.p)<D(m.p,a.p)-1e-6:separation(next.p,next.yaw,a.p)<PERSON_CLEARANCE&&separation(next.p,next.yaw,a.p)<separation(m.p,m.yaw,a.p)-1e-6))||Object.entries(s.movers).some(([id,b])=>id==='bicycle.street_bicycle'&&foxBicycleGap(next.p,b)<.56&&foxBicycleGap(next.p,b)<foxBicycleGap(m.p,b))
    // (a lamp carried on its stick reaches out ahead of its carrier: the fox keeps clear of it too)
    ||heldStationLamps(s).some(b=>Math.abs(b.p[2]-next.p[2])<1&&creatureLampGap(ID,{...m,p:next.p,yaw:next.yaw},b)<.46&&creatureLampGap(ID,{...m,p:next.p,yaw:next.yaw},b)<creatureLampGap(ID,m,b)-1e-6);
-  if(blocked){f.blocked+=dt;if(f.command==='greet'&&f.blocked>.4)f.pavingNeeded=true;if(f.command==='greet'&&nav&&!c?.preserveOthers&&f.blocked>.25&&s.time>(f.roomAt||0)){makeRoom(s,nav,{id:ID,p:m.p,interactionLock:true},next.p);f.roomAt=s.time+1;}if(f.command==='greet'&&f.blocked>.4){const obstruction=ps.find(a=>separation(next.p,next.yaw,a.p)<.55);inviteFoxNeighbor(s,nav,obstruction?.id);} settled(m,f,dt);m.intent='yield';const neighbor=ps.filter(a=>canGreet(f,a.id)&&D(m.p,a.p)<1.18&&Math.abs(delta(m.yaw,Math.atan2(a.p[1]-m.p[1],a.p[0]-m.p[0])+Math.PI))<1.1&&!a.id.includes('vendor')&&!a.actor.interactionLock).sort((a,b)=>D(m.p,a.p)-D(m.p,b.p))[0];if(f.command==='greet'&&!route.reverse&&neighbor&&(f.greetingTravel||0)>1.7&&D(m.p,f.greetingOrigin||m.p)>1.2){f.neighbor=neighbor.id;pause(f,'greet',5.2);return true;}if(f.blocked>(f.command==='greet'?.65:3.5))pause(f,'look',f.command==='greet'?.35:varied([2,4],ID,f.cycle++));return true;}
-  f.blocked=0;f.routeDistance+=move;const reverseFeet=route.reverse||route.maneuver==='paving'&&((next.p[0]-m.p[0])*-Math.cos(m.yaw)+(next.p[1]-m.p[1])*-Math.sin(m.yaw))<0,footTravel=move+(['turn','paving'].includes(route.maneuver)?Math.abs(delta(m.yaw,next.yaw))*.24:0);m.p=next.p;m.yaw=next.yaw;m.distance+=footTravel*(reverseFeet?-1:1);if(f.command==='greet')f.greetingTravel=(f.greetingTravel||0)+move;m.speed=Math.min(1,footTravel/(dt*.52));m.intent=route.reverse?'step_back':['play','greet'].includes(f.goalMode)?'trot':'explore';m.strideWeight+=(Math.min(1,footTravel/dt/.25)-m.strideWeight)*Math.min(1,dt*6);
+  if(blocked){f.blocked+=dt;if(f.command==='greet'&&f.blocked>.4)f.pavingNeeded=true;if(f.command==='greet'&&nav&&!c?.preserveOthers&&f.blocked>.25&&s.time>(f.roomAt||0)){makeRoom(s,nav,{id:ID,p:m.p,interactionLock:true},next.p);f.roomAt=s.time+1;}if(f.command==='greet'&&f.blocked>.4){const obstruction=ps.find(a=>separation(next.p,next.yaw,a.p)<.55);inviteFoxNeighbor(s,nav,obstruction?.id);} settled(m,f,dt);m.intent='yield';const neighbor=ps.filter(a=>canGreet(f,a.id)&&D(m.p,a.p)<1.18&&Math.abs(delta(m.yaw,Math.atan2(a.p[1]-m.p[1],a.p[0]-m.p[0])+Math.PI))<1.1&&!a.id.includes('vendor')&&!a.actor.interactionLock).sort((a,b)=>D(m.p,a.p)-D(m.p,b.p))[0];if(f.command==='greet'&&!route.reverse&&neighbor&&(f.greetingTravel||0)>1.7&&D(m.p,f.greetingOrigin||m.p)>1.2){f.neighbor=neighbor.id;pause(f,'greet',5.2);return true;}if(f.goalMode==='explore'&&f.blocked>.85){pause(f,'look',.45);return true;}if(f.blocked>(f.command==='greet'?.65:3.5))pause(f,'look',f.command==='greet'?.35:varied([2,4],ID,f.cycle++));return true;}
+  f.blocked=0;f.routeDistance+=move;const reverseFeet=route.reverse||route.maneuver==='paving'&&((next.p[0]-m.p[0])*-Math.cos(m.yaw)+(next.p[1]-m.p[1])*-Math.sin(m.yaw))<0,footTravel=move+(['turn','paving'].includes(route.maneuver)?Math.abs(delta(m.yaw,next.yaw))*.24:0);m.p=next.p;m.yaw=next.yaw;m.distance+=footTravel*(reverseFeet?-1:1);if(f.command==='greet')f.greetingTravel=(f.greetingTravel||0)+move;m.speed=Math.min(1,footTravel/(dt*.52));m.intent=route.reverse?'step_back':route.trot||['play','greet'].includes(f.goalMode)?'trot':'explore';m.strideWeight+=(Math.min(1,footTravel/dt/.25)-m.strideWeight)*Math.min(1,dt*6);
   if(f.command==='greet'&&(f.greetingTravel||0)>=1.7&&D(m.p,f.greetingOrigin||m.p)>=1.2){const met=ps.filter(a=>canGreet(f,a.id)&&D(m.p,a.p)>.50&&D(m.p,a.p)<1.08&&Math.abs(a.p[2]-m.p[2])<.5&&!a.id.includes('vendor')&&!a.actor.interactionLock&&Math.abs(delta(m.yaw,Math.atan2(a.p[1]-m.p[1],a.p[0]-m.p[0])+Math.PI))<1.5).sort((a,b)=>D(m.p,a.p)-D(m.p,b.p))[0];if(met){f.neighbor=met.id;pause(f,'greet',5.2);f.reacted=false;f.greeted=false;return true;}}
-  if(left<.003||move>=left){const goal=f.goalMode,reverse=route.reverse,turning=route.maneuver==='turn';if(goal==='greet'&&!reverse&&!turning&&((f.greetingTravel||0)<1.7||D(m.p,f.greetingOrigin||m.p)<1.2)){pause(f,'look',.2);return true;}if(turning||route.maneuver==='stage'){pause(f,'look',.15);return true;}pause(f,reverse?'look':goal==='sea'?'rest':goal==='greet'?'greet':goal==='play'?'play':'sniff',reverse?(f.command==='greet'?.3:1.5):goal==='greet'?5.2:goal==='play'?4:varied([3,6],ID,f.cycle));}return true;}
+  if(left<.003||move>=left){const goal=f.goalMode,reverse=route.reverse,turning=route.maneuver==='turn';if(goal==='greet'&&!reverse&&!turning&&((f.greetingTravel||0)<1.7||D(m.p,f.greetingOrigin||m.p)<1.2)){pause(f,'look',.2);return true;}if(turning||route.maneuver==='stage'){pause(f,'look',.15);return true;}
+   if(goal==='explore'&&!reverse&&!c&&!s.sceneEvent){
+    // A passing hello never reserves a neighbour or completes a user wish.
+    const near=ps.find(a=>D(m.p,a.p)<1.38&&Math.abs(a.p[2]-m.p[2])<.5&&
+     Math.abs(delta(m.yaw,Math.atan2(a.p[1]-m.p[1],a.p[0]-m.p[0])+Math.PI))<1.05);
+    if(near){f.neighbor=near.id;pause(f,'greet',3.6);return true;}
+    if(f.cycle%7===0){pause(f,'play',2.6);return true;}
+   }
+   pause(f,reverse?'look':goal==='sea'?'rest':goal==='greet'?'greet':goal==='play'?'play':'sniff',reverse?(f.command==='greet'?.3:1.5):goal==='greet'?5.2:goal==='play'?4:goal==='explore'&&f.recentStops?.length?varied([1.6,3.4],ID,f.cycle):varied([3,6],ID,f.cycle));}return true;}
  settled(m,f,dt);
- if(f.phase==='greet'&&f.neighbor){const a=people(s).find(a=>a.id===f.neighbor);if(a&&D(m.p,a.p)>1.18&&!f.greeted){beginWalk(s,data,m,f,'greet',nav);return true;}if(a&&D(m.p,a.p)<=1.18){f.greeted=true;if(!f.reacted&&!c?.preserveOthers&&!a.actor.interactionLock&&!s.residentActions[a.id]?.requested){const r=s.residentActions[a.id];if(r?.action&&r.action!=='greet')r.cancelRemaining=.25;a.actor.path=[];a.actor.target=null;a.actor.reservation=null;a.actor.wait=5.8;a.actor.mode='idle';a.actor.actualSpeed=0;a.actor.speed=0;settleFoxMeeting(s,a);requestGesture(a.id,'greet');f.reacted=true;}}}
+ if(f.command==='greet'&&f.phase==='greet'&&f.neighbor){const a=people(s).find(a=>a.id===f.neighbor);if(a&&D(m.p,a.p)>1.18&&!f.greeted){beginWalk(s,data,m,f,'greet',nav);return true;}if(a&&D(m.p,a.p)<=1.18){f.greeted=true;if(!f.reacted&&!c?.preserveOthers&&!a.actor.interactionLock&&!s.residentActions[a.id]?.requested){const r=s.residentActions[a.id];if(r?.action&&r.action!=='greet')r.cancelRemaining=.25;a.actor.path=[];a.actor.target=null;a.actor.reservation=null;a.actor.wait=5.8;a.actor.mode='idle';a.actor.actualSpeed=0;a.actor.speed=0;settleFoxMeeting(s,a);requestGesture(a.id,'greet');f.reacted=true;}}}
  if(f.clock>=f.duration){if(f.phase==='bow'){beginWalk(s,data,m,f,'play',nav);return true;}if(f.command==='play'&&f.phase!=='play'){beginWalk(s,data,m,f,'play',nav);return true;}if(f.command==='greet'&&!f.greeted&&!f.immediateGreeting){beginWalk(s,data,m,f,'greet',nav);return true;}
   if(f.command&&['play','greet','stretch'].includes(f.command)&&f.completedControl!==f.seenControl){f.completedControl=f.seenControl;f.completed++;f.command=null;pause(f,'look',varied([2,4],ID,f.cycle));return true;}
+  if(!clearing&&f.goalMode==='explore'&&f.phase==='look'){
+   beginWalk(s,data,m,f,'explore',nav);return true;
+  }
   f.cycle++;if(f.cycle%5===1)pause(f,'groom',3.4);else if(f.cycle%5===3)pause(f,'stretch',2.8);else beginWalk(s,data,m,f,clearing?'aside':'explore',nav);}return true;
 }
 export function foxPose(s){
@@ -243,5 +322,7 @@ export function foxPose(s){
  front:stretch?.28*Math.sin(Math.PI*clamp(t/f.duration,0,1)):0,back:stretch?-.07*Math.sin(Math.PI*clamp(t/f.duration,0,1)):0,
  paw:(f.phase==='greet'?(1.06+.08*Math.sin(t*4.8))*Math.sin(Math.PI*clamp((t-.65)/3.9,0,1)):friendly?1.12*Math.pow(Math.max(0,Math.sin(t*3.4)),2):groom?.9:0)*soft,groom:Number(groom)*soft,lift:friendly?.025*Math.max(0,Math.sin(t*3.4))*soft:0};
 }
-export function validateFox(s,data){if(!s.foxBehavior)return;const f=s.foxBehavior;if(!['walk','look','sniff','rest','stretch','greet','play','bow','groom'].includes(f.phase)||![f.clock,f.duration,f.velocity,f.cycle,f.completed].every(Number.isFinite)||!Array.isArray(f.path)||f.path.some(i=>!Number.isInteger(i)||!data?.nodes[i])||f.command&&!modes.has(f.command))throw Error('Invalid fox behavior');if(f.route&&(!Number.isFinite(f.routeDistance)||!Number.isFinite(f.route.length)||f.route.poses.length>256||f.route.poses.length<2||f.route.poses.some(p=>!p.p.every(Number.isFinite)||!Number.isFinite(p.yaw)||!Number.isFinite(p.d))))throw Error('Invalid fox route');}
+export function validateFox(s,data){if(!s.foxBehavior)return;const f=s.foxBehavior;if(f.recentStops&&(!Array.isArray(f.recentStops)||f.recentStops.length>6||
+  f.recentStops.some(p=>!Array.isArray(p)||p.length!==3||!p.every(Number.isFinite))))throw Error('Invalid fox stops');
+ if(!['walk','look','sniff','rest','stretch','greet','play','bow','groom'].includes(f.phase)||![f.clock,f.duration,f.velocity,f.cycle,f.completed].every(Number.isFinite)||!Array.isArray(f.path)||f.path.some(i=>!Number.isInteger(i)||!data?.nodes[i])||f.command&&!modes.has(f.command))throw Error('Invalid fox behavior');if(f.route&&(!Number.isFinite(f.routeDistance)||!Number.isFinite(f.route.length)||f.route.poses.length>256||f.route.poses.length<2||f.route.poses.some(p=>!p.p.every(Number.isFinite)||!Number.isFinite(p.yaw)||!Number.isFinite(p.d))))throw Error('Invalid fox route');}
 export const FOX_PHASE_LABELS={walk:'沿花园空地走走',look:'抬头看看周围',sniff:'停下来认真闻一闻',rest:'安静歇一会',groom:'抬起前爪，低头舔一舔',stretch:'伸展前爪，舒展身体',greet:'朝附近居民摇尾打招呼',play:'停下摇尾，等邻居回应',bow:'压低前身，邀请一起玩'};

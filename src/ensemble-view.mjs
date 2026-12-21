@@ -32,16 +32,21 @@ export function createEnsembleView(parts,entities,activities){
     if(!parts.has(id+'/anim_torso')&&(m.dip||m.weightShift||m.sway||m.lean)){
      const shift=new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(m.lean||0,m.twist||0,m.sway,'YXZ'));shift.setPosition(m.weightShift,m.dip,0);
      for(const o of entities.get(id)?.children||[]){
-      if(!o.name.endsWith('/body')&&!['head','arm_left','arm_right'].some(k=>parts.get(id+'/anim_'+k)===o))continue;
+      // CP72b: the loader strips '/' from node names, so the coat is found by its batch key (it used to stay still while
+      // the shoulders and head swayed around it).
+      if(!(o.name.endsWith('/body')||o.userData?.batch_key===`entity/${id}/body`)&&!['head','arm_left','arm_right'].some(k=>parts.get(id+'/anim_'+k)===o))continue;
       remember(o);
       // CP71: the head rides on the neck but stays level and keeps facing the way they walk; it takes the body's
       // movement, not its tilt and twist.
-      if(o.matrixAutoUpdate&&parts.get(id+'/anim_head')===o)o.position.applyMatrix4(shift);
+      // CP72b: and not its sideways sway either: the head keeps a steady line and only bobs softly with the step.
+      if(o.matrixAutoUpdate&&parts.get(id+'/anim_head')===o)o.position.y+=(m.dip||0)*.8;
       else if(o.matrixAutoUpdate)o.applyMatrix4(shift);else{o.matrix.premultiply(shift);o.matrixWorldNeedsUpdate=true;}
      }
     }
     const stacked=parts.has(id+'/anim_torso');
-    for(const [name,x,y,z,dx,dy] of [['head',stacked?-(m.lean||0)*.45:0,stacked?m.gaze-(m.twist||0):m.gaze,stacked?-m.sway*(m.walking?.8:0):0,0,0],['torso',m.lean||0,m.twist||0,m.sway,m.weightShift,m.dip],['arm_left',m.armSwing,0,0,0,0],['arm_right',-m.armSwing,0,0,0,0]]){
+    const headJoint=stacked&&parts.get(id+'/anim_head'),hy=headJoint?headJoint.position.y:0;
+    // CP72b: on a figure whose head sits on the torso, cancel the torso's sideways shift and roll at the head.
+    for(const [name,x,y,z,dx,dy] of [['head',stacked?-(m.lean||0)*.45:0,stacked?m.gaze-(m.twist||0):m.gaze,stacked?-m.sway*(m.walking?1:0):0,stacked&&m.walking?-(m.weightShift||0)+hy*(m.sway||0):0,0],['torso',m.lean||0,m.twist||0,m.sway,m.weightShift,m.dip],['arm_left',m.armSwing,0,0,0,0],['arm_right',-m.armSwing,0,0,0,0]]){
      const joint=parts.get(id+'/anim_'+name);
      if(!joint||!(x||y||z||dx||dy))continue;
      remember(joint);offset.setFromEuler(angles.set(x,y,z));
@@ -65,7 +70,8 @@ export function createEnsembleView(parts,entities,activities){
    const pass=m&&passingPose(s,a);
    if(pass&&!s.localWalkers?.[id]?.clip&&!s.residentActions[id]?.requested){
     // CP72: passing someone no longer turns or nods the head (it read as the neck swinging while walking).
-    bend('torso',.06*pass.weight,pass.shoulder,-pass.shoulder*.24);
+    // CP72b: a small shoulder turn (it was up to 18°), and the head stays facing the way they walk.
+    bend('torso',.012*pass.weight,pass.shoulder,-pass.shoulder*.08);if(parts.has(id+'/anim_torso'))bend('head',0,-pass.shoulder,pass.shoulder*.08);
    }
    if(reply&&existing?.mood!=='bow'){
     w=reply.weight*(reply.walking?.79:1)*(pass?.weight>.5?.73:1);
