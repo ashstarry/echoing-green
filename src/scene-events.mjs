@@ -162,8 +162,10 @@ export function advanceSceneEvent(s,nav,dt,emit){
    else if(['market','supper'].includes(e.kind))emit('摊前排起了小队，热食一份份递到客人手里。');
   }
  }else if(e.phase==='active'&&s.time>=e.until){
-  // CP72: the fox still trotting to the guitarist gets a few more seconds to sit down and listen before the tune ends.
-  const fox=e.kind==='music'&&s.musicCircle?.eventId===e.id&&s.musicCircle.phase==='approach'&&(e.foxGrace??0)<6;
+  // Share the existing approach grace with a child walking around the fox.
+  // A timed side performance still owns its original closing cue.
+  const fox=e.kind==='music'&&s.musicCircle?.eventId===e.id&&!s.inputSession?.accent&&(e.foxGrace??0)<6&&
+   (s.musicCircle.phase==='approach'||s.musicCircle.sharedLane&&MUSIC_CHILDREN.some(id=>e.slots[id]!=null&&!e.musicStanding?.[id]));
   if(fox){e.foxGrace=(e.foxGrace??0)+dt;e.until=s.time+dt;}else closeEvent(s,e,emit);
  }
  else if(e.phase==='closing'&&s.time>=e.until){if(!e.next?.wish&&e.next&&e.kind==='festival'&&s.festivalUntil>s.time){e.until=s.festivalUntil;return;}if(e.next){if(e.kind==='festival')s.festivalUntil=s.time;startEvent(s,e.next,emit);return;}finishSky(s);s.weather=e.weatherLocked?e.sheetWeather:'clear';s.lastWeather=s.weather;s.occasion='ordinary';s.lastOccasion='ordinary';s.afterRainUntil=0;e.slots={};e.phase='release';e.phaseAt=s.time;e.until=s.time+13;e.returnSlots={};clearPulse(s);s.planRevision++;
