@@ -1,0 +1,46 @@
+/* UI6b: the way down into the music box. Loaded with box-way.mjs on first use (not part of the first load).
+   .k2-box is the box's front wall below the console: fixed just under the page, it travels up with the town and the
+   console (transform only, box-way.mjs). Inside: the walnut wall (the console board's own render as a fallback, then the
+   room's front strip mirrored outward), the room stage (the modeller's layers in their own 2x pixel space, scaled),
+   the room tint on the outside surfaces, and the doors in their own scaled layer above that tint. */
+.k2-box{position:fixed;z-index:4;left:0;right:0;top:100%;height:60vh;overflow:hidden;display:none;pointer-events:none;contain:strict;will-change:transform;
+ background:var(--k2-board-image) center top/auto 1500px repeat-x,var(--k2-walnut)}
+.k2-box.is-shown{display:block}
+.k2-box__wall{position:absolute;inset:0}
+.k2-box__margin{position:absolute;left:0;top:0;width:100%;height:100%}
+.k2-box__stage,.k2-box__doorstage{position:absolute;left:0;top:0;width:2880px;height:1500px;transform-origin:0 0}
+.k2-box__stage{isolation:isolate;visibility:hidden}
+.k2-box__stage.is-shell{visibility:visible}
+/* until every layer of the room has decoded, only the shell (front frame) shows; the interior is never half drawn
+   (the doors stay shut meanwhile) */
+.k2-box__stage>*{position:absolute;visibility:hidden}
+.k2-box__stage.is-ready>*,.k2-box__stage.is-shell>canvas:last-of-type{visibility:visible}
+.k2-box__doorstage{visibility:hidden}
+.k2-box__doorstage.is-ready{visibility:visible}
+.k2-room__layer{display:block}
+.k2-room__glow{mix-blend-mode:plus-lighter;opacity:0}
+.k2-room__glow>canvas{display:block;width:100%;height:100%}
+.k2-room__granny{transform-origin:50% 96%}
+.k2-room__granny-in{position:absolute;inset:0;transform-origin:50% 96%}
+.k2-room__granny-in>canvas{position:absolute;inset:0;width:100%;height:100%}
+.k2-room__granny-head{opacity:0;clip-path:inset(0 0 63.5% 0);transform-origin:50% 36%}
+.k2-room__comb{position:absolute;inset:0;mix-blend-mode:plus-lighter;pointer-events:none}
+.k2-room__tooth{position:absolute;opacity:0;border-radius:50%;background:radial-gradient(50% 50% at 50% 30%,#fff4d0 0,#ffd27ee0 22%,#ffb44a70 52%,#ffb44a00 100%)}
+.k2-room__glint{mix-blend-mode:plus-lighter;opacity:0;border-radius:50%;background:radial-gradient(closest-side,#fff8e2 0,#ffe3a0aa 22%,#ffcf7a33 55%,#ffcf7a00 100%)}
+.k2-room__dip{left:0;top:0;width:2880px;height:1500px;background:#0b0503;opacity:.6}
+/* the room's tint on the outside surfaces only (front frame, the wall beyond): the console's own sky tint (ledge.css) */
+.k2-box__tint{position:absolute;inset:0;pointer-events:none;background-color:var(--k2-room);mix-blend-mode:multiply;transition:background-color var(--k2-sky-ease,1.5s)}
+/* the console's foot meets the wall: a soft contact shade just under its lower edge (the console is one board laid
+   on the box's front, a little proud of it) */
+.k2-box__seam{position:absolute;left:0;right:0;top:0;height:14px;pointer-events:none;background:linear-gradient(180deg,#0c050399,#0c050300)}
+/* the doors: leaves turning on their hinges in 3D (perspective set per page size by box-room layout()) */
+.k2-box__doors{position:absolute;inset:0;transform-style:preserve-3d}
+.k2-door{position:absolute;transform-style:preserve-3d;will-change:transform}
+.k2-door>canvas{position:absolute;left:0;top:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.k2-door__back{transform:rotateY(180deg);filter:brightness(.86) sepia(.3) saturate(1.15)}
+.k2-door__shade{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.k2-door>canvas.k2-door__edge{backface-visibility:visible;-webkit-backface-visibility:visible;filter:brightness(.85)}
+/* the strip of town left on top: a click there goes back up */
+.k2-box-strip{position:fixed;z-index:6;left:0;right:0;top:0;height:10vh;padding:0;border:0;background:none;cursor:n-resize;display:none;-webkit-tap-highlight-color:transparent}
+.k2-box-strip.is-on{display:block}
+.k2-box-strip:focus-visible{outline:2px solid #e2b866;outline-offset:-4px}
