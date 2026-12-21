@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+ <!-- A five-point star punched through the washi tape: the dark walnut shows through, the upper cut edge throws
+      a tiny inner shadow and the lower cut edge of the paper catches a little light. -->
+ <defs>
+  <linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0503"/><stop offset=".55" stop-color="#2a130b"/><stop offset="1" stop-color="#4a2415"/></linearGradient>
+  <clipPath id="c"><path d="M12 1.6 14.7 8.9 22.5 9.2 16.4 14 18.5 21.6 12 17.3 5.5 21.6 7.6 14 1.5 9.2 9.3 8.9Z"/></clipPath>
+ </defs>
+ <path d="M12 2.4 14.7 9.7 22.5 10 16.4 14.8 18.5 22.4 12 18.1 5.5 22.4 7.6 14.8 1.5 10 9.3 9.7Z" fill="#fff6e2" fill-opacity=".55"/>
+ <path d="M12 1.6 14.7 8.9 22.5 9.2 16.4 14 18.5 21.6 12 17.3 5.5 21.6 7.6 14 1.5 9.2 9.3 8.9Z" fill="url(#d)"/>
+ <g clip-path="url(#c)"><path d="M12 -.2 14.7 7.1 22.5 7.4 16.4 12.2 18.5 19.8 12 15.5 5.5 19.8 7.6 12.2 1.5 7.4 9.3 7.1Z" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="2.4"/></g>
+</svg>
