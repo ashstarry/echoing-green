@@ -74,7 +74,8 @@ function standTurnLook(s,a,look){
  return [a.p[0]+Math.sin(y),a.p[1]-Math.cos(y),look[2]];
 }
 function turn(s,a,target,dt,rate){if(!target)return;target=standTurnLook(s,a,target);const want=yawTo(a,target);walkHeading(a,want,dt);steer(s,a,want,dt,rate);}
-function clearSegment(nav,from,to,blocked){const a=nav.nodes[from],b=nav.nodes[to],n=Math.ceil(D(a,b)/(.5*nav.step)),graph=navigationGraph(nav);let prior=from;for(let j=1;j<=n;j++){const p=[a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n],id=nodeAt(nav,p);if(id===undefined||blocked.has(id)||id!==prior&&!graph.edges[prior].includes(id))return false;prior=id;}return true;}
+// CP72: sampled as finely as the walking test (lineClear) so a short cut never clips the corner of a blocked cell.
+function clearSegment(nav,from,to,blocked){const a=nav.nodes[from],b=nav.nodes[to],n=Math.ceil(D(a,b)/(.22*nav.step)),graph=navigationGraph(nav);let prior=from;for(let j=1;j<=n;j++){const p=[a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n],id=nodeAt(nav,p);if(id===undefined||blocked.has(id)||id!==prior&&!graph.edges[prior].includes(id))return false;prior=id;}return true;}
 function smoothRoute(nav,path,blocked){if(path.length<3)return path;const route=[path[0]];let i=0;while(i<path.length-1){let j=Math.min(path.length-1,i+14);while(j>i+1&&!clearSegment(nav,path[i],path[j],blocked))j--;route.push(path[j]);i=j;}return route;}
 // Someone who could not find a step for a while (c.lampStuck seconds, at most 4) keeps only the hard lamp limits: a carrier
 // may pass people (and they it) at touching distance, never closer, and never deeper into the fixed scene.
@@ -86,7 +87,9 @@ export function advanceGroupCrowd(s,nav,dt){
  lampNav=nav;
  for(const a of s.actors)if(a.courtesyDestination!==undefined&&(a.foxGreetingFor?!foxMeetingActive(s,a):((['festival','market','supper','reunion','quiet'].includes(s.sceneEvent?.kind)&&['gather','active'].includes(s.sceneEvent.phase))||s.time>=a.courtesyExpires||a.courtesyArrivedAt!==null&&s.time-a.courtesyArrivedAt>.65))){delete a.courtesyDestination;delete a.foxGreetingFor;delete a.foxGreetingUntil;delete a.courtesyExpires;delete a.courtesyArrivedAt;a.detouring=false;a.reservation=null;a.path=[];a.target=null;a.taskRevision=-1;a.wait=.3;}
  const crowd=s.actors.filter(a=>a.mobile&&a.groupDrivenTick!==s.tick&&targetOf(s,a)!==undefined),graph=navigationGraph(nav);
- const moverClear=p=>Object.entries(s.movers).every(([id,m])=>!['ride','creature_walk'].includes(nav.activities.clips[id].motion)||!moverBlocks(p,m,nav.activities.clips[id],.24));
+ // CP72: a bicycle that has stopped to let people pass is passed by them (they keep clear of the bicycle itself). The
+// walker used to wait for the bicycle's wider berth while the bicycle waited for the walker, and both stood for good.
+const moverClear=p=>Object.entries(s.movers).every(([id,m])=>{const clip=nav.activities.clips[id];if(!['ride','creature_walk'].includes(clip.motion))return true;const yielding=clip.motion==='ride'&&m.blocked&&(m.speed||0)<.05&&(m.wait||0)>1;return !moverBlocks(p,m,clip,yielding?0:.24);});
  // Plan against actual bodies and static terrain. A nearby free point is never substituted for a queue position.
  for(const a of crowd){if(a.steerTick!==s.tick-1||!Number.isFinite(a.steerYaw))a.steerYaw=a.yaw;a.steerTick=s.tick;const goal=targetOf(s,a),target=nav.nodes[goal],g=s.eventGuests?.[a.id],e=s.sceneEvent;const home=a.guestReturnNode!==undefined;if(e?.kind==='music'&&a.crowd)a.crowd.waitFor=[];a.groupDrivenTick=s.tick;a.segment=0;a.reservation=goal;a.responseDestination=goal;a.localActionUntil=0;a.manualActivity=null;a.wait=0;a.task=foxMeetingActive(s,a)?'inspect':a.musicErrandNode!==undefined?'browse':a.interactionLock?(a.interactionTask||'inspect'):a.localRainTarget!==undefined?'shelter':home?'stroll':e?.kind==='music'?'listen':e?.kind==='quiet'?'rest':e?.kind==='festival'?'fireworks':['reunion','lantern'].includes(e?.kind)?'chat':'browse';a.lookTarget=foxMeetingActive(s,a)?[s.movers['animal.garden_fox'].p[0],s.movers['animal.garden_fox'].p[1],s.movers['animal.garden_fox'].p[2]+.45]:a.musicErrandNode!==undefined?[a.p[0],a.p[1]+1,1.4]:a.interactionLock?a.interactionLook:home?target:e?.kind==='music'?[-2.47,-1.58278,1.25]:e?.kind==='quiet'?(a.p[0]>1.8?[7.7,-1.040846673,0.7]:[-0.3,-0.5,1.4]):e?.kind==='festival'?FIREWORK_FOCUS:e?.kind==='reunion'?(partnerPosition(s,a.id)||[-0.27,-0.54,1.3]):e?.queue?.[a.id]?nav.activities.spaces.residents[e.queue[a.id].vendor].position:[-0.27,-0.54,1.3];s.residents[a.id].activity=a.task;s.residents[a.id].lookTarget=a.lookTarget;
   const cue=e?.directed&&s.cueSheet?.id===e.id&&['gather','active'].includes(e.phase)&&!home&&!a.interactionLock?s.cueSheet.cast.find(c=>c.id===a.id&&c.node===goal):null;
@@ -128,8 +131,15 @@ export function advanceGroupCrowd(s,nav,dt){
    // The neighbour may have a permanent post (gardener, vendor). If there is
    // a real errand, route around that occupied space instead of waiting for
    // somebody who has no reason to leave. Respect seated spectators and queue slots.
-   const reroute=unchanged&&(a.interactionLock||home||a.courtesyDestination!==undefined)&&
-     s.time-(c.waitBegan??s.time)>1.35&&D(a.p,target)>.42;
+   // CP72: anyone else goes round too once the person in the way has not moved for a while (they used to wait for
+    // good behind a neighbour who was simply standing at their own place).
+    const waited=s.time-(c.waitBegan??s.time);
+    // Only when the map has a real way past them (in a one-person-wide passage he keeps waiting calmly instead).
+    const wayRound=list=>{if(c.wayRoundAt!==undefined&&s.time-c.wayRoundAt<1)return c.wayRound;const from=nodeAt(nav,a.p),avoid=new Set();
+     for(const w of list)nearby(nav,w.p,.5,n=>avoid.add(n));avoid.delete(from);avoid.delete(goal);
+     const r=from===undefined?[]:pathTo(nav,from,goal,avoid);let len=0;for(let i=1;i<r.length;i++)len+=D(nav.nodes[r[i-1]],nav.nodes[r[i]]);
+     c.wayRoundAt=s.time;c.wayRound=r.length>1&&len<Math.max(1.2,2.5*D(a.p,target));return c.wayRound;};
+    const reroute=unchanged&&((a.interactionLock||home||a.courtesyDestination!==undefined)&&waited>1.35||waited>2.6&&wayRound(c.waitFor))&&D(a.p,target)>.42;
    if(reroute)c.detourUntil=s.time+3.5;
    if(unchanged&&!reroute){if((home||a.interactionLock)&&s.time>=(c.courtesyAt||0)){const obstruction=c.waitFor.map(w=>s.actors.find(b=>b.id===w.id)).filter(Boolean).sort((x,y)=>D(x.p,a.p)-D(y.p,a.p))[0];makeRoom(s,nav,a,obstruction?.p||target);c.courtesyAt=s.time+1;}settle(false);turn(s,a,a.lookTarget,dt);continue;}c.waitFor=[];c.route=[];c.direction=null;c.passUntil=0;c.watchAt=s.time;c.watchP=a.p.slice();c.watchDistance=a.walked;c.goalProgressAt=s.time;c.bestRemaining=D(a.p,target);}
   if(e?.kind!=='music'&&s.time-(c.goalProgressAt||0)>2){const partner=s.craftWorld?.jobs.find(j=>j.actor===a.id&&j.status==='running')?.context.partner;const blockers=s.actors.filter(b=>b!==a&&b.id!==partner&&Math.abs(b.p[2]-a.p[2])<1&&D(b.p,a.p)<(a.interactionLock||e?.kind==='music'?.23*(a.scale+b.scale)+.07:.86)&&(!b.mobile||!b.path.length||a.id>b.id));if(blockers.length){c.waitFor=blockers.map(b=>({id:b.id,p:b.p.slice()}));c.waitGoal=goal;c.waitBegan=s.time;settle();continue;}}

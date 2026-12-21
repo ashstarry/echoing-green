@@ -15,18 +15,22 @@ export function createEventTravelView({entities,parts,sockets,seated={},support}
  function solveFoot(id,side,root,target,rig){const local=root.worldToLocal(target.clone()),sx=side==='left'?-.1:.1,dx=local.x-sx,dy=-local.z+(rig?0:.01),dz=local.y-(rig?.hip||.49),roll=-Math.atan2(dx,-dz),zz=-Math.hypot(dx,dz),L1=rig?.upper||.20,L2=rig?.lower||.18,knee=Math.acos(clamp((dy*dy+zz*zz-L1*L1-L2*L2)/(2*L1*L2),-1,1)),hip=Math.atan2(dy,-zz)-Math.atan2(L2*Math.sin(knee),L1+L2*Math.cos(knee)),prefix=rig?'event_':'anim_';
   rotate(id,prefix+(rig?'hip':'leg')+'_'+side,roll,Z);parts.get(id+'/'+prefix+(rig?'hip':'leg')+'_'+side)?.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(X,hip+(rig?Math.PI/2:0)));rotate(id,prefix+'knee_'+side,knee-(rig?Math.PI/2:0));rotate(id,prefix+'ankle_'+side,-hip-knee);parts.get(id+'/'+prefix+'ankle_'+side)?.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(Z,-roll));if(rig)rotate(id,'tap_foot_'+side,0);
  }
+ const looks=new Map();
  return{frame(s){
   if(umbrellaRest){umbrella.position.copy(umbrellaRest.p);umbrella.scale.copy(umbrellaRest.s);}
   for(const[id,g]of Object.entries(s.eventGuests||{})){
    const root=entities.get(id),sock=sockets[id],rig=seated[id];if(!root||!sock)continue;
-   if(!g.active){if(rig)for(const side of ['left','right'])for(const key of ['hip','knee','ankle'])rotate(id,'event_'+key+'_'+side,0);continue;}
+   if(!g.active){looks.delete(id);if(rig)for(const side of ['left','right'])for(const key of ['hip','knee','ankle'])rotate(id,'event_'+key+'_'+side,0);continue;}
    const scale=sock.scale[2],stand=rig?ease(g.stand):1,home=sock.origin,homeYaw=sock.yaw,transition=['prepare','sit'].includes(g.phase),ground=['ground_out','ground_home','hold'].includes(g.phase),p=g.p.slice(),weight=transition?0:g.gaitWeight||0;
    if(transition&&rig){p[0]=home[0]+Math.sin(homeYaw)*.235*scale*stand;p[1]=home[1]-Math.cos(homeYaw)*.235*scale*stand;p[2]=home[2];}
    if(rig||!ground){const rise=(rig?.standingRise||0)*scale*stand,drop=g.authorFeet?0:.026*scale*weight,world=new THREE.Vector3(p[0],p[2]+rise-drop,-p[1]);root.parent?.updateWorldMatrix(true,false);if(root.parent)root.parent.worldToLocal(world);root.position.copy(world);root.quaternion.copy(origins.get(id).q).premultiply(new THREE.Quaternion().setFromAxisAngle(Y,g.yaw-sock.yaw));root.updateWorldMatrix(true,true);
     for(const side of ['left','right']){
      if(!rig&&transition&&!g.authorFeet){for(const key of ['leg','knee','ankle'])rotate(id,'anim_'+key+'_'+side,0);continue;}
-     let target;if(g.authorFeet){const f=g.authorFeet[side].slice();if(g.blocked>.2)f[2]+=(floorAt(f[0],f[1],p[2]+.02*scale)+.02*scale-f[2])*Math.min(1,(g.blocked-.2)*5);target=new THREE.Vector3(f[0],f[2]+(rig?.ankle?rig.ankle-.02:.09)*scale,-f[1]);}
-     else{const gait=legPose(g.walked,scale,side,weight),sx=side==='left'?-.1:.1,localY=transition&&rig?-.235*(1-stand):-.01+gait.footY,cs=Math.cos(g.yaw),sn=Math.sin(g.yaw),wx=p[0]+(cs*sx-sn*localY)*scale,wy=p[1]+(sn*sx+cs*localY)*scale,expected=p[2]+.02*scale;let floor=expected;for(const dx of[-.065,.065])for(const dy of[-.14,.075])floor=Math.max(floor,floorAt(wx+(cs*dx-sn*dy)*scale,wy+(sn*dx+cs*dy)*scale,expected));target=new THREE.Vector3(wx,floor+(rig?.ankle?rig.ankle-.02:.09)*scale+.014+gait.lift*scale,-wy);}
+     let target;const stepped=()=>{const gait=legPose(g.walked,scale,side,weight),sx=side==='left'?-.1:.1,localY=transition&&rig?-.235*(1-stand):-.01+gait.footY,cs=Math.cos(g.yaw),sn=Math.sin(g.yaw),wx=p[0]+(cs*sx-sn*localY)*scale,wy=p[1]+(sn*sx+cs*localY)*scale,expected=p[2]+.02*scale;let floor=expected;for(const dx of[-.065,.065])for(const dy of[-.14,.075])floor=Math.max(floor,floorAt(wx+(cs*dx-sn*dy)*scale,wy+(sn*dx+cs*dy)*scale,expected));return new THREE.Vector3(wx,floor+(rig?.ankle?rig.ankle-.02:.09)*scale+.014+gait.lift*scale,-wy);};
+     if(g.authorFeet){const f=g.authorFeet[side].slice();if(g.blocked>.2)f[2]+=(floorAt(f[0],f[1],p[2]+.02*scale)+.02*scale-f[2])*Math.min(1,(g.blocked-.2)*5);target=new THREE.Vector3(f[0],f[2]+(rig?.ankle?rig.ankle-.02:.09)*scale,-f[1]);
+      // CP72: joining a walk part-way (after turning round), the feet ease from standing into the stride.
+      const k=g.joinedAt!=null?ease((s.time-g.joinedAt)/.4):1;if(k<1)target=stepped().lerp(target,k);}
+     else target=stepped();
      solveFoot(id,side,root,target,rig);
     }
    }
@@ -34,7 +38,10 @@ export function createEventTravelView({entities,parts,sockets,seated={},support}
    // Compact the closed parasol around the real hand grip while it is carried.
    if(id==='resident.water_companion'&&umbrellaRest){rotate(id,'anim_arm_right',0);rotate(id,'anim_elbow_right',0);root.updateWorldMatrix(true,true);const grip=handWorld(id,'right'),factor=.55+.45*(s.residentActions[id].umbrella||0);umbrella.scale.y=umbrellaRest.s.y*factor;umbrella.updateWorldMatrix(true,true);const shifted=umbrella.localToWorld(umbrellaRest.grip.clone()),world=umbrella.getWorldPosition(new THREE.Vector3()).add(grip.sub(shifted));umbrella.parent.worldToLocal(world);umbrella.position.copy(world);}
    if(id==='resident.quiet_reader'&&book){const w=transition?stand:1;solveArm(id,'left',[-.08,.64,.30],w);root.updateWorldMatrix(true,true);const target=root.localToWorld(new THREE.Vector3(-.10,.69,.38));book.parent.updateWorldMatrix(true,false);book.position.lerp(book.parent.worldToLocal(target),w);const orientation=root.getWorldQuaternion(new THREE.Quaternion()).multiply(bookRel);book.quaternion.copy(book.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(orientation));}
-   const watching=g.phase==='hold'&&s.sceneEvent?.kind==='festival',head=parts.get(id+'/anim_head'),b=bases.get(id+'/anim_head');if(head&&b){const target=watching?FIREWORK_FOCUS:[-1,3.958281338,1.6],desired=Math.atan2(target[1]-p[1],target[0]-p[0])+Math.PI/2-g.yaw;head.quaternion.copy(b).multiply(new THREE.Quaternion().setFromAxisAngle(Y,clamp(Math.atan2(Math.sin(desired),Math.cos(desired)),-.3,.3))).multiply(new THREE.Quaternion().setFromAxisAngle(X,watching?EVENT_GAZE_PITCH:0));}
+   const watching=g.phase==='hold'&&s.sceneEvent?.kind==='festival',head=parts.get(id+'/anim_head'),b=bases.get(id+'/anim_head');if(head&&b){const target=watching?FIREWORK_FOCUS:[-1,3.958281338,1.6],desired=Math.atan2(target[1]-p[1],target[0]-p[0])+Math.PI/2-g.yaw;
+    // CP72: only someone standing at the event looks toward it; on the way there and back the head faces forward, and the look eases over.
+    const want=g.phase==='hold'?clamp(Math.atan2(Math.sin(desired),Math.cos(desired)),-.3,.3):0,L=looks.get(id)||{yaw:want,t:s.time},step=Math.max(0,Math.min(.25,s.time-L.t))*1.5;L.yaw+=clamp(want-L.yaw,-step,step);L.t=s.time;looks.set(id,L);
+    head.quaternion.copy(b).multiply(new THREE.Quaternion().setFromAxisAngle(Y,L.yaw)).multiply(new THREE.Quaternion().setFromAxisAngle(X,watching?EVENT_GAZE_PITCH:0));}
    root.updateWorldMatrix(true,true);
   }
  },floorAt};

@@ -64,12 +64,13 @@ export function createEnsembleView(parts,entities,activities){
    }
    const pass=m&&passingPose(s,a);
    if(pass&&!s.localWalkers?.[id]?.clip&&!s.residentActions[id]?.requested){
-    bend('head',pass.nod,pass.turn*.5);
+    // CP72: passing someone no longer turns or nods the head (it read as the neck swinging while walking).
     bend('torso',.06*pass.weight,pass.shoulder,-pass.shoulder*.24);
    }
    if(reply&&existing?.mood!=='bow'){
     w=reply.weight*(reply.walking?.79:1)*(pass?.weight>.5?.73:1);
-    playReply(reply,bend,arm);
+    // CP72: answering while walking keeps the head facing forward (it may still tip up or down).
+    playReply(reply,reply.walking||(a?.actualSpeed||0)>.18?(key,x,y,z)=>key==='head'?bend(key,x,0,0):bend(key,x,y,z):bend,arm);
     if(['fan','signalTrain'].includes(reply.action)&&parts.has(id+'/anim_elbow_right')){
      fans.push({id,side:reply.side?'left':'right',open:reply.weight,flag:reply.action==='signalTrain'});
     }

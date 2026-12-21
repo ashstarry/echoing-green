@@ -1,4 +1,5 @@
 import {protectedNow} from './ensemble.mjs';
+import {gardenerFor} from './gardener-view.mjs';
 
 // Keep the simulation, ground contacts and hands carrying things authoritative.
 // At the end of a pose the next clip sometimes has a different neutral pose.
@@ -21,6 +22,8 @@ export function createJointSettling(parts) {
     }
   }
   function frame(s,dt){
+    // The gardener's tending routine poses him last, after every other view has had its say.
+    gardenerFor(parts)?.frame(s);
     const reset=last===null || s.time<last || s.time-last>.22;
     const delta=reset?0:Math.max(0,s.time-last);
     last=s.time;

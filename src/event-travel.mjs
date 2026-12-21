@@ -1,4 +1,5 @@
 import {bowHolding} from './ensemble.mjs';
+import {facingAt,startFacing,turnFirst} from './turn-first.mjs';
 import {moverBlocks} from './motion.mjs';
 import {pathTo,navigationGraph} from './navigation.mjs';
 import {FIREWORK_FOCUS} from './event-design.mjs';
@@ -50,7 +51,7 @@ function departureReady(s,c){const other=c.departAfter?s.eventGuests[c.departAft
 function followEntry(s,g,c,dt,direction,nav){
  const frames=direction>0?c.outFrames:c.backFrames;if(!frames?.length)throw Error('活动脚步轨迹尚未准备好');
  if(g.motionDirection!==direction){g.motionDirection=direction;g.entryClock=null;g.authorFeet=null;}
- if(g.entryClock===null){const first=frames[0].root;if(dist(g.p,first)>.014||Math.abs(g.p[2]-first[2])>.015){toward(s,g,first,dt,.65,nav);return false;}g.yaw=turn(g.yaw,first[3],dt*2.6);if(Math.abs(Math.atan2(Math.sin(g.yaw-first[3]),Math.cos(g.yaw-first[3])))>.03)return false;g.entryClock=0;}
+ if(g.entryClock===null){const join=Math.min(frames.length-1,g.entryJoin||0),first=frames[join].root;if(dist(g.p,first)>.014||Math.abs(g.p[2]-first[2])>.015){toward(s,g,first,dt,.65,nav);return false;}const face=join?facingAt(frames,frames[join].time,first[3]):startFacing(frames);g.yaw=turn(g.yaw,face,dt*2.6);if(Math.abs(Math.atan2(Math.sin(g.yaw-face),Math.cos(g.yaw-face)))>.03)return false;g.entryClock=frames[join].time;if(join>0)g.joinedAt=s.time;else delete g.joinedAt;delete g.entryJoin;}
  // A returning guest takes a slightly brisker authored walk after the standing farewell.
  const strideTime=direction<0&&g.bowedAtEvent===g.eventId?dt*1.15:dt;
  const time=g.retracingEntry?Math.max(0,g.entryClock-dt):Math.min(frames.at(-1).time,direction>0&&c.departGateTime!==undefined&&!departureReady(s,c)?Math.min(c.departGateTime,g.entryClock+dt):g.entryClock+strideTime);let lo=0,hi=frames.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(frames[mid].time<time)lo=mid+1;else hi=mid;}const b=frames[lo],a=frames[Math.max(0,lo-1)],u=b.time===a.time?0:(time-a.time)/(b.time-a.time),p=a.root.slice(0,3).map((x,k)=>x+(b.root[k]-x)*u);
@@ -59,7 +60,15 @@ function followEntry(s,g,c,dt,direction,nav){
  if(a.poseHeight!==undefined||b.poseHeight!==undefined){
   const from=a.poseHeight??a.root[2],to=b.poseHeight??b.root[2];p[2]=from+(to-from)*u;
  }
- const travel=dist(g.p,p);g.blocked=0;g.walked+=travel;g.gaitWeight+=(Number(travel>.001)-g.gaitWeight)*Math.min(1,dt*8);g.p=p;g.yaw=a.root[3]+Math.atan2(Math.sin(b.root[3]-a.root[3]),Math.cos(b.root[3]-a.root[3]))*u;g.authorFeet=Object.fromEntries(['left','right'].map(side=>[side,a.feet[side].map((x,k)=>x+(b.feet[side][k]-x)*u)]));g.entryClock=time;g.progress=Math.round((direction>0?time/frames.at(-1).time:1-time/frames.at(-1).time)*(c.entry.length-1));return g.retracingEntry?time===0:time>=frames.at(-1).time;
+ const travel=dist(g.p,p);g.blocked=0;g.walked+=travel;g.gaitWeight+=(Number(travel>.001)-g.gaitWeight)*Math.min(1,dt*8);g.p=p;g.yaw=facingAt(frames,time,a.root[3]+Math.atan2(Math.sin(b.root[3]-a.root[3]),Math.cos(b.root[3]-a.root[3]))*u);if(!g.retracingEntry&&time<=(turnFirst(frames)?.time??-1))g.joinedAt=s.time;g.authorFeet=Object.fromEntries(['left','right'].map(side=>[side,a.feet[side].map((x,k)=>x+(b.feet[side][k]-x)*u)]));g.entryClock=time;g.progress=Math.round((direction>0?time/frames.at(-1).time:1-time/frames.at(-1).time)*(c.entry.length-1));return g.retracingEntry?time===0:time>=frames.at(-1).time;
+}
+// CP72: someone who has to go back part-way down their walk (the show closed, or the narrow approach is taken) turns
+// round where they stand and walks home facing the way they go, joining the walk-home clip at the nearest step. The
+// walk used to be played backwards, so they went back up the stairs in reverse.
+function turnHome(g,c){
+ const frames=c.backFrames;let best=0,score=Infinity;
+ for(let i=0;i<frames.length;i++){const r=frames[i].root,d=Math.hypot(r[0]-g.p[0],r[1]-g.p[1])+Math.abs(r[2]-g.p[2])*2;if(d<score){score=d;best=i;}}
+ g.entryJoin=best;g.phase='entry_home';g.finishThenReturn=false;g.blocked=0;g.authorFeet=null;delete g.retracingEntry;
 }
 export function advanceEventTravel(s,nav,dt){
  ensureEventTravel(s,nav);const e=s.sceneEvent;let order=0;
@@ -87,7 +96,7 @@ export function advanceEventTravel(s,nav,dt){
   }
   if(!desired&&['entry_out','ground_out','hold'].includes(g.phase)){
    if(g.phase!=='entry_out'&&c.returnAfter&&s.eventGuests[c.returnAfter]?.active){if(g.phase==='hold'){if(!actor.path.length){actor.wait=Math.max(actor.wait,.4);actor.reservation=actor.node;g.gaitWeight=0;}continue;}actor.guestStageNode=g.destination;}else 
-   if(g.phase==='entry_out'){g.finishThenReturn=true;}else{g.phase='ground_home';actor.guestReturnNode=c.portal;actor.taskRevision=-1;actor.reservation=null;actor.path=[];actor.wait=.1;}
+   if(g.phase==='entry_out'){if(g.entryClock==null||c.outFrames.at(-1).time-g.entryClock>1.2)turnHome(g,c);else g.finishThenReturn=true;}else{g.phase='ground_home';actor.guestReturnNode=c.portal;actor.taskRevision=-1;actor.reservation=null;actor.path=[];actor.wait=.1;}
   }else if(desired&&['entry_home','ground_home'].includes(g.phase)){
    if(g.phase==='entry_home'){g.finishThenReturn=false;}else{g.phase='ground_out';g.path=[];delete actor.guestReturnNode;actor.taskRevision=-1;actor.path=[];actor.wait=.1;}
   }
@@ -96,8 +105,11 @@ export function advanceEventTravel(s,nav,dt){
   if(g.phase==='entry_out'){
    // Two guests can meet on the same narrow approach after their show closes.
    // Retrace the travelled part of the clip from its current clock to go home.
-   if(!desired&&g.finishThenReturn&&g.blocked>2&&g.entryClock>0)g.retracingEntry=true;
-   if(followEntry(s,g,c,dt,1,nav)){
+   // Held up for a while on the narrow approach by a neighbour who is already walking home toward them: give way by
+   // turning home too (they cannot pass each other there), and sit this one out.
+   const metHome=g.blocked>2&&g.entryClock>0&&Object.values(s.eventGuests).some(o=>o!==g&&o.active&&o.phase==='entry_home'&&Math.abs(o.p[2]-g.p[2])<1.4&&dist(o.p,g.p)<1.3);
+   if(g.retracingEntry||g.blocked>2&&g.entryClock>0&&(!desired&&g.finishThenReturn||metHome)){if(metHome&&desired)g.returnRequested=true;turnHome(g,c);}
+   else if(followEntry(s,g,c,dt,1,nav)){
     if(g.retracingEntry){
      delete g.retracingEntry;g.finishThenReturn=false;g.phase='sit';g.authorFeet=null;
      g.motionDirection=null;g.readyAt=s.time+.2;g.gaitWeight=0;continue;

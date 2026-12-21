@@ -159,8 +159,10 @@ export function advanceFox(s,data,dt,requestGesture=()=>{},{clearing=false,nav=n
  // Children can be on the far side of a packed market. Once the fox
  // has tried to meet one and loses the route, let the same audience
  // wave back from the pavement instead of chasing the edge of a crowd.
- if(f.command==='greet'&&!f.greeted&&c?.action==='greet'&&s.time-c.started>10.6&&
-    (f.greetingTravel>1.65||f.blocked>.33||f.failedPlans>0||s.time-c.started>14)){
+ // CP72: after a real stretch of trotting, a fox that is held up by someone in the way greets from there at once
+ // (people now stand in other places, and waiting out the full 10.6 s left the moment looking frozen).
+ if(f.command==='greet'&&!f.greeted&&c?.action==='greet'&&(s.time-c.started>10.6&&
+    (f.greetingTravel>1.65||f.blocked>.33||f.failedPlans>0||s.time-c.started>14)||f.blocked>.6&&(f.greetingTravel||0)>1.2)){
   const interested=people(s).filter(b=>canGreet(f,b.id)&&!b.actor.interactionLock&&
    !b.id.includes('vendor')&&!s.residentActions?.[b.id]?.requested&&Math.abs(b.p[2]-m.p[2])<1.35);
   const distance=b=>D(b.p,m.p)+.52*Math.abs(delta(m.yaw,Math.atan2(b.p[1]-m.p[1],b.p[0]-m.p[0])+Math.PI))-

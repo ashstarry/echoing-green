@@ -1,6 +1,7 @@
 import {advanceDaylight,validDayFade} from './daylight.mjs';
 import {arrangeReply} from './reply-actions.mjs';
 import {readStreet} from './street-manners.mjs';
+import {walkStep,pursue,crossedSoon} from './street-foresight.mjs';
 import {headGap} from './head-scale.mjs';
 import {holdBowPositions} from './ensemble.mjs';
 import {ringStep} from './bon-ring.mjs';
@@ -87,8 +88,10 @@ export function chooseGoal(s,nav,a){
  candidates.sort((x,y)=>x.score-y.score);
  const blocked=new Set(nav.nodes.map((p,i)=>((a.id==='resident.kite_child'&&(p[0]<1.9||p[0]>4.1||p[1]<-2.704658493||p[1]>1.205341507))||s.actors.some(b=>b!==a&&distance(p,b.p)<personalClearance(a,b,nav))||nearCarriedLamp(s,a,p)||Object.entries(s.movers).some(([id,m])=>['creature_walk','ride'].includes(nav.activities.clips[id].motion)&&moverBlocks(p,m,nav.activities.clips[id],nav.radius)))?i:-1).filter(i=>i>=0));
  const hard=new Set(a.id==='resident.kite_child'?nav.nodes.flatMap((p,i)=>p[0]<1.9||p[0]>4.1||p[1]<-2.704658493||p[1]>1.205341507?[i]:[]):[]);
- for(const {i:dest}of candidates.slice(0,48)){let path=findPath(nav,a.node,dest,blocked);if(path.length<2&&(a.responseUntil||0)>s.time&&(a.guestReturnNode!==undefined||a.guestStageNode!==undefined||['rain','festival','market','supper','reunion'].includes(s.townResponse?.theme)))path=pathTo(nav,a.node,dest,hard,blocked);if(path.length<2)continue;
-  a.path=smoothPath(nav,path,blocked);if(a.atHome){
+ // Keep off ground that neighbours are about to cross, when another way exists.
+ const soon=crossedSoon(s,nav,a),wide=new Set([...blocked,...soon]);for(const [i,p] of nav.nodes.entries())if(!wide.has(i)&&s.actors.some(b=>b!==a&&distance(p,b.p)<personalClearance(a,b,nav)+.3))wide.add(i);
+ for(const {i:dest}of candidates.slice(0,48)){let around=blocked,path=wide.size===blocked.size?[]:findPath(nav,a.node,dest,wide);if(path.length>=2)around=wide;else path=findPath(nav,a.node,dest,blocked);if(path.length<2&&(a.responseUntil||0)>s.time&&(a.guestReturnNode!==undefined||a.guestStageNode!==undefined||['rain','festival','market','supper','reunion'].includes(s.townResponse?.theme)))path=pathTo(nav,a.node,dest,hard,blocked);if(path.length<2)continue;
+  a.path=smoothPath(nav,path,around);if(a.atHome){
    const skip=a.path.length>2&&distance(a.p,nav.nodes[a.path[0]])<.20&&lineClear(nav,a.entry.at(-1),a.path[2],blocked);
    a.path=[...a.entry,...a.path.slice(skip?2:1)];
   }else{
@@ -101,6 +104,21 @@ export function chooseGoal(s,nav,a){
   setResidentTask(s,a.id,task,reason);return;
  }
  a.reservation=null;a.wait=varied([2,5],a.id,s.tick);setResidentTask(s,a.id,task,task==='follow'?'孩子还在身边，先看他玩一会':task==='kite'?'牵稳手里的线，等身边空出来再换位置':task==='hop'?'在空地边等一等，再换一块地方玩':'前面的地方暂时不方便，先等一等');
+}
+// Cells a walker may not route through: within `berth` beyond the personal clearance of anyone, beside a carried lamp, or under an animal or the bicycle.
+function occupiedCells(s,nav,a,berth=0){
+ const kite=a.id==='resident.kite_child';
+ return new Set(nav.nodes.flatMap((p,i)=>(kite&&(p[0]<1.9||p[0]>4.1||p[1]<-2.704658493||p[1]>1.205341507))||s.actors.some(b=>b!==a&&distance(p,b.p)<personalClearance(a,b,nav)+berth)||nearCarriedLamp(s,a,p)||Object.entries(s.movers).some(([id,m])=>['creature_walk','ride'].includes(nav.activities.clips[id].motion)&&moverBlocks(p,m,nav.activities.clips[id],nav.radius))?[i]:[]));
+}
+// A walker that left its line to pass someone, or that stands waiting behind people, takes a fresh route to the same place:
+// first with a comfortable berth around everyone, then with the plain clearance.
+function rejoin(s,nav,a){
+ const dest=a.path.at(-1);
+ for(const berth of [.3,0]){
+  const blocked=occupiedCells(s,nav,a,berth),path=findPath(nav,a.node,dest,blocked);if(path.length<2)continue;
+  a.path=smoothPath(nav,path,blocked);if(a.path.length>1&&(distance(a.p,nav.nodes[a.path[0]])<.20||blocked.has(a.node)))a.path.shift();a.segment=0;a.replanned=s.time;return true;
+ }
+ return false;
 }
 function yieldAside(s,nav,a,candidate){
  if(!((a.responseUntil||0)>s.time)||!(a.guestReturnNode!==undefined||a.guestStageNode!==undefined||['rain','festival','market','supper','reunion'].includes(s.townResponse?.theme))||s.time<(a.detourAfter||0))return false;
@@ -119,11 +137,19 @@ export function step(s,nav,dt=DT){if(s.paused)return;if(dt!==DT)throw Error('模
  if(a.localActionUntil>s.time&&a.mode!=='walk'){a.wait=Math.max(0,a.wait-dt);a.speed=0;continue;}if(a.wait>0){a.wait-=dt;a.speed=Math.max(0,a.speed-dt*2);if(a.lookTarget){const want=Math.atan2(a.lookTarget[1]-a.p[1],a.lookTarget[0]-a.p[0])+Math.PI/2;const delta=Math.atan2(Math.sin(want-a.yaw),Math.cos(want-a.yaw));a.yaw+=clamp(delta,-dt*.9,dt*.9);}continue;}if(!a.path.length){a.mode='idle';if(holdsEventPlace(s,a)){a.wait=.05;if(a.lookTarget){const yaw=Math.atan2(a.lookTarget[1]-a.p[1],a.lookTarget[0]-a.p[0])+Math.PI/2;a.yaw+=clamp(Math.atan2(Math.sin(yaw-a.yaw),Math.cos(yaw-a.yaw)),-dt*2.3,dt*2.3);}continue;}if((s.sceneEvent?.slots?.[a.id]===undefined||s.sceneEvent.slots[a.id]===a.reservation)&&['shelter','fireworks'].includes(a.task)&&wantedTask(s,a)===a.task&&a.reservation!==null&&a.node===a.reservation){a.wait=varied([7,14],a.id,s.tick);continue;}if(planned>=1)continue;planned++;a.reservation=null;chooseGoal(s,nav,a);if(!a.path.length)continue;}if((s.residents[a.id]?.umbrellaOpen||0)>.06){a.mode='fold_umbrella';continue;}
  const first=a.path.slice(a.segment).find(n=>distance(a.p,nav.nodes[n])>.05);
  if(first!==undefined&&prepareStep(s,a,a.target,nav.nodes[first],dt))continue;
- const n=a.path[a.segment],cell=nav.nodes[n],target=[cell[0],cell[1],cell[2]-.02*a.scale+.006];const d=distance(a.p,target),speed=wishSpeed(s,a.id,a.task==='shelter'?1.02:s.sceneEvent?.slots?.[a.id]!==undefined?.92:a.task==='hop'?.85:a.id.includes('child')?.72:.68),heading=Math.atan2(target[1]-a.p[1],target[0]-a.p[0])+Math.PI/2,turn=Math.atan2(Math.sin(heading-a.yaw),Math.cos(heading-a.yaw)),approach=d>.001?readStreet(s,a,s.actors,heading-Math.PI/2,speed,d,dt):1,
- travel=Math.min(d,Math.min(speed*approach,a.speed+dt*1.2)*dt*Math.max(0,Math.cos(turn))),candidate=d<1e-7?[...target]:[a.p[0]+(target[0]-a.p[0])*travel/d,a.p[1]+(target[1]-a.p[1])*travel/d,a.p[2]+(target[2]-a.p[2])*Math.min(1,travel/(d||1))];
+ // Lost sight of the next waypoint while passing someone, or the way ahead is too tight to pass comfortably: take a fresh route round.
+ if(((a.lostLine||0)>.6||a.cramped)&&s.time-(a.replanned??-9)>1.5&&rejoin(s,nav,a))a.lostLine=0;
+ const lead=pursue(nav,a);
+ const n=a.path[a.segment],cell=nav.nodes[n],target=[cell[0],cell[1],cell[2]-.02*a.scale+.006];const d=distance(a.p,target),speed=wishSpeed(s,a.id,a.task==='shelter'?1.02:s.sceneEvent?.slots?.[a.id]!==undefined?.92:a.task==='hop'?.85:a.id.includes('child')?.72:.68),heading=Math.atan2(target[1]-a.p[1],target[0]-a.p[0])+Math.PI/2,approach=d>.001?readStreet(s,a,s.actors,heading-Math.PI/2,speed,d,dt):1,
+ // Foresight chooses the line and the pace; every hard test below still applies to the step it proposes.
+ move=walkStep(s,nav,a,target,d,speed*approach,dt,lead),travel=move.travel,candidate=move.candidate;a.cramped=move.cramped;
  if(!ringStep(s.setPiece,a.id,a.p,candidate)||!theatreStep(s.setPiece?.theatre,a.p,candidate)||eventGuestPositions(s).some(p=>Math.abs(p[2]-candidate[2])<1.4&&distance(p,candidate)<.94&&distance(p,candidate)<distance(p,a.p)-1e-8)||Object.entries(s.localWalkers||{}).some(([id,w])=>!s.eventGuests?.[id]?.active&&Math.abs(w.root[2]-candidate[2])<1.4&&distance(candidate,w.root)<.86)||s.actors.some(b=>b!==a&&Math.abs(candidate[2]-b.p[2])<1.4&&distance(candidate,b.p)<personalClearance(a,b,nav)&&distance(candidate,b.p)<distance(a.p,b.p)-1e-8)||lampBlocks(s,a,a.p,candidate,a.yaw,a.yaw,nav)||Object.entries(s.movers||{}).some(([id,b])=>['creature_walk','ride'].includes(nav.activities.clips[id].motion)&&moverBlocks(candidate,b,nav.activities.clips[id],nav.radius)&&distance(candidate,b.p)<distance(a.p,b.p)-1e-8)){a.mode='yield';a.speed=0;a.blocked+=dt;s.stats.yields++;if((a.guestReturnNode!==undefined||a.guestStageNode!==undefined||['gather','active','release'].includes(s.sceneEvent?.phase))&&a.blocked>.7)makeRoom(s,nav,a,candidate);if(a.blocked>1.4&&yieldAside(s,nav,a,candidate))continue;if(a.blocked>3&&a.segment>=0){a.path=[];a.target=null;a.reservation=null;a.wait=1+random(s)*3;a.blocked=0;}continue;}
- a.blocked=0;a.mode='walk';a.speed=Math.min(speed,a.speed+dt*1.2);a.walked+=travel;a.actualSpeed=travel/dt;const wanted=Math.atan2(target[1]-a.p[1],target[0]-a.p[0])+Math.PI/2;let delta=Math.atan2(Math.sin(wanted-a.yaw),Math.cos(wanted-a.yaw));a.yaw+=Math.max(-dt*3,Math.min(dt*3,delta));a.p=candidate;const ix=Math.round((a.p[0]-nav.origin[0])/nav.step),iy=Math.round((a.p[1]-nav.origin[1])/nav.step),floorNode=nav.grid[`${ix},${iy}`];if(floorNode!==undefined){a.p[2]=nav.nodes[floorNode][2]-.02*a.scale+.006;a.node=floorNode;}s.stats.moves++;
- if(d<=travel+.00001){a.node=n;a.segment++;if(a.segment>=a.path.length){a.path=[];a.target=null;a.mode='idle';if(a.detouring){a.detouring=false;a.wait=a.eventYieldUntil>s.time?3.5:.2;a.reservation=a.responseDestination??null;continue;}a.wait=varied((a.responseUntil||0)>s.time&&!['shelter','fireworks'].includes(a.task)?[3,6]:(ACTIVITIES[a.task]?.range||CADENCE.rest),a.id,s.residents[a.id].cycle);const r=s.residents[a.id];r.started=s.time;r.until=s.time+a.wait;r.reason=a.task==='shelter'?(nav.activities.spaces.nodes[a.node].covered?'在屋檐下等雨小些':'在门前撑伞，等雨小些'):'已经到了，'+(ACTIVITIES[a.task]?.label||'休息一会');a.lookTarget=a.task==='kite'?[2.5,-1,4]:a.task==='follow'?(s.actors.find(b=>b.id==='resident.kite_child')?.p||null):a.task==='fireworks'?FIREWORK_FOCUS.slice():a.task==='lotus'?[8,-1.340846673,.7]:a.task==='listen'?[-2.47,-1.58278,1.2]:a.task==='browse'?(nav.activities.spaces.residents[a.workstation]?.position||[-1,3.958281338,1.2]):null;if(a.task==='chat'){const other=s.actors.filter(b=>b!==a).sort((b,c)=>distance(a.p,b.p)-distance(a.p,c.p))[0];a.lookTarget=other?.p?.slice()||null;}r.needs[a.task==='chat'?'social':a.task==='rest'?'rest':'curiosity']=.1;s.stats.completed++;}}
+ // Waiting for a neighbour to pass: stand, and after a while give the route up as before.
+ if(move.held&&travel<.002){a.mode='yield';a.blocked+=dt;if(a.blocked>.8&&s.time-(a.replanned??-9)>1.5&&rejoin(s,nav,a))continue;if(a.blocked>3&&a.segment>=0){a.path=[];a.target=null;a.reservation=null;a.wait=1+random(s)*3;a.blocked=0;}continue;}
+ a.blocked=0;a.mode='walk';a.walked+=travel;a.actualSpeed=travel/dt;const wanted=move.course+Math.PI/2;let delta=Math.atan2(Math.sin(wanted-a.yaw),Math.cos(wanted-a.yaw));
+  // CP72: the body turns with a little momentum (its turning speed changes gradually), so small changes of line do not twitch it.
+  const rate0=a.turnTick===s.tick-1?a.turnRate||0:0,rate=rate0+Math.max(-dt*12,Math.min(dt*12,Math.max(-3,Math.min(3,delta*6))-rate0));a.turnRate=rate;a.turnTick=s.tick;a.yaw+=rate*dt;a.p=candidate;const ix=Math.round((a.p[0]-nav.origin[0])/nav.step),iy=Math.round((a.p[1]-nav.origin[1])/nav.step),floorNode=nav.grid[`${ix},${iy}`];if(floorNode!==undefined){a.p[2]=nav.nodes[floorNode][2]-.02*a.scale+.006;a.node=floorNode;}s.stats.moves++;
+ if(move.direct&&d<=travel+.00001){a.node=n;a.segment++;if(a.segment>=a.path.length){a.path=[];a.target=null;a.mode='idle';if(a.detouring){a.detouring=false;a.wait=a.eventYieldUntil>s.time?3.5:.2;a.reservation=a.responseDestination??null;continue;}a.wait=varied((a.responseUntil||0)>s.time&&!['shelter','fireworks'].includes(a.task)?[3,6]:(ACTIVITIES[a.task]?.range||CADENCE.rest),a.id,s.residents[a.id].cycle);const r=s.residents[a.id];r.started=s.time;r.until=s.time+a.wait;r.reason=a.task==='shelter'?(nav.activities.spaces.nodes[a.node].covered?'在屋檐下等雨小些':'在门前撑伞，等雨小些'):'已经到了，'+(ACTIVITIES[a.task]?.label||'休息一会');a.lookTarget=a.task==='kite'?[2.5,-1,4]:a.task==='follow'?(s.actors.find(b=>b.id==='resident.kite_child')?.p||null):a.task==='fireworks'?FIREWORK_FOCUS.slice():a.task==='lotus'?[8,-1.340846673,.7]:a.task==='listen'?[-2.47,-1.58278,1.2]:a.task==='browse'?(nav.activities.spaces.residents[a.workstation]?.position||[-1,3.958281338,1.2]):null;if(a.task==='chat'){const other=s.actors.filter(b=>b!==a).sort((b,c)=>distance(a.p,b.p)-distance(a.p,c.p))[0];a.lookTarget=other?.p?.slice()||null;}r.needs[a.task==='chat'?'social':a.task==='rest'?'rest':'curiosity']=.1;s.stats.completed++;}}
  }
  advanceMotion(s,nav.activities?.spaces,dt);syncGuestActors(s);advanceInput(s,nav);advanceWishMemory(s);
 }

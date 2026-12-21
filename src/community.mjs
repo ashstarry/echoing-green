@@ -69,7 +69,11 @@ export function updateResidents(s,nav,dt){
   if(r.activity==='lotus')target=[8.2,-1.340846673,0.7];if(r.activity==='fireworks'||r.activity==='applaud')target=FIREWORK_FOCUS.slice();if(r.activity==='listen')target=[-2.47,-1.58278,1.2];if(r.activity==='kite')target=[2.35,-0.976658493,3.5];if(r.activity==='signal'||r.activity==='wait')target=[-0.6,-7.765203977,1.4];
   if(r.activity==='follow'){target=s.actors.find(b=>b.id==='resident.kite_child')?.p||target;if(a)a.lookTarget=target.slice();}
   else if(a?.lookTarget)target=a.lookTarget;
-  r.lookTarget=target;const origin=s.localWalkers?.[id]?.root||a?.p||nav.activities.spaces.residents[id]?.position||[0,0,0],yaw=s.localWalkers?.[id]?.root?.[3]??a?.yaw??nav.activities.spaces.residents[id]?.yaw??0;const desired=Math.atan2(target[1]-origin[1],target[0]-origin[0])+Math.PI/2-yaw;r.lookYaw=Math.max(-.33,Math.min(.33,Math.atan2(Math.sin(desired),Math.cos(desired))));
+  r.lookTarget=target;const origin=s.localWalkers?.[id]?.root||a?.p||nav.activities.spaces.residents[id]?.position||[0,0,0],yaw=s.localWalkers?.[id]?.root?.[3]??a?.yaw??nav.activities.spaces.residents[id]?.yaw??0;const desired=Math.atan2(target[1]-origin[1],target[0]-origin[0])+Math.PI/2-yaw;// CP72: while someone is on their way (walking, giving way mid-route, on the stairs, travelling to or from an event)
+   // the head faces the way they walk. It used to stay turned up to 19° toward a fixed spot and swung across at every
+   // corner. Standing still, the look eases over instead of snapping.
+   const guest=s.eventGuests?.[id],enRoute=!!a&&(a.mode==='walk'||a.mode==='yield'||(a.gaitWeight||0)>.05||a.mobile&&a.path?.length>0)||!!s.localWalkers?.[id]?.clip||!!guest?.active&&!['hold','prepare','sit','aside'].includes(guest.phase);
+   const lookWant=enRoute?0:Math.max(-.33,Math.min(.33,Math.atan2(Math.sin(desired),Math.cos(desired))));r.lookYaw=(r.lookYaw||0)+Math.max(-dt*1.5,Math.min(dt*1.5,lookWant-(r.lookYaw||0)));
   const phase=s.time-r.started;r.gesturePhase=phase;r.gesture=Math.sin(Math.min(1,((phase+stableUnit(id)*9)%varied([6,13],id))/2.8)*Math.PI);
   if(['garden','inspect','lotus','read'].includes(r.activity))r.gesture=Math.sin(Math.min(1,((phase+stableUnit(id)*3)%5.5)/3.5)*Math.PI);
   if(r.activity==='kite')r.gesture=(.5-.5*Math.cos(phase*3.5))*Math.min(1,phase);

@@ -71,8 +71,11 @@ export function motionPose(s,id,spaces){
  const p=g?.active?g.p:a?.p||spaces?.residents?.[id]?.position;
  if(!p||seated)return null;
  const phase=stableUnit(id),age=s.time-(a?.lookAtTime??-Infinity);
- const pre=age>=0&&age<.25-1e-8,walking=!pre&&!a?.holdStep&&(a?.actualSpeed||0)>.018;
- const idle=!walking&&!pre&&!r?.action&&!a?.interactionLock&&!s.localWalkers?.[id]?.clip;
+ // CP72: the look-before-turning belongs to someone standing. A change of plan in mid-stride used to flick the head
+ // aside and drop the walking pose for a quarter of a second.
+ const pre=age>=0&&age<.25-1e-8&&!((a?.actualSpeed||0)>.018),walking=!pre&&!a?.holdStep&&(a?.actualSpeed||0)>.018;
+ // CP72: someone walking to or from an event is not idling either (their head used to wander up to 17° as they went).
+ const idle=!walking&&!pre&&!r?.action&&!a?.interactionLock&&!s.localWalkers?.[id]?.clip&&!(g?.active&&(g.gaitWeight||0)>.05);
  const period=4+5*phase,cycle=Math.floor(s.time/period+phase);
  const fraction=s.time/period+phase-cycle;
  const ease=Math.min(1,fraction*period/.68);
@@ -80,7 +83,8 @@ export function motionPose(s,id,spaces){
  let gaze=idle?.29*(idleGaze*2-1):0;
  const lead=s.cueSheet?.id===s.sceneEvent?.id&&s.cueSheet?.cast.find(c=>c.role==='lead'&&s.actors.some(b=>b.id===c.id&&b.actualSpeed>.018&&Math.hypot(p[0]-b.p[0],p[1]-b.p[1])<2));
  const other=s.actors.find(b=>b.id===(lead?.id||(s.time-a?.glance?.at<1?a.glance.id:null)));
- if(other)gaze=clampYaw(Math.atan2(other.p[1]-p[1],other.p[0]-p[0])+Math.PI/2-(a?.yaw||0));
+ // CP72: no glancing at passers-by while walking; the head keeps facing the way they go.
+ if(other&&!walking)gaze=clampYaw(Math.atan2(other.p[1]-p[1],other.p[0]-p[0])+Math.PI/2-(a?.yaw||0));
  if(pre)gaze=clampYaw(a.waypointYaw-a.yaw)*Math.sin(Math.PI*age/.25);
  const stepPhase=(a?.stepDistance??a?.walked??0)*2*Math.PI/(.56*(a?.scale||1));
  const strideWeight=Math.min(1,a?.gaitWeight||0);

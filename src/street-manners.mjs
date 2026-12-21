@@ -12,7 +12,7 @@ export function measureWalk(a,dt){
  a.groundY=valid?(a.groundY||0)*(1-k)+dy*k/dt:0;
  a.lastGround=[a.p[0],a.p[1]];
 }
-const priority=a=>a.interactionLock?5:a.id==='resident.elder'?4:
+export const priority=a=>a.interactionLock?5:a.id==='resident.elder'?4:
  a.id.includes('child')?3:a.guestReturnNode!=null?2:1;
 
 // Only the closest impending encounter directs the gesture. Extrapolate

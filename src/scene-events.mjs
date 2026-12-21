@@ -161,7 +161,11 @@ export function advanceSceneEvent(s,nav,dt,emit){
    else if(e.kind==='lantern')emit('灯下聚起了街坊，提灯与暖窗照亮安静的夜晚。');
    else if(['market','supper'].includes(e.kind))emit('摊前排起了小队，热食一份份递到客人手里。');
   }
- }else if(e.phase==='active'&&s.time>=e.until)closeEvent(s,e,emit);
+ }else if(e.phase==='active'&&s.time>=e.until){
+  // CP72: the fox still trotting to the guitarist gets a few more seconds to sit down and listen before the tune ends.
+  const fox=e.kind==='music'&&s.musicCircle?.eventId===e.id&&s.musicCircle.phase==='approach'&&(e.foxGrace??0)<6;
+  if(fox){e.foxGrace=(e.foxGrace??0)+dt;e.until=s.time+dt;}else closeEvent(s,e,emit);
+ }
  else if(e.phase==='closing'&&s.time>=e.until){if(!e.next?.wish&&e.next&&e.kind==='festival'&&s.festivalUntil>s.time){e.until=s.festivalUntil;return;}if(e.next){if(e.kind==='festival')s.festivalUntil=s.time;startEvent(s,e.next,emit);return;}finishSky(s);s.weather=e.weatherLocked?e.sheetWeather:'clear';s.lastWeather=s.weather;s.occasion='ordinary';s.lastOccasion='ordinary';s.afterRainUntil=0;e.slots={};e.phase='release';e.phaseAt=s.time;e.until=s.time+13;e.returnSlots={};clearPulse(s);s.planRevision++;
   for(const a of s.actors){if(CRAFT_KINDS.has(e.kind)||NEIGHBORHOOD_KINDS.has(e.kind)||e.kind==='music'&&!MUSIC_CHILDREN.includes(a.id)||e.protectedIds?.includes(a.id))continue;a.taskRevision=-1;a.reservation=null;a.responseReplan=true;a.wait=.15+stableUnit(a.id)*2.7;if(s.residentActions[a.id])s.residentActions[a.id].nextAt=s.time+3.5;}
   if(!CRAFT_KINDS.has(e.kind)&&!NEIGHBORHOOD_KINDS.has(e.kind)&&e.kind!=='music')stimulateTown(s,[],{id:e.id+'-return',opening:true});emit('这一场热闹结束，街坊分头散开，小镇回到日常。');
