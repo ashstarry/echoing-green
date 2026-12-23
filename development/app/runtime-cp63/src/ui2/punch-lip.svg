@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
- <!-- UI3c: the punched hole's lower cut edge catching a little light (the hole itself is .k2-hole::before:
-      the walnut board seen through the paper, in the paper's shadow). -->
- <path d="M12 2.5 14.7 9.8 22.5 10.1 16.4 14.9 18.5 22.5 12 18.2 5.5 22.5 7.6 14.9 1.5 10.1 9.3 9.8Z" fill="#fff8ea" fill-opacity=".6"/>
- <path d="M12 1.2 14.8 8.6 22.7 8.9 16.5 13.8 18.7 21.6 12 17.2 5.3 21.6 7.5 13.8 1.3 8.9 9.2 8.6Z" fill="#5a3a20" fill-opacity=".28"/>
-</svg>

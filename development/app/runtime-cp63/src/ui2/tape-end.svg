@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="14" height="90" viewBox="0 0 14 90" preserveAspectRatio="none">
- <!-- UI3c mask for the tape's left end (black = paper): a softly rounded, gently deckled end that replaces the
-      render's notched cut. Drawn .2t..34t from the strip's left (1 unit = .01t both ways); the paper band runs
-      14..76.6 of the .9t box (its soft lower shadow edge to 78). -->
- <path d="M14 13.6H11C5.2 13.6 2.3 16.6 1.8 22.4L1.1 26 2 29.6 1 33.3 1.8 37 1.1 40.8 2.1 44.4 1.2 48.2 1.9 51.9 1 55.6 1.8 59.2 1.2 63.1C1.5 71.6 4.6 78.1 11.2 78.4L14 78.4Z" fill="#000"/>
-</svg>
