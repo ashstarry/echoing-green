@@ -41,7 +41,7 @@ export function createFilm({root=document.documentElement}={}){
    <svg aria-hidden="true" viewBox="0 0 24 30" width="19" height="24" fill="currentColor"><path d="M13.5 2c1 3.6 3 4.7 5.7 6.8 3.8 2.9 3.3 6.5.7 9.6.5-4.7-1.7-6.6-4.7-8v11.2c0 6.8-11.7 10-11.7 3.9 0-4.2 6.1-6.7 10-5.2Z"/></svg>
    <span>${matchMedia('(pointer:coarse)').matches?'Tap':'Click'} anywhere for sound</span>
   </p>
-  <p class="k2-film__gate" hidden>Winding up…</p><button class="k2-film__skip" type="button">Skip</button>`;
+  <p class="k2-film__gate" hidden>Winding up…</p><button class="k2-film__skip" type="button" hidden>Skip</button>`;
  document.body.append(el);root.classList.add('k2-film-on');
  const frameEl=el.querySelector('.k2-film__frame'),video=el.querySelector('video'),poster=el.querySelector('.k2-film__poster'),gateLine=el.querySelector('.k2-film__gate'),skipBtn=el.querySelector('.k2-film__skip'),sayEl=el.querySelector('.k2-film__say'),creedEl=el.querySelector('.k2-film__creed');
  let plan=null,said={i:-2,chars:-1,out:null,creed:null};
@@ -278,10 +278,17 @@ export function createFilm({root=document.documentElement}={}){
  }
  for(const type of ['pointerdown','pointerup','click','keydown'])
   window.addEventListener(type,onGesture,{capture:true,signal:inputEvents.signal});
+ // Skip is offered only when it can keep its word: the town is ready and the still it cross-fades from is decoded.
+ // Before that it used to cut to a picture that was still downloading (a black screen on a slow line) and then wait.
+ const still=new Image();let skippable=false;
+ function offerSkip(){
+  if(still.src||ended)return;still.src=BASE+'last.jpg';
+  still.decode().then(()=>{if(ended)return;skippable=true;skipBtn.hidden=false;skipBtn.animate?.([{opacity:0},{opacity:1}],{duration:600,easing:'ease-out'});},()=>{});
+ }
  skipBtn.addEventListener('click',()=>skip());
- function skip(){if(handed)return;soft=true;gesture=true;allowSound();score?.stop(.35);gated=true;gateOpen=true;clearTimeout(gateTimer);gateLine.hidden=true;ended=false;video.pause();poster.src=BASE+'last.jpg';poster.hidden=false;video.style.opacity='0';align=1;layout();finishVideo();}
+ function skip(){if(handed||!skippable)return;skipBtn.hidden=true;soft=true;gesture=true;allowSound();score?.stop(.35);gated=true;gateOpen=true;clearTimeout(gateTimer);gateLine.hidden=true;ended=false;video.pause();poster.src=still.src;poster.hidden=false;video.style.opacity='0';align=1;layout();finishVideo();}
  // ---------- end of the film: wait for the page, then cross-fade onto the live canvas ----------
- function finishVideo(){if(ended)return;ended=true;video.pause();if(!pageReady){gateLine.textContent='Winding up…';gateLine.hidden=false;}maybeHandOver();}
+ function finishVideo(){if(ended)return;ended=true;skipBtn.hidden=true;video.pause();if(!pageReady){gateLine.textContent='Winding up…';gateLine.hidden=false;}maybeHandOver();}
  function maybeHandOver(){
   if(handed||!ended||!pageReady)return;handed=true;
   align=1;layout();
@@ -329,7 +336,7 @@ export function createFilm({root=document.documentElement}={}){
  return {
   el,handedOver,bufferedToGate,soundEnabled:()=>enabled,
   // the live page is ready (called by the ledge once the town has rendered)
-  setPageReady(){pageReady=true;tryGate();maybeHandOver();},
+  setPageReady(){pageReady=true;offerSkip();tryGate();maybeHandOver();},
   // every network load of the live page is done (it will be ready long before the film ends)
   setLoaded(){loaded=true;tryGate();},
   state:()=>({say:typed(),creed:creedEl.classList.contains('is-on'),frame:frameNo,gated,gateOpen,ended,handed,pageReady,loaded,timedOut,cranked,started,soft,gesture,music:!!music,returning,reduced,align,line:gateLine.hidden?'':gateLine.textContent}),
