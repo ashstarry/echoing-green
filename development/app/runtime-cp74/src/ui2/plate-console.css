@@ -296,3 +296,11 @@ html.k2-plates .k2-tag.is-plucked:not(:hover,:focus-visible)::after{
 html.k2-plates .pc-landed .k2-tape__strip:not(.has-value) .k2-tape__caret::after{
  animation:pc-caret-pulse .8s ease-out both
 }
+
+/* the care note (care-note.mjs): shown only for words about not wanting to live */
+html.k2-plates .k2-care{position:fixed;z-index:12;left:50%;top:clamp(64px,9vh,104px);transform:translateX(-50%);width:min(520px,86vw);box-sizing:border-box;padding:20px 48px 18px 24px;border-radius:4px;background:#f3e6cb;color:#3a2b20;box-shadow:0 14px 40px #0009;font:500 17px/1.45 "K Cormorant","Songti SC","Noto Serif SC",serif;font-variant-numeric:lining-nums;user-select:text}
+html.k2-plates .k2-care p{margin:0;display:flex;flex-wrap:wrap;gap:0 .7em;padding:.28em 0}
+html.k2-plates .k2-care .k2-care__lead{display:block;font-size:20px;line-height:1.35;padding-bottom:.5em}
+html.k2-plates .k2-care span:first-child{opacity:.72}
+html.k2-plates .k2-care a{color:#8a2f1f;font-weight:600;text-underline-offset:3px}
+html.k2-plates .k2-care__close{position:absolute;right:10px;top:8px;width:34px;height:34px;border:0;background:none;color:inherit;font-size:16px;cursor:pointer}

@@ -8,6 +8,7 @@ import {loadSavedTown,townSaveKey} from './saved-town.mjs';
 import {prepareStages} from './stage-preparation.mjs';
 import {loadTownNavigation} from './town-navigation.mjs';
 import {listenMode,fetchSpokenDecision} from './spoken-decision.mjs';
+import {showCare,hideCare} from './ui2/care-note.mjs';
 import {prepareSpokenWish,scopedWish} from './wish-scenery.mjs';
 import {bridgeObserverReady} from './wish-direction.mjs';
 import {fallbackReply} from './set-pieces.mjs';
@@ -335,7 +336,7 @@ document.querySelector('#poemForm').onsubmit=async e=>{
  const submitted=wishRotation.capture(held?'':input.value,getLocale(),held||(plateMode?window.koyoiUI?.visibleLine?.():null));
  wishRotation.interact(performance.now());if(submitted.source==='suggestion'){try{performSuggestedWish(submitted);}catch(error){feedback.failed(error.message);}return;}beginInput(state,[],{source:'words',listening:true});
  state.inputSession.tapePitch=Array.from(submitted.text).reduce((n,c)=>(n*31+c.codePointAt(0))%5,0);
- sound.sync(state);sound.update(state);pending=true;paintWishHint();send.disabled=true;writeText(send,'在听…');feedback.pending();const revision=state.revision,utterance=submitted.text;
+ sound.sync(state);sound.update(state);pending=true;hideCare();paintWishHint();send.disabled=true;writeText(send,'在听…');feedback.pending();const revision=state.revision,utterance=submitted.text;
  try{
   const listen=listenMode(location.search,localStorage.getItem('koyoi.listen'));
   const current={history:state.wishMemory.listenHistory,air:state.inputSession?.afterglow?.staging?.air,running_show:state.inputSession?.afterglow?.staging?.show||state.sceneEvent?.kind,completed_trips:state.passengers['resident.station_traveler'].completedTrips,scene_direction:1,shore_companion:bridgeObserverReady(state,'resident.water_companion'),shore_ready:bridgeObserverReady(state,'resident.water_visitor'),experience_context:experienceContext(state,nav),individual_overrides:{light:Object.values(state.objectControls).some(c=>['light','star','celestial'].includes(c.kind)),breeze:Object.values(state.objectControls).some(c=>['windmill','plant','tree','hanging_ornament'].includes(c.kind))},memory_count:state.craftWorld?.tokens.length||0,paper_count:state.paperWorld?.notes.filter(n=>n.location==='anchor').length||0,music:state.music,street:state.street,weather:state.weather,day_phase:state.day_phase,light:state.light,breeze:state.breeze,occasion:state.occasion,reader_book:state.residentActions['resident.quiet_reader'].bookTarget>.5?'open':'closed',festival_auto:state.festivalAuto,festival:state.worldEvent.kind==='festival'?'fireworks':'quiet',train:state.trainPolicy,selected_entity:selectedObject||selectedEntity||null,train_at_station:state.train.mode==='dwell',traveler_available:!state.eventGuests?.['resident.station_traveler']?.active&&(!state.craftWorld?.delivery||['cancelled','delivered'].includes(state.craftWorld.delivery.phase)),passenger_phase:state.passengers['resident.station_traveler']?.phase==='waiting'?'waiting':'riding'};
@@ -350,6 +351,7 @@ document.querySelector('#poemForm').onsubmit=async e=>{
   result.plan=connectWords(result.plan,utterance,previousAct,current);
   const spoken=result.plan.staging?{plan:result.plan}:prepareSpokenWish(result.plan,state,utterance,current.selected_entity,scoped.keep);result.plan=stageReply(spoken.plan,utterance,current);
   lastDecision={id:result.id,ms:result.ms,model:result.model,plan:result.plan};
+  if(result.plan.care)showCare(result.plan.care);
   if(result.plan.staging&&!result.plan.items.length){
    if(state.revision!==revision){abortInput(state,'stale');return;}
    lastUndo=captureControls(state);undo.disabled=false;

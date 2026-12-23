@@ -1,4 +1,5 @@
 import {localStaging,compileStaging} from './sheet-v2.mjs';
+import {wishBesideRefusal,bringsBackRefused,inCrisis,careReply} from './listening-exceptions.mjs';
 export function listenMode(query,stored){return (new URLSearchParams(query).get('listen')||stored)==='old'?'old':'v2';}
 import {explicitWeather} from './explicit-intents.mjs';
 import {explicitScene} from './explicit-scenes.mjs';
@@ -27,12 +28,18 @@ async function listenForSheet(url,original,current,{fetcher,offline,onLate}){
  const local=()=>({id:crypto.randomUUID(),model:null,ms:null,plan:compileStaging(localStaging(original,current),current)});
  if(offline)return local();
  let timer,expired=false;
- async function request(){
+ async function ask(poem){
   const response=await fetcher(url,{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({poem:original,state:current,listen:'v2'}),signal:AbortSignal.timeout(21000)});
+   body:JSON.stringify({poem,state:current,listen:'v2'}),signal:AbortSignal.timeout(21000)});
   if(!response.ok)throw Error('Sheet unavailable');
   const data=await response.json();
   if(!data.plan?.staging)throw Error('Invalid sheet');
+  return data;
+ }
+ async function request(){
+  let data=await ask(original);
+  const wish=data.plan.staging.show==='stillness'&&wishBesideRefusal(original);
+  if(wish){const second=await Promise.race([ask(wish).catch(()=>null),new Promise(r=>setTimeout(r,1500,null))]),s=second?.plan.staging;if(s&&s.show!=='stillness'&&!bringsBackRefused(original,s))data=second;}
   if(expired&&data.plan.staging.source==='model')onLate(data.id);
   return data;
  }
@@ -43,6 +50,7 @@ async function listenForSheet(url,original,current,{fetcher,offline,onLate}){
 }
 
 export async function fetchSpokenDecision(url,words,original,current,{fetcher=fetch,offline=false,listen='v2',onLate=()=>{}}={}) {
+  if(inCrisis(original))return careReply(original,current);
   if(listen==='v2')return listenForSheet(url,original,current,{fetcher,offline,onLate});
   try {
     if(offline)throw new TypeError('Offline');
